@@ -19,10 +19,10 @@
  msg('地図を読み込んでいます…','初回は約30 MBのデータを読み込みます。');
  let raw;
  try{
-   const res=await fetch('./nav-044-a2ed18e941a0.bin',{referrerPolicy:'no-referrer'});
+   const res=await fetch('./nav-050-7b8bbb895e44.bin',{referrerPolicy:'no-referrer'});
    if(!res.ok)throw Error();
    raw=new Uint8Array(await res.arrayBuffer());
-   if(raw.length!==30223443)throw Error();
+   if(raw.length!==30244355)throw Error();
  }catch{
    msg('地図の読み込みに失敗しました','通信状態を確認して再読み込みしてください。更新直後は少し時間をおいてください。');return
  }
