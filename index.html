@@ -1,9 +1,55 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title>共有リンク専用</title>
-<style>#lock{background:#103942;color:#fffdf5;font:16px/1.8 system-ui;margin:0;display:grid;place-items:center;min-height:100vh}#lock>main{max-width:28rem;padding:26px}#lock h1{font-size:1.38rem}#lock p{color:#c7e1da}#lock small{color:#f4ce7c;letter-spacing:.1em}</style></head><body id="lock" style="margin:0"><main><small>リンク限定</small><h1 id="status">共有リンクを確認中</h1><p id="help">地図の読み込みには JavaScript が必要です。</p></main>
+</head><body style="margin:0"><style>
+.traveler{overflow:visible;vertical-align:middle}
+.walking .airBody,.walking .airTail,.walking .airArm,.walking .airOther,.walking .airStep,.walking .airBack{transform-origin:79px 116px;animation:stride .75s ease-in-out infinite}
+.walking .airBack,.walking .airArm{animation-delay:-.375s}
+.walking .airArm{transform-origin:62px 92px}
+.walking .airBody{animation:bounce .375s ease-in-out infinite}
+.walking .airTail{transform-origin:62px 110px;animation:wagtail .75s ease-in-out infinite}
+@keyframes stride{0%,100%{transform:rotate(-34deg)}50%{transform:rotate(34deg)}25%{transform:rotate(0) translateY(-4px)}75%{transform:rotate(0)}}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes wagtail{0%,100%{transform:rotate(2deg)}50%{transform:rotate(16deg)}}
+@media(prefers-reduced-motion:reduce){.walking *{animation:none!important}}
+.walking .airOther{transform-origin:96px 90px}
+
+#voyage{position:fixed;inset:0;z-index:99999;background:radial-gradient(ellipse at 50% 40%,#246568,#103d48 55%,#082631);display:grid;place-items:center;overflow:auto;text-align:center;color:#fff6dc;font:15px/1.6 system-ui,sans-serif;padding:16px;box-sizing:border-box}
+#voyage>div{width:min(460px,92vw)}
+#voyage h1{padding:0;margin:6px 0 4px;font:700 34px/1.4 "Yu Mincho",serif;letter-spacing:.13em}
+#voyage .landscape{height:clamp(116px,37vh,264px);position:relative;display:flex;justify-content:center;align-items:end}
+#voyage .landscape>svg:first-child{position:absolute;bottom:0;width:100%;height:100%}
+#voyage .heroAiru{position:relative;display:block;height:55%;aspect-ratio:1;margin-bottom:min(9%,6vh)}
+#voyage .heroAiru>*{height:100%;width:100%;object-fit:contain}
+#voyage .road{stroke-dasharray:4 18;animation:pathwalk 1s linear infinite}
+@keyframes pathwalk{to{stroke-dashoffset:44}}
+#voyage #help{font-size:13px;color:#a6d5cf;margin:10px auto;min-height:38px;max-width:330px}
+#voyage #status{margin:0 auto;color:#ffdc94;font-weight:650}
+#voyage progress[hidden]{display:none}#voyage progress{display:block;margin:22px auto;width:min(75%,300px);height:6px;border:0;accent-color:#f6d88d;border-radius:9px;background:#ffffff2b;overflow:hidden}
+#voyage progress::-webkit-progress-bar{background:#ffffff18}#voyage progress::-webkit-progress-value{background:#f5d58e;border-radius:9px}
+@media(max-height:440px){#voyage .landscape{height:122px;max-width:245px;margin:auto}#voyage progress[hidden]{display:none}#voyage progress{margin:9px auto}#voyage h1{font-size:23px}}
+</style>
+<div id="voyage" class="walking"><div>
+<div class="landscape"><svg viewBox="0 0 460 260" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+<defs><linearGradient id="dawn" x2="0" y2="1"><stop stop-color="#fff2cc"/><stop offset="1" stop-color="#ebb985"/></linearGradient>
+<path id="fir" d="M0 0l11 26H6l10 17H4v9h-8v-9h-12l10-17h-5Z"/>
+<path id="spark" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10Z"/></defs>
+<circle cx="230" cy="133" r="111" fill="none" stroke="#b9e5ce" opacity=".34" stroke-dasharray="1 7"/>
+<circle cx="230" cy="133" r="99" stroke="#c1edcf" stroke-width=".7" fill="none" opacity=".7"/>
+<circle cx="230" cy="133" r="90" fill="url(#dawn)"/>
+<path d="M60 188l65-49 20 11 53-57 51 48 57-45 92 98z" fill="#74bbac"/>
+<path d="M174 119l24-26 24 23-18-6-6 7-6-8zm110-6 22-17 23 24-21-9-8 7-4-9z" fill="#f5edcc"/>
+<path d="M38 212l70-42 66-19 93 40 90-55 70 75Z" fill="#367e79"/>
+<g fill="#19535a"><use href="#fir" x="107" y="125"/><use href="#fir" x="137" y="150"/><use href="#fir" x="353" y="143"/><use href="#fir" x="379" y="131"/>
+<path d="M0 237q66-94 161-60l100 19q99-41 199 38z"/></g>
+<path d="M12 238Q237 185 448 238L448 260H12Z" fill="#143f48"/>
+<path class="road" d="M37 243Q230 193 423 243" fill="none" stroke="#d2cb95" stroke-width="3" stroke-linecap="round"/>
+<g fill="#ffe4a4"><use href="#spark" x="88" y="71"/><use href="#spark" x="228" y="22"/><use href="#spark" x="353" y="47"/><use href="#spark" x="401" y="112"/></g></svg>
+<span class="heroAiru"></span></div>
+<h1>探索ナビ</h1><progress id="voyageProgress" aria-label="読み込み状況"></progress>
+<div id="status" role="status">地図を準備しています</div><p id="help">アイルと一緒に、探索に出かけよう！</p></div></div>
 <script>
 (async()=>{
- const msg=(a,b)=>{document.getElementById('status').textContent=a;document.getElementById('help').textContent=b};
+ const progress=document.getElementById('voyageProgress');const msg=(a,b)=>{progress.hidden=!a.includes('います');document.getElementById('status').textContent=a;document.getElementById('help').textContent=b};
  const k=new URLSearchParams(location.hash.slice(1)).get('k');
  if(!k||!/^[A-Za-z0-9_-]{43}$/.test(k)){msg('共有リンクが必要です','送られてきたURLを、末尾の #k= 以降も含めて開いてください。');return}
  if(!globalThis.crypto?.subtle){msg('この環境では開けません','共有リンクをHTTPSでSafariまたはChromeから開いてください。');return}
@@ -16,13 +62,30 @@
  try{
  const key=await crypto.subtle.importKey('raw',decode(k.replaceAll('-','+').replaceAll('_','/')+'='),'AES-GCM',false,['decrypt']);
  
- msg('地図を読み込んでいます…','初回は約57 MBのデータを読み込みます。');
+ 
+ const mini=decode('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');
+ const art=await crypto.subtle.decrypt({name:'AES-GCM',iv:mini.subarray(0,12)},key,mini.subarray(12));
+ document.querySelector('.heroAiru').innerHTML=new TextDecoder().decode(art);
+ msg('地図を読み込んでいます…','初回は約58 MBです。アイルと一緒に出発しよう！');
+ 
  let raw;
  try{
-   const res=await fetch('./nav-062-7a97d5304de3.bin',{referrerPolicy:'no-referrer'});
+   const res=await fetch('./nav-063-3983a767dc31.bin',{referrerPolicy:'no-referrer'});
    if(!res.ok)throw Error();
-   raw=new Uint8Array(await res.arrayBuffer());
-   if(raw.length!==56997094)throw Error();
+   
+   if(res.body?.getReader){
+     const read=res.body.getReader();let n=0,last=-1;
+     raw=new Uint8Array(58100607);
+     for(;;){
+       const {done,value}=await read.read();if(done)break;
+       raw.set(value,n);n+=value.length;
+       const pct=Math.floor(100*n/raw.length);
+       if(last!==pct){last=pct;progress.value=n/raw.length;document.getElementById('status').textContent='地図を読み込み中　'+pct+'%'}
+     }
+     if(n!==raw.length)throw Error();
+   }else raw=new Uint8Array(await res.arrayBuffer());
+ 
+   if(raw.length!==58100607)throw Error();
  }catch{
    msg('地図の読み込みに失敗しました','通信状態を確認して再読み込みしてください。更新直後は少し時間をおいてください。');return
  }
