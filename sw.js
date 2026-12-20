@@ -1,7 +1,7 @@
 // This worker handles only the navigation app. Only store public files when offline access has been enabled.
 const base=self.registration.scope,cacheName='teyvat-navi-081-offline';
 const url=f=>new URL(f,base).href;
-const allowed=new Set(['apple-touch-icon.png','airu-192.png','airu-512.png','manifest.webmanifest','nav-065b-335fb23993f0.bin','teyvat-083.js','teyvat-084.js','teyvat-086.js','teyvat-087.js'].map(url));
+const allowed=new Set(['apple-touch-icon.png','airu-192.png','airu-512.png','manifest.webmanifest','nav-065b-335fb23993f0.bin','teyvat-083.js','teyvat-084.js','teyvat-086.js','teyvat-087.js','teyvat-088.js'].map(url));
 self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()));
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{
