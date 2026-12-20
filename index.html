@@ -20,11 +20,11 @@ window.addEventListener('hashchange',cleanLegacyLink83);
   window.addEventListener('appinstalled',()=>{app.installed=true;app.prompt=null;app.refresh?.()})
  };
  app.listen();
- app.ready='serviceWorker' in navigator?navigator.serviceWorker.register('./sw.js?v=096',{scope:'./',updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).catch(()=>null):Promise.resolve(null);
+ app.ready='serviceWorker' in navigator?navigator.serviceWorker.register('./sw.js?v=097',{scope:'./',updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).catch(()=>null):Promise.resolve(null);
 })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b3943"><title>テイワットナビゲーション 0.9.4 β ｜ 全域マップ</title>
+<meta name="theme-color" content="#0b3943"><title>テイワットナビゲーション 0.9.5 β ｜ 全域マップ</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0b3943;color:#143b43;font:14px/1.55 system-ui,"Hiragino Sans","Yu Gothic",sans-serif;overflow:hidden;--gold:#efc775;--paper:#fffdf6;--teal:#00695e;--line:#d9e1d9;--ink:#103942}
 button,select,a,input{font:inherit;color:inherit;touch-action:manipulation}button,select{cursor:pointer;font-weight:650;background:white;border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 14px}button:hover{filter:brightness(.96)}button:active{transform:scale(.98)}button:disabled{opacity:.42}button:focus-visible,select:focus-visible{outline:3px solid #eb9952}svg{height:22px;width:22px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.row{display:flex;align-items:center;gap:8px}.grow{flex:1;min-width:0}h1,h2,p{margin:0}h1{font-size:19px;letter-spacing:.045em}h2{font-size:17px}small,.small{font-size:12px;color:#537173}#app{display:flex;height:100vh;height:100dvh;padding-top:env(safe-area-inset-top)}aside{display:flex;flex-direction:column;width:354px;background:var(--paper);z-index:4;box-shadow:0 0 18px #002b3830}
@@ -1021,7 +1021,7 @@ if(/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.plat
 #hunt73 #hint73{margin:5px 0;font-size:14px}
 #bookLinks button{min-width:130px}#ex73{font-size:13px}
 #planner #origin73{font-size:12px;margin:7px 0;color:#496e6a;line-height:1.5}
-</style><link rel="manifest" href="./map93.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><link rel="preload" as="script" href="./teyvat-091.js?v=5" integrity="sha384-4Q7EL12cdnAwey+yofTbMDYpI2VWz7X5s1J09eq+T3mHoMzLTXmfpHjjv/xOjUOl"><style>:root{--font91:"Noto Sans JP","Hiragino Sans","Yu Gothic UI","Meiryo",system-ui,sans-serif}
+</style><link rel="manifest" href="./map93.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><link rel="preload" as="script" href="./teyvat-091.js?v=6" integrity="sha384-jan87oY+Aw1z4ZPdO7/OBifouJ4TA7x2H7uuoGhiXj7HU4PFDVb/xDWqDRHRwMPr"><style>:root{--font91:"Noto Sans JP","Hiragino Sans","Yu Gothic UI","Meiryo",system-ui,sans-serif}
 html body,body :is(button,select,input,textarea,h1,h2,h3,b,.brand,#turnInfo,#switcher,#mapRail){font-family:var(--font91)!important;letter-spacing:normal}
 body #switcher{background:#102c38;box-shadow:0 2px 10px #071b2629;gap:5px;scrollbar-width:none}
 body #switcher button{border-radius:9px;font-weight:600;white-space:nowrap;flex-shrink:0;padding-inline:clamp(8px,1vw,17px)}
@@ -1298,7 +1298,33 @@ img.emote72{background:transparent!important;border-radius:0!important;object-fi
 #lab91 #gallery95 .unit95[aria-pressed=true]{outline:2px solid #0f6b60}
 #lab91 #gallery95 .unit95 small{margin:0;font-size:10px}
 
-@media (prefers-reduced-motion:no-preference){img.emote72.speaking72{animation:voiceFace72 .58s ease-in-out infinite}@keyframes voiceFace72{0%,100%{transform:none}46%{transform:translateY(-3%) rotate(-2deg)}}}</style></head>
+@media (prefers-reduced-motion:no-preference){img.emote72.speaking72{animation:voiceFace72 .58s ease-in-out infinite}@keyframes voiceFace72{0%,100%{transform:none}46%{transform:translateY(-3%) rotate(-2deg)}}}</style><style>#lab91 #screen97{padding:12px 16px;background:#e4f4f0;border:1px solid #bdded6;border-radius:15px;margin:10px 0 12px}
+#lab91 #screen97 .line91{margin:0;gap:8px;flex-wrap:wrap}
+#lab91 #screen97 .line91+.line91{margin-top:8px}
+#lab91 #list97{margin-left:auto;padding:4px 9px;min-height:32px}
+#lab91 #who97{flex:1 1 170px;width:0;font-size:16px}
+#lab91 #start97{flex:1 1 125px}
+#lab91 #note97{margin-top:8px;font-size:13px;line-height:1.55;color:#2c5654;overflow-wrap:anywhere}
+#lab91 #replace97{margin-top:8px;color:#734308;background:#ffedbe}
+#lab91 #parts97{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-top:10px}
+#parts97 span{display:block;font-size:12px;text-align:center;background:#fff;padding:6px 0;color:#47635e;border-radius:7px}
+#parts97 span.done97{background:#106757;color:white}
+#lab91 #screen97.active97 #start97{background:#864526}
+#lab91 #saved97{padding:12px 14px;border-radius:14px;background:#e6f4f1;margin-bottom:12px}
+#lab91 #saved97 select{width:100%;display:block;min-width:0;margin-top:7px}
+#lab91 #saved97 button{margin-top:8px}
+#lab91 #remote97{margin:12px 0;padding:12px;border-radius:14px;border:1px solid #cbdedb}
+#remote97 summary{color:#245954}
+#lab91 #roster93.mine95>#remote97,.mobileUI #screen97,.mobileUI #from95to97,.mobileUI #lab91 .resume97,#strip97[hidden]{display:none!important}
+#strip97{position:fixed;top:clamp(130px,19vh,220px);right:clamp(65px,7vw,128px);max-width:min(355px,70vw);z-index:15001;padding:7px;display:flex;align-items:center;gap:7px;background:#102f3bf5;color:#f4fffa;border-radius:15px;box-shadow:0 4px 15px #0003}
+#strip97 button{background:transparent;color:inherit;padding:7px 10px;font-size:13px;line-height:1.55;white-space:normal;text-align:left;margin:0;min-height:36px}
+#strip97 #stop97{flex:none;background:#d8f5eb;color:#0e4544;border-radius:10px}
+#strip97 #peek97{white-space:pre-line;overflow-wrap:anywhere}
+#live91:has(~#strip97:not([hidden])){display:none}
+#lab91 #sets91 .line91>span{flex:1 1 220px}
+#lab91 #sets91 .line91{flex-wrap:wrap}
+@media(max-width:550px){#lab91 nav button{white-space:nowrap;font-size:clamp(10px,2.9vw,12px);padding-inline:0}}
+</style></head>
 <body><style>
 </style><style>
 #voyage{position:fixed;inset:0;z-index:99999;background:radial-gradient(ellipse at 50% 42%,#0a2849 0%,#061735 46%,#020d24 100%);color:#f1fbff;display:grid;place-items:center;overflow:auto;text-align:center;font-family:var(--font91);padding:max(16px,env(safe-area-inset-top)) max(15px,env(safe-area-inset-right)) max(15px,env(safe-area-inset-bottom)) max(15px,env(safe-area-inset-left))}
@@ -1519,7 +1545,7 @@ img.emote72{background:transparent!important;border-radius:0!important;object-fi
 </dialog>
 <dialog class="nvPanel" id="terrainTerms" aria-labelledby="termsTitle">
 <header><h2 id="termsTitle">利用規約・データの扱い</h2><button data-exit aria-label="閉じる">×</button></header>
-<small>テイワットナビゲーション 0.9.4 β ｜ 地形学習・共有に関する規約</small>
+<small>テイワットナビゲーション 0.9.5 β ｜ 地形学習・共有に関する規約</small>
 <h3>非公式の探索補助ツール</h3><p>この地図はどなたでも開けます。回収履歴やマイルートはブラウザ内に保存され、公開URLを共有しても相手には送られません。原神の地図・画像の権利は各権利者に帰属します。© HoYoverse</p>
 <p>ゲームの画面共有はご本人が開始してください。アプリは端末内で映像を解析し、ゲームを操作しません。判定には誤りがあります。ゲームの規約への適合を保証するものではありません。ゲームの地図、画像などの権利は各権利者に帰属します。</p>
 <h3>自動記録（試験）</h3>
@@ -1586,12 +1612,20 @@ SOFTWARE.
 <footer><button data-exit>閉じる</button><button id="apply90" class="mainAction" disabled>この位置で補正</button></footer>
 </dialog>
 <button hidden id="live91" type="button"></button>
-<dialog id="lab91" aria-labelledby="title91">
+<div hidden id="strip97"><button id="peek97" aria-label="キャラ別の記録を確認"></button><button id="stop97">記録停止</button></div>
+<dialog id="lab91"  aria-labelledby="title91">
 <header><div><b id="title91">聖遺物評価</b><small>★5　日本語版</small></div><button id="exit91" aria-label="閉じる">×</button></header>
-<nav><button data-page="0">単体評価</button><button data-page="1">ビルド比較</button><button data-page="2">強化・再構築</button><button data-page="3">UID診断</button></nav>
+<nav><button data-page="0">単体評価</button><button data-page="1">ビルド比較</button><button data-page="2">強化・再構築</button><button data-page="3">キャラ別評価</button></nav>
 <div class="scroll91">
 <section id="item91">
 <div class="line91"><button id="file91" class="go91">画像を選択</button><input id="pic91" type="file" accept="image/*" hidden><label id="autoBox91"><input id="auto91" type="checkbox" checked>画面共有から自動評価</label><button id="blank91">クリア</button></div>
+<div id="screen97">
+ <div class="line91"><strong>キャラ別に自動保存</strong><small>★5・日本語</small><button id="list97">保存一覧</button></div>
+ <div class="line91"><select id="who97" aria-label="記録するキャラクター"></select><button id="start97" class="go91" disabled>記録を開始</button></div>
+ <div id="parts97" hidden></div>
+ <div id="note97" role="status">装備中の聖遺物を右側に1部位ずつ表示。5部位で自動停止します。キャラを変える前に記録を停止してください。保存先はこのブラウザの現在のアカウント・ワールドです。</div>
+ <button id="replace97" hidden>確認して更新</button>
+</div>
 <p id="state91" role="status">聖遺物の詳細欄を含むゲーム画面を読み込めます。画像は端末内で処理します。</p>
 <div class="cols91">
 <div>
@@ -1624,7 +1658,8 @@ SOFTWARE.
 <div id="targets91" class="row91"><label>優先効果 1<select id="targetA91"></select></label><label>優先効果 2<select id="targetB91"></select></label></div>
 <div id="forecast91"></div></div>
 <p>★5の各強化で4効果と4段階の伸び幅を等確率とした参考値です。再構築では各初期値も4段階から抽選し、最初の2回は優先した2効果から抽選します。実際の初期値・追加保証・表示丸めによる差があり、ゲーム内の確率を保証するものではありません。</p>
-</section><section id="roster93" hidden><details id="hoyo95"><summary>自分のHoYoLABを参照</summary>
+</section><section id="roster93" hidden>
+ <div id="saved97" hidden><strong>画面共有で保存したスコア</strong><select id="history97" aria-label="記録を選択"></select><button class="go91" id="inspect97">評価を見る</button></div><details id="hoyo95"><summary>キャラ一覧・手入力・HoYoLAB参照</summary>
  <p><a href="https://act.hoyolab.com/app/community-game-records-sea/m.html?bbs_auth_required=true&amp;gid=2#/ys" target="_blank" rel="noopener noreferrer">公式の戦績を開く ↗</a>　原神のマイキャラクターを開き、一覧または詳細の共有リンクを貼るか、下でキャラを選びます。</p>
  <label>一覧・詳細のURL（任意）<input id="link95" type="url" maxlength="2048" autocomplete="off" placeholder="https://act.hoyolab.com/…" spellcheck="false"></label>
  <div class="line91"><select id="who95" aria-label="キャラクターを選択"></select><button id="start95" class="go91">育成目標を見る</button></div>
@@ -1643,7 +1678,7 @@ SOFTWARE.
  <button id="useUID95" hidden>ゲームUIDを公開装備の取得欄に転記</button>
  <small>リンクから端末内でキャラとゲームUIDを識別します。装備の自動取得はできません。パスワード・Cookieは入力しないでください。画像はEnka.Networkで表示します。</small>
  <div id="personal95" hidden>
-  <b id="label95"></b>
+  <b id="label95"></b> <button id="from95to97">画面共有で記録</button>
   <div class="line91"><select id="slot95" aria-label="聖遺物の部位"></select><button id="manual95">手入力・修正</button></div>
   <details id="pasteBox95"><summary>★5聖遺物のサブ効果を貼り付ける</summary>
   <p>1部位の解放済み4行のみ。メイン効果は含めません。</p>
@@ -1656,7 +1691,7 @@ SOFTWARE.
  </div>
 </details>
 
- <div class="fetch93">
+ <details id="remote97"><summary>UIDから公開装備を取得・JSON読込</summary><div class="fetch93">
  <label for="uid93">公開キャラクターを取得</label>
  <div class="input93"><input id="uid93" type="text" inputmode="numeric" maxlength="10" pattern="[0-9]{9,10}" autocomplete="off" placeholder="原神のUID（9〜10桁）"><button class="go91" id="fetch93">取得</button><button id="local93">JSON読込</button></div>
  <label class="consent93"><input type="checkbox" id="consent93"><span>UIDをAllOrigins経由でEnka.Networkへ送ることに同意する</span></label>
@@ -1667,7 +1702,7 @@ SOFTWARE.
  <textarea id="paste93" rows="2" aria-label="公開プロフィールのJSON" placeholder="公開JSONをここに貼り付け" autocomplete="off" spellcheck="false" maxlength="6000000"></textarea>
  <button id="read93">貼り付けた内容を診断</button>
  </details>
- <div id="status93"  role="status" aria-live="polite"></div>
+ </details><div id="status93"  role="status" aria-live="polite"></div>
  <div hidden id="results93">
   <div class="line91"><strong id="count93"></strong><button id="forget93">表示をクリア</button></div>
   <div id="party93"></div>
@@ -1705,7 +1740,7 @@ SOFTWARE.
 </style>
 <dialog id="pwa81" class="nvPanel">
 <header><h2 class="grow">アプリとオフライン</h2><button data-exit aria-label="閉じる">×</button></header>
-<div class="badge81"><img src="./airu93-192.png" alt="アイル"><div><b>テイワットナビゲーション</b><small id="device81">v0.9.4 β</small></div></div>
+<div class="badge81"><img src="./airu93-192.png" alt="アイル"><div><b>テイワットナビゲーション</b><small id="device81">v0.9.5 β</small></div></div>
 <section>
 <p id="how81"></p>
 <button id="install81" hidden>アプリをインストール</button>
@@ -1747,7 +1782,7 @@ SOFTWARE.
 <button class="menuItem" id="rewardOpen">獲得認識 β <svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="m8 6 6 6-6 6"/></svg></button>
 <h3>テイワットの討伐記録</h3><small id="huntTotal"></small>
 <div class="nvChoice"><button id="mExport">CSVで保存</button><button id="mReset">討伐記録をリセット</button></div>
-<button id="termsMenu" class="menuItem" data-terms>利用規約・データの扱い　›</button><div class="version">テイワットナビゲーション　0.9.4 β</div></dialog>
+<button id="termsMenu" class="menuItem" data-terms>利用規約・データの扱い　›</button><div class="version">テイワットナビゲーション　0.9.5 β</div></dialog>
 <dialog id="catalog" class="nvPanel" aria-labelledby="catalogTitle">
 <header><h2 id="catalogTitle">ピンを選ぶ</h2><button data-exit aria-label="閉じる">×</button></header>
 <div id="searchRow"><select id="catKind" aria-label="種類"></select><input type="search" id="catFind" placeholder="名前で検索" aria-label="名前で検索"></div>
@@ -1878,7 +1913,7 @@ SOFTWARE.
 </details>
 </dialog>
 <dialog id="journal" aria-labelledby="jtitle">
-<div class="jhead"><div><div class="cap">テイワットナビゲーション　/　開発版 0.9.4 β</div><h2 id="jtitle">アカウント・バックアップ</h2></div><button id="jclose" aria-label="記録を閉じる">×</button></div>
+<div class="jhead"><div><div class="cap">テイワットナビゲーション　/　開発版 0.9.5 β</div><h2 id="jtitle">アカウント・バックアップ</h2></div><button id="jclose" aria-label="記録を閉じる">×</button></div>
 <div class="jbody">
 <div class="pair">
 <label>アカウント<span><select id="accountPick"></select><button id="accountNew" aria-label="アカウント追加">＋</button></span></label>
@@ -1919,4 +1954,4 @@ function showLoadError83(){
  document.getElementById('help').replaceChildren(btn);
 }
 </script>
-<script src="./teyvat-091.js?v=5" integrity="sha384-4Q7EL12cdnAwey+yofTbMDYpI2VWz7X5s1J09eq+T3mHoMzLTXmfpHjjv/xOjUOl" onerror="showLoadError83()"></script></body></html>
+<script src="./teyvat-091.js?v=6" integrity="sha384-jan87oY+Aw1z4ZPdO7/OBifouJ4TA7x2H7uuoGhiXj7HU4PFDVb/xDWqDRHRwMPr" onerror="showLoadError83()"></script></body></html>

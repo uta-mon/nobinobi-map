@@ -1071,7 +1071,8 @@ const lab91=(()=>{
   page=i;el('msg').textContent='';dlg.querySelectorAll('section').forEach((s,j)=>s.hidden=i!==j);
   dlg.querySelectorAll('[data-page]').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
   dlg.querySelector('.scroll91').scrollTop=0;
-  if(i!==0){entry95=null;attach95.hidden=true}if(i===1)build();if(i===2)simulate(true);
+  if(active97&&i!==0)el('msg').textContent=active97.row.name+' を画面共有から記録中です。停止は「単体評価」から。';
+  if(i!==0){entry95=null;attach95.hidden=true}if(i===1)build();if(i===2)simulate(true);if(i===3)list97();if(i===0&&!active97)header97(last97,last97?'保存一覧から確認・再開できます。':initial97);
  }
  dlg.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>change(+b.dataset.page));
  el('item').oninput=e=>{if(e.target!==el('auto')&&e.target!==el('metric'))editing=true;update()};
@@ -1080,7 +1081,7 @@ const lab91=(()=>{
  el('blank').onclick=()=>{editing=false;fill()};
  function show(a){
   entry95=null;attach95.hidden=true;
-  if(owner!==Journal.scope()){clear93();pick.value='';consent.checked=false;owner=Journal.scope();session=Array(5).fill(null);fill();el('name').value='';el('avatars').hidden=true;el('avatars').onchange=null}
+  if(owner!==Journal.scope()){finish97('',true);clear93();pick.value='';consent.checked=false;owner=Journal.scope();session=Array(5).fill(null);fill();el('name').value='';el('avatars').hidden=true;el('avatars').onchange=null}
   if(a)fill(a,'画面共有からの読取候補です。詳細欄と見比べて確認してください。');
   editing=false;change(0);dlg.showModal()
  }
@@ -1097,8 +1098,8 @@ const lab91=(()=>{
  el('pic').onchange=e=>upload(e.target.files[0]);
  dlg.addEventListener('paste',e=>{const f=e.clipboardData.files[0];if(f?.type.startsWith('image/')){e.preventDefault();change(0);upload(f)}});
  try{el('auto').checked=localStorage.getItem('artAuto91')!=='off'}catch{}
- el('auto').onchange=()=>{resetLive();try{localStorage.setItem('artAuto91',el('auto').checked?'on':'off')}catch{}};
- function resetLive(){scanning=false;seen=confirmed='';latest=null;live.hidden=true}
+ el('auto').onchange=()=>{if(!el('auto').checked&&active97)finish97('自動評価をオフにしたため停止しました。');resetLive();try{localStorage.setItem('artAuto91',el('auto').checked?'on':'off')}catch{}};
+ function resetLive(){fix97.hidden=true;scanning=false;seen=confirmed='';latest=null;live.hidden=true}
  function capture(source,f,now){
   if(!el('auto').checked)return false;
   if(now-last<480)return scanning;
@@ -1107,11 +1108,12 @@ const lab91=(()=>{
   if(!a){resetLive();return false}
   scanning=true;
   const id=JSON.stringify([a.setId,a.slot,a.main,a.level,a.mainValue,a.sub.map(s=>s&&[s.key,s.value,s.pending])]);
-  if(id!==seen){seen=id;confirmed='';latest=null;live.hidden=true;return true}
+  if(id!==seen){fix97.hidden=true;seen=id;confirmed='';latest=null;live.hidden=true;return true}
   if(confirmed===id)return true;
   confirmed=id;latest=a;
   live.textContent=(slots[a.slot]||'聖遺物')+' +'+a.level+'　'+(a.complete&&!problem(a)?'会心 '+num(score(a)):'要確認')+'　›';
   live.hidden=false;
+  if(active97)write97(a);
   if(dlg.open&&page===0&&!editing)fill(a,'画面共有から自動評価中。数値を編集すると表示を固定します。');
   return true
  }
@@ -1136,7 +1138,7 @@ const lab91=(()=>{
   list.forEach(({name,items},i)=>{
    const row=document.createElement('div');row.className='line91';const t=document.createElement('span'),v=sum(items,metric()),delta=v-current;
    t.textContent=name+'　'+items.filter(Boolean).length+'/5　'+num(v)+'　（現在比 '+(delta>=0?'+':'')+num(delta)+'）';
-   row.append(t,button('読み込む',()=>{session=structuredClone(items);el('name').value=name;build()}),button('削除',()=>{if(confirm('このビルドを削除しますか？')){list.splice(i,1);store(list)}}));sets.append(row)
+   row.append(t,button('読み込む',()=>{session=structuredClone(items);el('name').value=name;build()}),button('削除',()=>{if(confirm('このビルドを削除しますか？')){if(list[i].record97&&list[i].record97===last97?.record97)finish97('',true);list.splice(i,1);store(list)}}));addActions97(row,list[i]);sets.append(row)
   })
  }
  el('equip').onclick=()=>{let a=form();if(a.slot>=0&&!problem(a)){session[a.slot]=a;change(1)}};
@@ -1418,7 +1420,7 @@ const lab91=(()=>{
  E95('useUID').onclick=()=>{
   const uid=aim95?.uid;
   if(!uid||!leave95())return;
-  clear93();pick.value=uid;consent.checked=false;validateUID93();pick.focus();
+  clear93();r97('remote').open=true;pick.value=uid;consent.checked=false;validateUID93();pick.focus();
   status.textContent='ゲームUIDを転記しました。公開キャラのみ取得できます。送信先を確認してください。'
  };
  E95('compare').onclick=()=>{
@@ -1439,8 +1441,9 @@ const lab91=(()=>{
  E95('start').onclick=()=>{
   const id=who95.value;
   if(!id){info95.textContent='キャラクターを選んでください。';return}
+  if(active97&&id!==active97.row.char97)finish97('キャラを変更したため停止しました。');
   if(id!==mine95?.id){
-   if(!mine95){++token93;loading93?.abort();submit.disabled=false;pick.value='';consent.checked=false;party.replaceChildren();current93='';until93=0}
+   if(!mine95){r97('remote').open=false;++token93;loading93?.abort();submit.disabled=false;pick.value='';consent.checked=false;party.replaceChildren();current93='';until93=0}
    E95('pasteBox').open=false;E95('subs').value=E95('error').textContent='';
    mine95=people95.get(id)||{id,name:display95(id),icon:chars[id][1],items:Array(5).fill(null),level:0,values:stat93.map(()=>NaN)};
    people95.set(id,mine95);selected95.add(id);
@@ -1484,6 +1487,158 @@ const lab91=(()=>{
   change(3);show95()
  };
 
+ const r97=id=>document.getElementById(id+'97'),who97=r97('who'),begin97=r97('start'),parts97=r97('parts'),note97=r97('note'),strip97=r97('strip'),fix97=r97('replace');
+ let active97=null,last97=null,observer97=0,waiting97=false;
+ const initial97=note97.textContent;
+ const shared97=()=>document.getElementById('castVideo').srcObject?.getVideoTracks?.().some(t=>t.readyState==='live');
+ const tally97=row=>row.items.filter(Boolean).length;
+ const time97=t=>new Date(t).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+ const title97=row=>row.name+'　'+tally97(row)+'/5　会心 '+num(sum(row.items,0));
+ function header97(row,txt){
+  const on=!!active97;
+  r97('screen').classList.toggle('active97',on);
+  who97.disabled=on;begin97.disabled=!on&&!who97.value;
+  begin97.textContent=on?'記録を停止':shared97()?'記録を開始':'画面共有して開始';
+  note97.textContent=(row?title97(row)+'　':'')+txt;
+  parts97.hidden=!row;
+  if(row)parts97.replaceChildren(...row.items.map((a,i)=>node93('span',slots[i]+(a?' ✓':''),a?'done97':'')));
+  strip97.hidden=!on;
+  if(on)r97('peek').textContent=title97(row)+'\n'+txt;
+ }
+ function finish97(reason='',forget=false){
+  clearInterval(observer97);observer97=0;active97=null;waiting97=false;fix97.hidden=true;
+  if(forget){last97=null;who97.value=''}
+  header97(last97,reason||initial97)
+ }
+ function checkScope97(){
+  if(!active97)return false;
+  if(owner!==Journal.scope()||active97.scope!==owner||active97.key!==key()){
+   finish97('',true);resetLive();return false
+  }
+  return true
+ }
+ function start97(row){
+  if(mobileUI||active97||!who97.value||owner!==Journal.scope())return;
+  const id=who97.value;
+  const fresh=row||{name:display95(id),char97:id,record97:crypto.randomUUID(),items:Array(5).fill(null)};
+  last97=fresh;
+  active97={scope:owner,key:key(),row:fresh,since:performance.now()};
+  editing=false;fix97.hidden=true;entry95=null;attach95.hidden=true;resetLive();
+  if(!el('auto').checked){el('auto').checked=true;el('auto').dispatchEvent(new Event('change'))}
+  waiting97=!shared97();
+  header97(fresh,waiting97?'原神のウィンドウを選択してください。':'聖遺物の詳細を1〜2秒ずつ表示し、保存を確認してください。');
+  // In video-only mode, the minimap worker does not supply frames.
+  observer97=setInterval(()=>{
+   if(!checkScope97())return;
+   if(!shared97()){
+    if(!waiting97)finish97('共有終了。保存済みの部位は一覧で確認できます。');
+    return
+   }
+   const video=document.getElementById('castVideo'),now=performance.now();
+   if(waiting97){waiting97=false;active97.since=now;header97(active97.row,'各部位を1〜2秒ずつ表示し、保存を確認してください。')}
+   if(now-active97.since>300000){finish97('5分経過したため停止しました。');return}
+   if(now-last>=640&&video.readyState>=2&&!video.paused&&!video.srcObject.getVideoTracks()[0]?.muted)capture(video,null,now)
+  },360);
+  if(waiting97){
+   dlg.close();document.getElementById('castToggle').click();
+   if(!document.getElementById('sharePicker').open)finish97('先に画面共有を開始してください。')
+  }
+ }
+ function same97(a,b){
+  return a.setId===b.setId&&a.main===b.main&&String(a.mainValue)===String(b.mainValue)&&a.level===b.level&&JSON.stringify(a.sub)===JSON.stringify(b.sub)
+ }
+ function write97(a,replace=false){
+  if(!checkScope97())return;
+  const row=active97.row;
+  fix97.hidden=true;
+  const mainOK=[
+   ['HP'],['攻撃力'],['HP%','攻撃力%','防御力%','元素熟知','元素チャージ効率'],
+   ['HP%','攻撃力%','防御力%','元素熟知','物理ダメージ',...Array.from('炎水雷氷草風岩',e=>e+'元素ダメージ')],
+   ['HP%','攻撃力%','防御力%','元素熟知','会心率','会心ダメージ','与える治療効果']
+  ][a.slot]?.includes(a.main);
+  if(!a.complete||!mainOK||!a.mainValue||problem(a)){
+   header97(row,'要確認。読み取れない項目があります。');return
+  }
+  const {slot,level,main,mainValue,setId}=a;
+  const item={slot,level,main,mainValue,setId:setId||'',stars:5,sub:a.sub.map(({key,value,pending})=>sub(key,value,!!pending))};
+  if(row.items[slot]){
+   if(same97(row.items[slot],item)){header97(row,slots[slot]+'は保存済みです。');return}
+   if(!replace){
+    fix97.hidden=false;fix97.textContent=slots[slot]+'を最新の読取値に更新';
+    header97(row,slots[slot]+'は保存済み。別の値を検出したため保留しました。');return
+   }
+  }
+  const next={...row,items:row.items.slice(),updated97:Date.now()};
+  next.items[slot]=item;
+  try{
+   const list=JSON.parse(localStorage.getItem(key())||'[]');
+   if(!Array.isArray(list))throw Error();
+   const index=list.findIndex(x=>x.record97===next.record97);
+   if(tally97(row)&& (index<0||list[index].updated97!==row.updated97)){
+    finish97('保存内容が他の操作で変わったため停止しました。');return
+   }
+   if(index>=0)list.splice(index,1);
+   list.unshift(next);localStorage.setItem(key(),JSON.stringify(list))
+  }catch{finish97('保存できません。ブラウザの空き容量と保存設定をご確認ください。');return}
+  active97.row=last97=next;active97.since=performance.now();
+  header97(next,slots[slot]+'を保存　会心 '+num(score(item))+(setId?'':' ・ セット未確認'));
+  if(dlg.open&&page===1)build();
+  if(tally97(next)===5){
+   finish97('5部位を保存して記録を終了しました。');
+   live.textContent=title97(next)+'　保存完了 ›';
+   if(!dlg.open)toast(title97(next)+'　保存完了')
+  }
+ }
+ who97.add(new Option('キャラを選択',''));
+ for(const id of ids95)who97.add(new Option(display95(id),id));
+ who97.onchange=()=>{last97=null;header97(null,initial97)};
+ begin97.onclick=()=>active97?finish97('停止しました。保存一覧から再開できます。'):start97();
+ r97('stop').onclick=()=>finish97('停止しました。');
+ r97('peek').onclick=()=>show(latest);
+ r97('list').onclick=()=>change(1);
+ fix97.onclick=()=>{
+  if(!checkScope97()||!latest)return;
+  const a=latest,row=active97.row,prior=row.items[a.slot];
+  if(prior&&confirm(row.name+'の'+slots[a.slot]+'を更新しますか？ 会心 '+num(score(prior))+' → '+num(score(a))))write97(a,true)
+ };
+ document.getElementById('sharePicker').addEventListener('close',()=>{
+  if(waiting97&&!shared97()&&!document.getElementById('castToggle').disabled)finish97('共有をキャンセルしました。')
+ });
+ function list97(){
+  const history=saved().filter(x=>x.record97&&chars[x.char97]),sel=r97('history');
+  r97('saved').hidden=!history.length;
+  sel.replaceChildren(...history.map(x=>new Option(title97(x)+'　'+time97(x.updated97),x.record97)))
+ }
+ function review97(row){
+  if(!row||owner!==Journal.scope())return;
+  const id=row.char97;
+  if(!chars[id])return;
+  if(people95.has(id)&&people95.get(id).items.some(Boolean)&&!confirm('参照中の'+row.name+'の一時入力を保存した内容に切り替えますか？'))return;
+  const prior=people95.get(id);
+  const loaded={id,name:display95(id),icon:chars[id][1],items:structuredClone(row.items),level:prior?.level||0,values:prior?.values.slice()||stat93.map(()=>NaN)};
+  people95.set(id,loaded);selected95.add(id);mine95=null;who95.value=id;change(3);
+  r97('history').value=row.record97;
+  E95('start').click()
+ }
+ r97('inspect').onclick=()=>review97(saved().find(x=>x.record97===r97('history').value));
+ function addActions97(line,row){
+  if(!row.record97||!chars[row.char97])return;
+  line.append(button('キャラ別評価',()=>review97(row)));
+  if(tally97(row)<5){
+   const resume=button('続きから',()=>{
+    if(active97){change(0);begin97.focus();return}
+    who97.value=row.char97;change(0);start97(row)
+   });
+   resume.className='resume97';line.append(resume)
+  }
+ }
+
+ r97('from95to').onclick=()=>{
+  if(!mine95)return;
+  change(0);
+  if(active97){el('state').textContent='別の記録を開始するには「記録を停止」を押してください。';return}
+  who97.value=mine95.id;who97.onchange();begin97.focus()
+ };
  function simulate(init=false){
   const a=form(),err=problem(a),m=metric();
   el('modelTitle').textContent=err||((slots[a.slot]||'聖遺物')+' +'+a.level+'　'+profiles[m]+'　現在 '+num(score(a,m)));
@@ -1517,7 +1672,7 @@ const lab91=(()=>{
   out.textContent='推定平均　'+num(mean)+'　／　範囲 '+num(lo)+' 〜 '+num(hi)+'\n現在を上回る割合　'+num(better*100)+'%　・　ランダム強化 '+times+' 回'
  }
  el('simOptions').onchange=()=>simulate();update();
- return {capture,resetLive,get scanning(){return scanning}}
+ return {capture,resetLive,end97:()=>{if(active97)finish97('共有終了。保存済みの部位は一覧で確認できます。')},get scanning(){return scanning}}
 })();
 
 const mapGate=(()=>{
@@ -1712,7 +1867,7 @@ const HistoryPlus=(()=>{
  function dashboard(){
   const all=events(),period=$('hubPeriod').value,days=period==='month'?new Date().getDate():Number(period);
   const rows=all.filter(e=>e.at!=null&&e.at>=dayStart(1-days)&&e.at<dayStart(1));
-  $('hubAccount').textContent='テイワットナビゲーション 0.9.4 β　/　'+scope().account+' ・ '+scope().world;
+  $('hubAccount').textContent='テイワットナビゲーション 0.9.5 β　/　'+scope().account+' ・ '+scope().world;
   $('hubReset').value=String(hist().tz);
   const progress=worldUI.currentTour();
   $('hubPlan').textContent=progress.name+'　'+progress.n+' / '+progress.total+(progress.label?'　次は '+progress.label:'　完了');
@@ -5186,7 +5341,7 @@ function battle(n,old,entry,at=Date.now(),via){
  prev.via=via;prev.v=entry.v;prev.actual=entry.actual
 }
 function loadScope(scope,recenter=true){
- current=scope;Terrain.switchTo();rewards?.restoreMode();catalog.set(id(),current);page=20;
+ lab91.end97();lab91.resetLive();current=scope;Terrain.switchTo();rewards?.restoreMode();catalog.set(id(),current);page=20;
  state=structuredClone(scope.artifacts);switchRoute(state.extended);done=new Set(state.ids);cur=P.find(p=>p.id===state.last)||P[0];all=!!state.all||!cur.order;layer=cur.floor||-1;
  options();dayCheck();render();mora?.reloadLog(scope.mobs);
  if(recenter&&!isMora&&!atlasMode)focusPoint(cur);else persist();if(atlasMode)worldUI.sync();
@@ -5741,7 +5896,7 @@ return {canvas:C,schedule,size,align,reference,targets:()=>D.spots,logged:id=>!!
   box.style.top=Math.max(top+2,Math.min(h-box.offsetHeight-6,spot?.[1]??(compact?top+5:rect.top+72)))+'px'
  }
  function end(){
-  unarm();displayType='';castTitle.textContent='⠿　ゲーム映像';clearTracking(true);++seq;const s=stream;stream=null;drag=spot=null;
+  lab91.end97();unarm();displayType='';castTitle.textContent='⠿　ゲーム映像';clearTracking(true);++seq;const s=stream;stream=null;drag=spot=null;
   if(s)s.getTracks().forEach(t=>t.stop());
   video.srcObject=null;box.hidden=true;video.hidden=false;$('castFold').textContent='畳む';
   toggle.setAttribute('aria-pressed','false');toggle.querySelector('span').textContent='画面共有';toggle.setAttribute('aria-label','画面共有');toggle.title='画面共有';toggle.disabled=false;layout()
@@ -9795,7 +9950,7 @@ let reader=null,nextRead=0,watch=0,lastArrival=0,videoTime=-1,videoCount=-1;
 let flow='待機中',lastMode='',measured=0;
 function feedLabel(t){
  if(flow===t&&$('feedState').textContent)return;
- flow=t;$('feedState').textContent=t+' ・ v0.9.4'
+ flow=t;$('feedState').textContent=t+' ・ v0.9.5'
 }
 function stopReader(){
  const old=reader;reader=null;
@@ -10048,7 +10203,7 @@ $('atlasTab').onclick=()=>{
  isMora=false;atlasMode=true;$('app').hidden=$('moraHost').hidden=true;$('atlas').hidden=false;
  $('atlasTab').setAttribute('aria-pressed','true');$('rewardBadge').hidden=true;
  if(!mora)mora=makeMora(selectedChanged,()=>{});
- document.title='テイワットナビゲーション 0.9.4 β ｜ 全域マップ';worldUI.sync();worldUI.size();spot=null;layout();
+ document.title='テイワットナビゲーション 0.9.5 β ｜ 全域マップ';worldUI.sync();worldUI.size();spot=null;layout();
  signal('全域 ・ 回転対応 ・ 追従中は中央固定')
 };
 window.addEventListener('resize',layout);
@@ -10077,11 +10232,11 @@ document.getElementById('voyageProgress').value=1;
  const app=window.navApp81,el=id=>document.getElementById(id),panel=el('pwa81');
  if(!app){el('add81').hidden=true;return}
  const install=el('install81'),offline=el('offline81'),note=el('note81');
- const base=new URL('./',location.href),files=['./','map93.webmanifest','airu93-192.png','airu93-512.png','airu93-180.png','teyvat-091.js?v=5'].map(f=>new URL(f,base).href);
+ const base=new URL('./',location.href),files=['./','map93.webmanifest','airu93-192.png','airu93-512.png','airu93-180.png','teyvat-091.js?v=6'].map(f=>new URL(f,base).href);
  const cacheName='teyvat-navi-081-offline';
  app.refresh=()=>{
   const installed=app.standalone()||app.installed;
-  el('device81').textContent='v0.9.4 β　・　'+(app.standalone()?'アプリで起動中':installed?'追加しました':'ブラウザで使用中');
+  el('device81').textContent='v0.9.5 β　・　'+(app.standalone()?'アプリで起動中':installed?'追加しました':'ブラウザで使用中');
   install.hidden=installed||!app.prompt;
   el('how81').textContent=installed?'アイルのアイコンから起動できます。更新はオンラインで開き直すと反映されます。':
    app.prompt?'専用ウィンドウで地図を開けます。Windows用の実行ファイルは不要です。':
@@ -10118,12 +10273,13 @@ document.getElementById('voyageProgress').value=1;
   const prior89=new URL('teyvat-089.js',base).href;
   const prior90=new URL('teyvat-090.js',base).href;
   const prior91=new URL('teyvat-091.js',base).href;
+  const prior96=new URL('teyvat-091.js?v=5',base).href;
   const prior95=new URL('teyvat-091.js?v=4',base).href;
   const prior93=new URL('teyvat-091.js?v=3',base).href;
   const prior92=new URL('teyvat-091.js?v=2',base).href;
-  if(await cache.match(prior95)||await cache.match(prior93)||await cache.match(prior92)||await cache.match(prior91)||await cache.match(prior90)||await cache.match(prior89)||await cache.match(prior88)||await cache.match(prior87)||await cache.match(legacy)||await cache.match(prior83)||await cache.match(prior84)||await cache.match(prior86)){
+  if(await cache.match(prior96)||await cache.match(prior95)||await cache.match(prior93)||await cache.match(prior92)||await cache.match(prior91)||await cache.match(prior90)||await cache.match(prior89)||await cache.match(prior88)||await cache.match(prior87)||await cache.match(legacy)||await cache.match(prior83)||await cache.match(prior84)||await cache.match(prior86)){
    await cache.addAll(files.map((url,i)=>new Request(url,{cache:'no-cache',referrerPolicy:'no-referrer'})));
-   await cache.delete(legacy);await cache.delete(prior83);await cache.delete(prior84);await cache.delete(prior86);await cache.delete(prior87);await cache.delete(prior88);await cache.delete(prior89);await cache.delete(prior90);await cache.delete(prior91);await cache.delete(prior92);await cache.delete(prior93);await cache.delete(prior95);for(const file of ["manifest.webmanifest", "airu-192.png", "airu-512.png", "apple-touch-icon.png"])await cache.delete(new URL(file,base).href)
+   await cache.delete(legacy);await cache.delete(prior83);await cache.delete(prior84);await cache.delete(prior86);await cache.delete(prior87);await cache.delete(prior88);await cache.delete(prior89);await cache.delete(prior90);await cache.delete(prior91);await cache.delete(prior92);await cache.delete(prior93);await cache.delete(prior95);await cache.delete(prior96);for(const file of ["manifest.webmanifest", "airu-192.png", "airu-512.png", "apple-touch-icon.png"])await cache.delete(new URL(file,base).href)
   }
   return true
  })().catch(()=>false);
