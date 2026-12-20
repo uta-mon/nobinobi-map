@@ -1,21 +1,9 @@
 // This worker handles only the navigation app. Only store public files when offline access has been enabled.
 const base=self.registration.scope,cacheName='teyvat-navi-081-offline';
 const url=f=>new URL(f,base).href;
-const allowed=new Set(['apple-touch-icon.png','airu-192.png','airu-512.png','manifest.webmanifest','nav-065b-335fb23993f0.bin','teyvat-083.js','teyvat-084.js','teyvat-086.js','teyvat-087.js','teyvat-088.js','teyvat-089.js','teyvat-090.js' ,'teyvat-091.js','teyvat-091.js?v=2','teyvat-091.js?v=3',"map93.webmanifest", "airu93-192.png", "airu93-512.png", "airu93-180.png"].map(url));
+const allowed=new Set(['apple-touch-icon.png','airu-192.png','airu-512.png','manifest.webmanifest','nav-065b-335fb23993f0.bin','teyvat-083.js','teyvat-084.js','teyvat-086.js','teyvat-087.js','teyvat-088.js','teyvat-089.js','teyvat-090.js' ,'teyvat-091.js','teyvat-091.js?v=2','teyvat-091.js?v=3','teyvat-091.js?v=4',"map93.webmanifest", "airu93-192.png", "airu93-512.png", "airu93-180.png"].map(url));
 self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()));
-async function refreshPortrait(){
- if(!await caches.has(cacheName))return;
- const cache=await caches.open(cacheName);
- if(!await cache.match(url('teyvat-091.js?v=3')))return;
- const saved=await cache.match(base);
- if(!saved || (await saved.text()).includes('id="airu-cutout"'))return;
- const response=await fetch(base,{cache:'no-cache'});
- if(response.status!==200||response.redirected)return;
- const html=await response.clone().text();
- if(html.includes('id="airu-cutout"') && html.includes('<script src="./teyvat-091.js?v=3" ') && await cache.match(base))
-  await cache.put(base,response);
-}
-self.addEventListener('activate',e=>e.waitUntil(Promise.all([self.clients.claim(),refreshPortrait().catch(()=>{})])));
+self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{
  const req=e.request,u=new URL(req.url);
  if(req.method!=='GET'||req.headers.has('range')||!u.href.startsWith(base))return;
