@@ -1,0 +1,4 @@
+simulacra-inc/chibi-runtime 0.2.0, chibi-tts, chibi-yomi. Apache-2.0.
+https://github.com/simulacra-inc/chibi-runtime
+https://huggingface.co/simulacra-inc/chibi-tts
+https://huggingface.co/simulacra-inc/chibi-yomi
