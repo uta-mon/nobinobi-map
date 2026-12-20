@@ -914,7 +914,7 @@ function reader91(){
  const white=(r,g,b)=>Math.min(r,g,b)>204&&Math.max(r,g,b)-Math.min(r,g,b)<49;
  function single(i,cut){
   const y=320+32*i;
-  const line=crop(40,y,365,28,(r,g,b)=>b>=r-5&&g<cut&&r<cut&&b<228);
+  const line=crop(40,y,365,28,(r,g,b)=>g<cut&&r<cut+8&&b<233);
   if(!line.all||line.all.h<10)return;
   let best;
   const p=line.parts;
@@ -938,7 +938,7 @@ function reader91(){
   return best
  }
  function stat(i){
-  const values=[150,128,169,189,199,109].map(t=>single(i,t)).filter(Boolean);
+  const values=[150,128,169,184,190,194,197,200,203,109].map(t=>single(i,t)).filter(Boolean);
   const score=x=>x.power+Math.min(3,values.filter(a=>a.key===x.key&&a.value===x.value).length)*.085;
   return values.sort((a,b)=>score(b)-score(a))[0]
  }
@@ -995,12 +995,12 @@ function reader91(){
    if(bright>=4&&!inside)stars++;
    inside=bright>=4
   }
-  const lev=crop(26,281,45,24,(r,g,b)=>b>226&&r>198);
+  const lev=crop(26,284,44,18,(r,g,b)=>r>160&&b>173&&g>156&&Math.max(r,g,b)-Math.min(r,g,b)<24);
   if(stars!==5||lev.parts.length<2||lev.parts.length>3)return;
   const lv=number(lev.parts.slice(1),lev,true);
   if(!lv||lv.value>20||lv.pct)return;
   const sub=[0,1,2,3].map(stat);
-  const slot=crop(18,78,125,27,white);
+  const slot=crop(18,78,125,27,(r,g,b)=>r>205&&g>201&&b>201);
   const title=crop(18,143,213,32,(r,g,b)=>r>168&&g>151&&b>138&&r-b<66);
   const main=crop(18,170,200,43,white);
   const mainNum=number(main.parts,main);
@@ -1392,7 +1392,7 @@ const HistoryPlus=(()=>{
  function dashboard(){
   const all=events(),period=$('hubPeriod').value,days=period==='month'?new Date().getDate():Number(period);
   const rows=all.filter(e=>e.at!=null&&e.at>=dayStart(1-days)&&e.at<dayStart(1));
-  $('hubAccount').textContent='テイワットナビゲーション 0.9.0 β　/　'+scope().account+' ・ '+scope().world;
+  $('hubAccount').textContent='テイワットナビゲーション 0.9.1 β　/　'+scope().account+' ・ '+scope().world;
   $('hubReset').value=String(hist().tz);
   const progress=worldUI.currentTour();
   $('hubPlan').textContent=progress.name+'　'+progress.n+' / '+progress.total+(progress.label?'　次は '+progress.label:'　完了');
@@ -9340,7 +9340,7 @@ let reader=null,nextRead=0,watch=0,lastArrival=0,videoTime=-1,videoCount=-1;
 let flow='待機中',lastMode='',measured=0;
 function feedLabel(t){
  if(flow===t&&$('feedState').textContent)return;
- flow=t;$('feedState').textContent=t+' ・ v0.9.0'
+ flow=t;$('feedState').textContent=t+' ・ v0.9.1'
 }
 function stopReader(){
  const old=reader;reader=null;
@@ -9593,7 +9593,7 @@ $('atlasTab').onclick=()=>{
  isMora=false;atlasMode=true;$('app').hidden=$('moraHost').hidden=true;$('atlas').hidden=false;
  $('atlasTab').setAttribute('aria-pressed','true');$('rewardBadge').hidden=true;
  if(!mora)mora=makeMora(selectedChanged,()=>{});
- document.title='テイワットナビゲーション 0.9.0 β ｜ 全域マップ';worldUI.sync();worldUI.size();spot=null;layout();
+ document.title='テイワットナビゲーション 0.9.1 β ｜ 全域マップ';worldUI.sync();worldUI.size();spot=null;layout();
  signal('全域 ・ 回転対応 ・ 追従中は中央固定')
 };
 window.addEventListener('resize',layout);
@@ -9618,11 +9618,11 @@ Journal.init().then(()=>{
  const app=window.navApp81,el=id=>document.getElementById(id),panel=el('pwa81');
  if(!app){el('add81').hidden=true;return}
  const install=el('install81'),offline=el('offline81'),note=el('note81');
- const base=new URL('./',location.href),files=['./','manifest.webmanifest','airu-192.png','airu-512.png','apple-touch-icon.png','teyvat-091.js'].map(f=>new URL(f,base).href);
+ const base=new URL('./',location.href),files=['./','manifest.webmanifest','airu-192.png','airu-512.png','apple-touch-icon.png','teyvat-091.js?v=2'].map(f=>new URL(f,base).href);
  const cacheName='teyvat-navi-081-offline';
  app.refresh=()=>{
   const installed=app.standalone()||app.installed;
-  el('device81').textContent='v0.9.0 β　・　'+(app.standalone()?'アプリで起動中':installed?'追加しました':'ブラウザで使用中');
+  el('device81').textContent='v0.9.1 β　・　'+(app.standalone()?'アプリで起動中':installed?'追加しました':'ブラウザで使用中');
   install.hidden=installed||!app.prompt;
   el('how81').textContent=installed?'アイルのアイコンから起動できます。更新はオンラインで開き直すと反映されます。':
    app.prompt?'専用ウィンドウで地図を開けます。Windows用の実行ファイルは不要です。':
@@ -9658,9 +9658,10 @@ Journal.init().then(()=>{
   const prior88=new URL('teyvat-088.js',base).href;
   const prior89=new URL('teyvat-089.js',base).href;
   const prior90=new URL('teyvat-090.js',base).href;
-  if(await cache.match(prior90)||await cache.match(prior89)||await cache.match(prior88)||await cache.match(prior87)||await cache.match(legacy)||await cache.match(prior83)||await cache.match(prior84)||await cache.match(prior86)){
+  const prior91=new URL('teyvat-091.js',base).href;
+  if(await cache.match(prior91)||await cache.match(prior90)||await cache.match(prior89)||await cache.match(prior88)||await cache.match(prior87)||await cache.match(legacy)||await cache.match(prior83)||await cache.match(prior84)||await cache.match(prior86)){
    await cache.addAll(files.map((url,i)=>new Request(url,{cache:'no-cache',referrerPolicy:'no-referrer'})));
-   await cache.delete(legacy);await cache.delete(prior83);await cache.delete(prior84);await cache.delete(prior86);await cache.delete(prior87);await cache.delete(prior88);await cache.delete(prior89);await cache.delete(prior90)
+   await cache.delete(legacy);await cache.delete(prior83);await cache.delete(prior84);await cache.delete(prior86);await cache.delete(prior87);await cache.delete(prior88);await cache.delete(prior89);await cache.delete(prior90);await cache.delete(prior91)
   }
   return true
  })().catch(()=>false);

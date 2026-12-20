@@ -20,11 +20,11 @@ window.addEventListener('hashchange',cleanLegacyLink83);
   window.addEventListener('appinstalled',()=>{app.installed=true;app.prompt=null;app.refresh?.()})
  };
  app.listen();
- app.ready='serviceWorker' in navigator?navigator.serviceWorker.register('./sw.js?v=091',{scope:'./',updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).catch(()=>null):Promise.resolve(null);
+ app.ready='serviceWorker' in navigator?navigator.serviceWorker.register('./sw.js?v=092',{scope:'./',updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).catch(()=>null):Promise.resolve(null);
 })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b3943"><title>テイワットナビゲーション 0.9.0 β ｜ 全域マップ</title>
+<meta name="theme-color" content="#0b3943"><title>テイワットナビゲーション 0.9.1 β ｜ 全域マップ</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0b3943;color:#143b43;font:14px/1.55 system-ui,"Hiragino Sans","Yu Gothic",sans-serif;overflow:hidden;--gold:#efc775;--paper:#fffdf6;--teal:#00695e;--line:#d9e1d9;--ink:#103942}
 button,select,a,input{font:inherit;color:inherit;touch-action:manipulation}button,select{cursor:pointer;font-weight:650;background:white;border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 14px}button:hover{filter:brightness(.96)}button:active{transform:scale(.98)}button:disabled{opacity:.42}button:focus-visible,select:focus-visible{outline:3px solid #eb9952}svg{height:22px;width:22px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.row{display:flex;align-items:center;gap:8px}.grow{flex:1;min-width:0}h1,h2,p{margin:0}h1{font-size:19px;letter-spacing:.045em}h2{font-size:17px}small,.small{font-size:12px;color:#537173}#app{display:flex;height:100vh;height:100dvh;padding-top:env(safe-area-inset-top)}aside{display:flex;flex-direction:column;width:354px;background:var(--paper);z-index:4;box-shadow:0 0 18px #002b3830}
@@ -1021,7 +1021,7 @@ if(/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.plat
 #hunt73 #hint73{margin:5px 0;font-size:14px}
 #bookLinks button{min-width:130px}#ex73{font-size:13px}
 #planner #origin73{font-size:12px;margin:7px 0;color:#496e6a;line-height:1.5}
-</style><link rel="manifest" href="./manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><link rel="preload" as="script" href="./teyvat-091.js" integrity="sha384-h+AKel/wZFfo9LioN9FY8573y32bMWqMd1xRn81cvo4okqXWi6sb3OZ9ClXlMIEJ"><style>:root{--font91:"Noto Sans JP","Hiragino Sans","Yu Gothic UI","Meiryo",system-ui,sans-serif}
+</style><link rel="manifest" href="./manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><link rel="preload" as="script" href="./teyvat-091.js?v=2" integrity="sha384-sDpa865UdFCMPljpXVpGp25dVpS4J97/mfEsviwTm7cP4vpvEe99lZZfaIN+/GjV"><style>:root{--font91:"Noto Sans JP","Hiragino Sans","Yu Gothic UI","Meiryo",system-ui,sans-serif}
 html body,body :is(button,select,input,textarea,h1,h2,h3,b,.brand,#turnInfo,#switcher,#mapRail){font-family:var(--font91)!important;letter-spacing:normal}
 body #switcher{background:#102c38;box-shadow:0 2px 10px #071b2629;gap:5px;scrollbar-width:none}
 body #switcher button{border-radius:9px;font-weight:600;white-space:nowrap;flex-shrink:0;padding-inline:clamp(8px,1vw,17px)}
@@ -1390,7 +1390,7 @@ body:has(#mxFull[aria-pressed=true]) #switcher #pause71{display:none}
 </dialog>
 <dialog class="nvPanel" id="terrainTerms" aria-labelledby="termsTitle">
 <header><h2 id="termsTitle">利用規約・データの扱い</h2><button data-exit aria-label="閉じる">×</button></header>
-<small>テイワットナビゲーション 0.9.0 β ｜ 地形学習・共有に関する規約</small>
+<small>テイワットナビゲーション 0.9.1 β ｜ 地形学習・共有に関する規約</small>
 <h3>非公式の探索補助ツール</h3><p>この地図はどなたでも開けます。回収履歴やマイルートはブラウザ内に保存され、公開URLを共有しても相手には送られません。原神の地図・画像の権利は各権利者に帰属します。© HoYoverse</p>
 <p>ゲームの画面共有はご本人が開始してください。アプリは端末内で映像を解析し、ゲームを操作しません。判定には誤りがあります。ゲームの規約への適合を保証するものではありません。ゲームの地図、画像などの権利は各権利者に帰属します。</p>
 <h3>自動記録（試験）</h3>
@@ -1522,7 +1522,7 @@ SOFTWARE.
 </style>
 <dialog id="pwa81" class="nvPanel">
 <header><h2 class="grow">アプリとオフライン</h2><button data-exit aria-label="閉じる">×</button></header>
-<div class="badge81"><img src="./airu-192.png" alt="アイル"><div><b>テイワットナビゲーション</b><small id="device81">v0.9.0 β</small></div></div>
+<div class="badge81"><img src="./airu-192.png" alt="アイル"><div><b>テイワットナビゲーション</b><small id="device81">v0.9.1 β</small></div></div>
 <section>
 <p id="how81"></p>
 <button id="install81" hidden>アプリをインストール</button>
@@ -1564,7 +1564,7 @@ SOFTWARE.
 <button class="menuItem" id="rewardOpen">獲得認識 β <svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="m8 6 6 6-6 6"/></svg></button>
 <h3>テイワットの討伐記録</h3><small id="huntTotal"></small>
 <div class="nvChoice"><button id="mExport">CSVで保存</button><button id="mReset">討伐記録をリセット</button></div>
-<button id="termsMenu" class="menuItem" data-terms>利用規約・データの扱い　›</button><div class="version">テイワットナビゲーション　0.9.0 β</div></dialog>
+<button id="termsMenu" class="menuItem" data-terms>利用規約・データの扱い　›</button><div class="version">テイワットナビゲーション　0.9.1 β</div></dialog>
 <dialog id="catalog" class="nvPanel" aria-labelledby="catalogTitle">
 <header><h2 id="catalogTitle">ピンを選ぶ</h2><button data-exit aria-label="閉じる">×</button></header>
 <div id="searchRow"><select id="catKind" aria-label="種類"></select><input type="search" id="catFind" placeholder="名前で検索" aria-label="名前で検索"></div>
@@ -1695,7 +1695,7 @@ SOFTWARE.
 </details>
 </dialog>
 <dialog id="journal" aria-labelledby="jtitle">
-<div class="jhead"><div><div class="cap">テイワットナビゲーション　/　開発版 0.9.0 β</div><h2 id="jtitle">アカウント・バックアップ</h2></div><button id="jclose" aria-label="記録を閉じる">×</button></div>
+<div class="jhead"><div><div class="cap">テイワットナビゲーション　/　開発版 0.9.1 β</div><h2 id="jtitle">アカウント・バックアップ</h2></div><button id="jclose" aria-label="記録を閉じる">×</button></div>
 <div class="jbody">
 <div class="pair">
 <label>アカウント<span><select id="accountPick"></select><button id="accountNew" aria-label="アカウント追加">＋</button></span></label>
@@ -1735,4 +1735,4 @@ function showLoadError83(){
  document.getElementById('help').replaceChildren(btn);
 }
 </script>
-<script src="./teyvat-091.js" integrity="sha384-h+AKel/wZFfo9LioN9FY8573y32bMWqMd1xRn81cvo4okqXWi6sb3OZ9ClXlMIEJ" onerror="showLoadError83()"></script></body></html>
+<script src="./teyvat-091.js?v=2" integrity="sha384-sDpa865UdFCMPljpXVpGp25dVpS4J97/mfEsviwTm7cP4vpvEe99lZZfaIN+/GjV" onerror="showLoadError83()"></script></body></html>
