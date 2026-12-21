@@ -20,11 +20,11 @@ window.addEventListener('hashchange',cleanLegacyLink83);
   window.addEventListener('appinstalled',()=>{app.installed=true;app.prompt=null;app.refresh?.()})
  };
  app.listen();
- app.ready='serviceWorker' in navigator?navigator.serviceWorker.register('./sw.js?v=103',{scope:'./',updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).catch(()=>null):Promise.resolve(null);
+ app.ready='serviceWorker' in navigator?navigator.serviceWorker.register('./sw.js?v=104',{scope:'./',updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).catch(()=>null):Promise.resolve(null);
 })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b3943"><title>テイワットナビゲーション 0.9.8 β ｜ 全域マップ</title>
+<meta name="theme-color" content="#0b3943"><title>テイワットナビゲーション 0.9.9 β ｜ 全域マップ</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0b3943;color:#143b43;font:14px/1.55 system-ui,"Hiragino Sans","Yu Gothic",sans-serif;overflow:hidden;--gold:#efc775;--paper:#fffdf6;--teal:#00695e;--line:#d9e1d9;--ink:#103942}
 button,select,a,input{font:inherit;color:inherit;touch-action:manipulation}button,select{cursor:pointer;font-weight:650;background:white;border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 14px}button:hover{filter:brightness(.96)}button:active{transform:scale(.98)}button:disabled{opacity:.42}button:focus-visible,select:focus-visible{outline:3px solid #eb9952}svg{height:22px;width:22px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.row{display:flex;align-items:center;gap:8px}.grow{flex:1;min-width:0}h1,h2,p{margin:0}h1{font-size:19px;letter-spacing:.045em}h2{font-size:17px}small,.small{font-size:12px;color:#537173}#app{display:flex;height:100vh;height:100dvh;padding-top:env(safe-area-inset-top)}aside{display:flex;flex-direction:column;width:354px;background:var(--paper);z-index:4;box-shadow:0 0 18px #002b3830}
@@ -1522,17 +1522,89 @@ html.mobileUI.land93 #atlas.wideNav #axPane #axButtons{max-height:calc(100% - va
  <button id="pickWindow">ウィンドウを選ぶ</button>
  <small>1画面では原神をボーダーレスかウィンドウ表示にして、原神のウィンドウを選んでください。共有後に「ミニナビ」を開き、左上のミニマップを避けて配置します。</small>
 </dialog>
+<style>
+#mxDialog{width:min(96vw,660px);border:0;border-radius:19px;height:min(94dvh,825px)}
+#mxDialog .mxTop{padding:14px 18px 10px}
+#mxDialog .mxTop h2{font-size:19px}
+#mxDialog .isChecks{display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap}
+#mxDialog .isChecks label{min-height:31px;display:flex;align-items:center;gap:4px;font-size:13px}
+#mxDialog .mxCols{margin:8px 0 3px}
+#mxDialog .mxCols select{width:100%;padding:5px;font-size:14px}
+#mxQuery104{background:#ffffff;color:#123c44;font:inherit;font-size:16px;border:1px solid #b5ceca;border-radius:10px;width:100%;min-height:40px;padding:7px 12px;box-sizing:border-box;margin-top:8px}
+#mxQuery104::placeholder{color:#587576}
+#mxDialog #mxBody{padding:14px 17px;min-height:0}
+#mxDialog #mxIncome{font-size:14px;color:#09625d;font-weight:700;line-height:1.6}
+#mxRows button{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;border-top:1px solid #d5e4df;padding:13px 0;min-height:70px}
+#mxRows button>span{font-size:15px;line-height:1.45;overflow-wrap:anywhere}
+#mxRows .tagPic{float:none;display:block;width:42px;height:42px;box-sizing:border-box;object-fit:contain;margin:0;background:#deebe7}
+#mxRows .legend104 .tagPic{box-shadow:0 0 0 2px #b68125;background:#fff2d6}
+#mxRows .legend104>span:before{content:"◆";font-size:.8em;color:#99640d;margin-right:5px}
+#mxRows span small{font-size:12px;line-height:1.4;color:#486266}
+#mxRows .break104{color:#08665e;font-weight:650}
+#mxRows button strong{font-size:13px;font-variant-numeric:tabular-nums;text-align:right;padding:6px 8px}
+#mxRows button strong.muted104{background:#e6edea;color:#38565a;font-size:12px}
+#mxInfo104{font-size:12px;color:#476468;margin:7px 0}
+#mxInfo104 summary{cursor:pointer;color:#106964;font-weight:600}
+#mxInfo104 a,#pointExtra a{color:#006664;text-decoration:underline}
+#mxInfo104 p{margin:5px 0;line-height:1.65}
+#pointExtra .cash104{padding:10px 12px;border-radius:12px;background:#e6f2ee;font-size:14px;color:#163e42;line-height:1.65}
+#pointExtra .cash104 img{width:44px;height:44px;margin-right:4px;vertical-align:middle;background:#fffae9;border-radius:50%}
+.row80 .tagPic,#navSteps .tagPic{width:32px;height:32px;margin-right:6px}
+#mxDialog .mxFoot{gap:6px}
+@media(max-width:490px){
+ #mxDialog .mxTop{padding:9px 13px 6px}
+ #mxDialog #mxBody{padding:10px 14px}
+ #mxDialog .mxFoot{display:grid;grid-template-columns:1fr 1fr;padding:8px 12px}
+ #mxDialog .mxFoot button{padding:6px 4px;min-width:0;font-size:13px;min-height:39px;white-space:normal}
+ #mxDialog .isChecks label{font-size:12px}
+ #mxRows button{grid-template-columns:36px minmax(0,1fr) auto;gap:8px}
+ #mxRows .tagPic{width:34px;height:34px}
+ #mxRows button>span{font-size:14px}
+ #mxRows button strong{font-size:12px;padding:6px}
+ #mxDialog .mxCols select{font-size:13px}
+}
+#toolbox #mExport,#toolbox #mReset{white-space:normal;line-height:1.45;height:auto;min-height:44px;padding-block:8px}
+#mxDialog #mxRows button{padding:12px 0;border-radius:0;min-height:65px}
+@media(max-height:530px) and (min-width:540px){
+ #mxDialog[open]{display:grid;grid-template-columns:minmax(229px,39%) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;overflow:hidden;width:min(98vw,940px);height:96dvh}
+ #mxDialog .mxTop{padding:5px 10px 3px;overflow-y:auto;overscroll-behavior:contain}
+ #mxDialog .mxTop h2{font-size:16px}
+ #mxDialog .mxCols{grid-template-columns:repeat(2,minmax(0,1fr));margin:5px 0 2px;gap:4px}
+ #mxDialog .mxCols select{font-size:13px;min-height:35px;padding:4px}
+ #mxQuery104{margin-top:4px;min-height:36px;padding:5px 8px}
+ #mxDialog .isChecks label{min-height:30px;font-size:12px;gap:1px}
+ #mxDialog .isChecks input{width:15px;height:15px;margin:2px}
+ #mxDialog #mxBody{padding:8px 12px;min-width:0;overflow-y:auto}
+ #mxDialog #mxStat,#mxDialog #mxIncome{font-size:13px}
+ #mxDialog #mxRows button{min-height:58px;padding:8px 0;gap:6px;grid-template-columns:34px minmax(0,1fr) auto}
+ #mxRows .tagPic{width:32px;height:32px}
+ #mxRows button>span{font-size:14px}
+ #mxRows button strong{font-size:12px;padding:5px}
+ #mxDialog .mxFoot{display:grid;grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr));padding:5px 9px;position:static}
+ #mxDialog .mxFoot button{font-size:13px;padding:3px;white-space:normal;line-height:1.2}
+}
+@media(max-width:539px) and (max-height:570px){
+ #mxDialog[open]{display:block;overflow:auto}
+ #mxDialog .mxTop{padding:7px 12px}
+ #mxDialog #mxBody{overflow:visible}
+ #mxDialog .mxFoot{position:static}
+}
+</style>
 <dialog id="mxDialog" aria-labelledby="mxTitle">
  <div class="mxTop"><div class="axRow"><h2 id="mxTitle">モラ一覧</h2><button id="mxClose" aria-label="閉じる">×</button></div>
- <div class="mxCols">
+ <input type="search" id="mxQuery104" placeholder="敵名・地名・地点番号で検索" aria-label="敵名・地名・地点番号で検索" autocomplete="off"><div class="mxCols">
  <select id="mxMap" aria-label="マップ"><option value="">全マップ</option></select>
  <select id="mxRegion" aria-label="地方"><option value="">全地域</option></select>
- <select id="mxSort" aria-label="並び順"><option value="unit">1体のモラ順</option><option value="total">地点のモラ順</option><option value="legend">地方伝説を優先</option></select>
- <select id="mxTier" aria-label="金額"><option value="">全金額</option><option value="3000">3,000 モラ</option><option value="1200">1,200・候補含む</option><option value="600">600 モラ</option></select>
+ <select id="mxSort" aria-label="並び順"><option value="unit">1体のモラ順</option><option value="total" selected>地点合計順</option><option value="legend">地方伝説を優先</option></select>
+ <select id="mxTier" aria-label="モラで絞り込み"><option value="">全金額</option><option value="3000">3,000 以上</option><option value="1200">1,200 以上</option><option value="600">600 以上</option><option value="range">変動あり</option><option value="unknown">未確認</option><option value="zero">モラなし</option></select>
  </div>
  <div class="isChecks"><label><input id="mxLeg" type="checkbox">地方伝説</label><label><input id="mxTodo" type="checkbox">未討伐のみ</label><label><input type="checkbox" id="mxOnce">初回も含む</label></div>
  </div>
- <div id="mxBody"><b id="mxStat"></b><small id="mxIncome"></small><small id="mxTip"></small><div id="mxRows"></div></div>
+ <div id="mxBody"><b id="mxStat"></b><small id="mxIncome"></small><small id="mxTip"></small><details id="mxInfo104"><summary>モラの計算と出典</summary>
+<p>◆ は地方伝説です。変動額は下限で絞り込み、並べ替えます。モラなし・金額未確認の地点は「近い順ナビ」と「近くの未討伐」の対象外です。地点の合計は、複数体と分かっている場合に全員を討伐した想定です。通常の敵で体数が不明なピンは1体分とします。初回限定・金額未確認・階層未確認の地点は周回の参考合計に含めません。夜魂の試練は「ルート → 地方伝説」から選べます。</p>
+<p>ドロップ数や討伐上限で実際の獲得量は変わります。記録したピンの「実測モラ」で修正できます。</p>
+<p>画像・データ　© HoYoverse　<a href="https://act.hoyolab.com/ys/app/interactive-map/" target="_blank" rel="noopener noreferrer">公式マップ</a> ／ <a href="https://wiki.biligame.com/ys/地方传奇" target="_blank" rel="noopener noreferrer">原神WIKI・地方传奇（BWIKI）</a> ／ <a href="https://game8.jp/genshin/353647" target="_blank" rel="noopener noreferrer">Game8</a></p></details>
+<div id="mxRows"></div></div>
  <div class="axRow mxFoot"><button id="mxClear">リセット</button><button id="mxNav">近い順ナビ</button><button id="mNear">近くの未討伐</button><button id="mxShow">地図に表示</button></div>
 </dialog>
 <style>#lib80,#report80{width:min(500px,94vw);padding:18px;color:#173e42}
@@ -1770,7 +1842,7 @@ html.mobileUI.land93 #atlas.wideNav #axPane #axButtons{max-height:calc(100% - va
 </dialog>
 <dialog class="nvPanel" id="terrainTerms" aria-labelledby="termsTitle">
 <header><h2 id="termsTitle">利用規約・データの扱い</h2><button data-exit aria-label="閉じる">×</button></header>
-<small>テイワットナビゲーション 0.9.8 β ｜ 地形学習・共有に関する規約</small>
+<small>テイワットナビゲーション 0.9.9 β ｜ 地形学習・共有に関する規約</small>
 <h3>非公式の探索補助ツール</h3><p>この地図はどなたでも開けます。回収履歴やマイルートはブラウザ内に保存され、公開URLを共有しても相手には送られません。原神の地図・画像の権利は各権利者に帰属します。© HoYoverse</p>
 <p>ゲームの画面共有はご本人が開始してください。アプリは端末内で映像を解析し、ゲームを操作しません。判定には誤りがあります。ゲームの規約への適合を保証するものではありません。ゲームの地図、画像などの権利は各権利者に帰属します。</p>
 <h3>自動記録（試験）</h3>
@@ -1968,7 +2040,7 @@ SOFTWARE.
 </style>
 <dialog id="pwa81" class="nvPanel">
 <header><h2 class="grow">アプリとオフライン</h2><button data-exit aria-label="閉じる">×</button></header>
-<div class="badge81"><img src="./airu98-192.png" alt="アイル"><div><b>テイワットナビゲーション</b><small id="device81">v0.9.8 β</small></div></div>
+<div class="badge81"><img src="./airu98-192.png" alt="アイル"><div><b>テイワットナビゲーション</b><small id="device81">v0.9.9 β</small></div></div>
 <section>
 <p id="how81"></p>
 <button id="install81" hidden>アプリをインストール</button>
@@ -2008,9 +2080,9 @@ SOFTWARE.
 <div class="nvChoice"><button id="apply70" type="button">補正を保存</button><button id="reset70" type="button">標準に戻す</button></div><output id="ratio70" aria-live="polite"></output>
 </details>
 <button class="menuItem" id="rewardOpen">獲得認識 β <svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="m8 6 6 6-6 6"/></svg></button>
-<h3>テイワットの討伐記録</h3><small id="huntTotal"></small>
-<div class="nvChoice"><button id="mExport">CSVで保存</button><button id="mReset">討伐記録をリセット</button></div>
-<button id="termsMenu" class="menuItem" data-terms>利用規約・データの扱い　›</button><div class="version">テイワットナビゲーション　0.9.8 β</div></dialog>
+<h3>討伐記録</h3><small id="huntTotal"></small>
+<div class="nvChoice"><button id="mExport">全マップのモラ一覧をCSVで保存</button><button id="mReset">テイワットの討伐チェックをリセット（従来の109地点）</button></div>
+<button id="termsMenu" class="menuItem" data-terms>利用規約・データの扱い　›</button><div class="version">テイワットナビゲーション　0.9.9 β</div></dialog>
 <dialog id="treasure99" class="nvPanel hunt99" aria-labelledby="title99">
 <header><h2 id="title99">宝箱と探索アイテム</h2><button data-exit aria-label="閉じる">×</button></header>
 <div id="kinds99"></div>
@@ -2161,7 +2233,7 @@ SOFTWARE.
 </details>
 </dialog>
 <dialog id="journal" aria-labelledby="jtitle">
-<div class="jhead"><div><div class="cap">テイワットナビゲーション　/　開発版 0.9.8 β</div><h2 id="jtitle">アカウント・バックアップ</h2></div><button id="jclose" aria-label="記録を閉じる">×</button></div>
+<div class="jhead"><div><div class="cap">テイワットナビゲーション　/　開発版 0.9.9 β</div><h2 id="jtitle">アカウント・バックアップ</h2></div><button id="jclose" aria-label="記録を閉じる">×</button></div>
 <div class="jbody">
 <div class="pair">
 <label>アカウント<span><select id="accountPick"></select><button id="accountNew" aria-label="アカウント追加">＋</button></span></label>
@@ -2208,7 +2280,7 @@ function progress98(value){
  if(bar&&label&&value>bar.value){bar.value=value;label.textContent=value+'%'}
 }
 (async()=>{
- const desktop='./teyvat-091.js?v=11',liteFile='./mobile-098a.js?v=3';
+ const desktop='./teyvat-091.js?v=12',liteFile='./mobile-098a.js?v=4';
  const options101=new URLSearchParams(location.search);
  const mobile101=document.documentElement.classList.contains('mobileUI');
  const full101=options101.get('load')==='full';
@@ -2241,7 +2313,7 @@ function progress98(value){
    document.getElementById('pwa81').querySelector('#note81').before(Object.assign(document.createElement('small'),{textContent:'オフライン用には標準版をダウンロードします（約54 MB）。次回から保存済みの地図を優先します。'}))
   }
  }
- const src=lite101?liteFile:desktop,integrity=lite101?'sha384-ZGrmpTZnNVHfE9K3OzaEAXMkqsGAd6w3kyWziTjLkuArnYWC/2ZVykSNoVlAQ3tP':'sha384-KiVf4nvk8J/nseEtfnKmz7H4WBSy5paHUP2ZEawcCtuhgjGJJjYyo0Yh6gOYAngB',bytes=lite101?9792481:73323174;
+ const src=lite101?liteFile:desktop,integrity=lite101?'sha384-wIVfLSroY390CzSy6KRd5VpWbs5zKs+IZ9LkVbULBfw9QU5BLTK4ILeOM1VFnJ4h':'sha384-cd47hzRA08uIvklqfMEp/6Ru+QnwPnxCvEkeruq0od68979MdYOwkbe3eKuZ2a/N',bytes=lite101?10079574:73610267;
 
  function script(url,local=false){
   const app=document.createElement('script');
