@@ -20,7 +20,7 @@ window.addEventListener('hashchange',cleanLegacyLink83);
   window.addEventListener('appinstalled',()=>{app.installed=true;app.prompt=null;app.refresh?.()})
  };
  app.listen();
- app.ready='serviceWorker' in navigator?navigator.serviceWorker.register('./sw.js?v=102',{scope:'./',updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).catch(()=>null):Promise.resolve(null);
+ app.ready='serviceWorker' in navigator?navigator.serviceWorker.register('./sw.js?v=103',{scope:'./',updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).catch(()=>null):Promise.resolve(null);
 })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2208,7 +2208,7 @@ function progress98(value){
  if(bar&&label&&value>bar.value){bar.value=value;label.textContent=value+'%'}
 }
 (async()=>{
- const desktop='./teyvat-091.js?v=10',liteFile='./mobile-098a.js?v=2';
+ const desktop='./teyvat-091.js?v=11',liteFile='./mobile-098a.js?v=3';
  const options101=new URLSearchParams(location.search);
  const mobile101=document.documentElement.classList.contains('mobileUI');
  const full101=options101.get('load')==='full';
@@ -2241,7 +2241,7 @@ function progress98(value){
    document.getElementById('pwa81').querySelector('#note81').before(Object.assign(document.createElement('small'),{textContent:'オフライン用には標準版をダウンロードします（約54 MB）。次回から保存済みの地図を優先します。'}))
   }
  }
- const src=lite101?liteFile:desktop,integrity=lite101?'sha384-de1+Wjq9FZjG/HMU3GcobddZip+0UcCmkRC7yK8sBMJP0PASxwEmcvx8t5CKnOmt':'sha384-WuCBuXwc072hegcAIf08RhaCRxailaCeq1AJt/c8kM98Ak5CyGq1UyZbYfqDSqdA',bytes=lite101?9783249:73314066;
+ const src=lite101?liteFile:desktop,integrity=lite101?'sha384-ZGrmpTZnNVHfE9K3OzaEAXMkqsGAd6w3kyWziTjLkuArnYWC/2ZVykSNoVlAQ3tP':'sha384-KiVf4nvk8J/nseEtfnKmz7H4WBSy5paHUP2ZEawcCtuhgjGJJjYyo0Yh6gOYAngB',bytes=lite101?9792481:73323174;
 
  function script(url,local=false){
   const app=document.createElement('script');
