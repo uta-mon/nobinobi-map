@@ -20,11 +20,11 @@ window.addEventListener('hashchange',cleanLegacyLink83);
   window.addEventListener('appinstalled',()=>{app.installed=true;app.prompt=null;app.refresh?.()})
  };
  app.listen();
- app.ready='serviceWorker' in navigator?navigator.serviceWorker.register('./sw.js?v=098',{scope:'./',updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).catch(()=>null):Promise.resolve(null);
+ app.ready='serviceWorker' in navigator?navigator.serviceWorker.register('./sw.js?v=099',{scope:'./',updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).catch(()=>null):Promise.resolve(null);
 })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b3943"><title>テイワットナビゲーション 0.9.6 β ｜ 全域マップ</title>
+<meta name="theme-color" content="#0b3943"><title>テイワットナビゲーション 0.9.7 β ｜ 全域マップ</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0b3943;color:#143b43;font:14px/1.55 system-ui,"Hiragino Sans","Yu Gothic",sans-serif;overflow:hidden;--gold:#efc775;--paper:#fffdf6;--teal:#00695e;--line:#d9e1d9;--ink:#103942}
 button,select,a,input{font:inherit;color:inherit;touch-action:manipulation}button,select{cursor:pointer;font-weight:650;background:white;border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 14px}button:hover{filter:brightness(.96)}button:active{transform:scale(.98)}button:disabled{opacity:.42}button:focus-visible,select:focus-visible{outline:3px solid #eb9952}svg{height:22px;width:22px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.row{display:flex;align-items:center;gap:8px}.grow{flex:1;min-width:0}h1,h2,p{margin:0}h1{font-size:19px;letter-spacing:.045em}h2{font-size:17px}small,.small{font-size:12px;color:#537173}#app{display:flex;height:100vh;height:100dvh;padding-top:env(safe-area-inset-top)}aside{display:flex;flex-direction:column;width:354px;background:var(--paper);z-index:4;box-shadow:0 0 18px #002b3830}
@@ -1340,6 +1340,35 @@ img.emote72{background:transparent!important;border-radius:0!important;object-fi
 #lab91 #filterBuild98{width:100%;margin:8px 0}
 #card98 #render98{position:static!important;inset:auto!important;touch-action:auto;cursor:auto;pointer-events:none;max-width:100%;aspect-ratio:16/9}
 #card98 footer{position:relative;inset:auto;z-index:1;background:#0d2531}
+</style><style>.hunt99.nvPanel{width:min(538px,96vw);padding:16px;max-height:92dvh;overflow:auto;overscroll-behavior:contain}
+#kinds99,.pair99,#links99{display:flex;flex-wrap:wrap;gap:6px}
+#kinds99 button{flex:1 1 auto;font-weight:700;font-size:13px;padding:7px}
+#kinds99 button[aria-pressed=true],#dock #axDetail button#quick99,#open99{background:#b3f2e1;color:#0d3e42;border-color:transparent;font-weight:700}
+#open99{margin-bottom:8px;width:100%}
+.pair99{margin:10px 0}
+.pair99>*{min-width:0;flex:1 1 43%;margin:0!important}
+#find99{border:1px solid #729ba0;padding:7px 9px;border-radius:10px;color:#142d34;background:white;font:inherit;font-size:14px}
+#rows99 button{width:100%;display:flex;text-align:left;gap:10px;align-items:center;margin-top:6px;line-height:1.45}
+#rows99 button span{flex:1;overflow-wrap:anywhere}
+#rows99 button small{display:block;font-size:12px}
+#rows99 button img{width:33px;height:33px;object-fit:contain}
+#photo99 img{max-width:100%;max-height:42dvh;display:block;margin:auto;border-radius:10px}
+#links99 a,#photo99 a,.hunt99 summary{color:#acefe0;font-size:14px;padding:8px 0;cursor:pointer}
+#links99 a{margin-right:10px}.hunt99 footer{flex-wrap:wrap;margin:10px 0}
+#when99,#stats99{color:#ffdf9a}
+#more99{width:100%;margin-top:8px}
+#dock #axDetail.pinBar #quick99{border-radius:11px;min-height:39px;white-space:nowrap;padding:7px 12px}
+html.mobileUI #atlas #dock #axDetail.pinBar:has(#quick99){display:flex;flex-direction:row;gap:6px;flex-wrap:nowrap}
+html.mobileUI #atlas #dock #axDetail.pinBar:has(#quick99) button{min-width:0;width:auto;flex:1 1 auto;font-size:13px;padding:6px 9px}
+html.mobileUI.land93 #atlas:not(.wideNav) #dock:has(#quick99){max-width:min(67vw,311px)}
+html.mobileUI.land93 #atlas #dock #axDetail.pinBar:has(#quick99) button#choosePins{width:auto}
+@media(max-width:640px){.hunt99.nvPanel select,#find99{font-size:16px}.hunt99.nvPanel{padding:13px}.hunt99.nvPanel footer button{font-size:13px}}
+#links99 a,#photo99 a,.hunt99 summary,#stats99,#when99{color:#086054;font-weight:700}
+#treasure99 .pair99{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#treasure99 #find99{width:100%;height:100%;min-height:43px}
+#treasure99 #rows99 small{margin:4px 0 0}
+#one99 footer button[hidden]{display:none}
+#open99{flex-shrink:0}
 </style></head>
 <body><style>
 </style><style>
@@ -1561,7 +1590,7 @@ img.emote72{background:transparent!important;border-radius:0!important;object-fi
 </dialog>
 <dialog class="nvPanel" id="terrainTerms" aria-labelledby="termsTitle">
 <header><h2 id="termsTitle">利用規約・データの扱い</h2><button data-exit aria-label="閉じる">×</button></header>
-<small>テイワットナビゲーション 0.9.6 β ｜ 地形学習・共有に関する規約</small>
+<small>テイワットナビゲーション 0.9.7 β ｜ 地形学習・共有に関する規約</small>
 <h3>非公式の探索補助ツール</h3><p>この地図はどなたでも開けます。回収履歴やマイルートはブラウザ内に保存され、公開URLを共有しても相手には送られません。原神の地図・画像の権利は各権利者に帰属します。© HoYoverse</p>
 <p>ゲームの画面共有はご本人が開始してください。アプリは端末内で映像を解析し、ゲームを操作しません。判定には誤りがあります。ゲームの規約への適合を保証するものではありません。ゲームの地図、画像などの権利は各権利者に帰属します。</p>
 <h3>自動記録（試験）</h3>
@@ -1759,7 +1788,7 @@ SOFTWARE.
 </style>
 <dialog id="pwa81" class="nvPanel">
 <header><h2 class="grow">アプリとオフライン</h2><button data-exit aria-label="閉じる">×</button></header>
-<div class="badge81"><img src="./airu98-192.png" alt="アイル"><div><b>テイワットナビゲーション</b><small id="device81">v0.9.6 β</small></div></div>
+<div class="badge81"><img src="./airu98-192.png" alt="アイル"><div><b>テイワットナビゲーション</b><small id="device81">v0.9.7 β</small></div></div>
 <section>
 <p id="how81"></p>
 <button id="install81" hidden>アプリをインストール</button>
@@ -1801,10 +1830,30 @@ SOFTWARE.
 <button class="menuItem" id="rewardOpen">獲得認識 β <svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="m8 6 6 6-6 6"/></svg></button>
 <h3>テイワットの討伐記録</h3><small id="huntTotal"></small>
 <div class="nvChoice"><button id="mExport">CSVで保存</button><button id="mReset">討伐記録をリセット</button></div>
-<button id="termsMenu" class="menuItem" data-terms>利用規約・データの扱い　›</button><div class="version">テイワットナビゲーション　0.9.6 β</div></dialog>
+<button id="termsMenu" class="menuItem" data-terms>利用規約・データの扱い　›</button><div class="version">テイワットナビゲーション　0.9.7 β</div></dialog>
+<dialog id="treasure99" class="nvPanel hunt99" aria-labelledby="title99">
+<header><h2 id="title99">宝箱と探索アイテム</h2><button data-exit aria-label="閉じる">×</button></header>
+<div id="kinds99"></div>
+<div class="pair99">
+<select id="world99" aria-label="マップ"></select><select id="sub99" aria-label="種類"></select>
+<select id="status99" aria-label="取得状況"><option value="">すべての状態</option><option value="todo">未取得</option><option value="auto">取得済み（位置推定）</option><option value="ok">取得済み（確認済）</option><option value="photo">参考画像あり</option></select>
+<input id="find99" type="search" placeholder="地名・番号" aria-label="地点を検索"></div>
+<p id="stats99" role="status"></p>
+<footer><button class="mainAction" id="plot99">地図に表示</button><button id="off99">ピンを隠す</button></footer>
+<label class="nvCheck"><input type="checkbox" id="auto99"> 画面共有中、ピンを隠していても位置一致で記録</label>
+<small>位置推定には通過や高低差による誤りもあります。地点の詳細から確認・取り消しができます。</small>
+<details><summary>データの範囲と集計の違い</summary><p>公式テイワットマップの7マップ分。数字は地点数です。謎解きには仕掛けの開始地点があり、報酬の宝箱と重なる場合があります。地方伝説は敵のピンで確認できます。</p><p>GameWith の宝箱一覧は4,152件。公式の宝箱5種とは分類・収録範囲の一致を確認できないため合算していません。風神の瞳66個には任務報酬1個を含みます。攻略番号は配置を照合できた候補のみで、公式の地点番号と異なります。</p></details>
+<div id="rows99"></div><button id="more99">続きを表示</button>
+</dialog>
+<dialog id="one99" class="nvPanel hunt99" aria-labelledby="item99">
+<header><h2 id="item99"></h2><button data-exit aria-label="閉じる">×</button></header>
+<small id="where99"></small><p id="when99"></p>
+<footer><button id="go99">地図で見る</button><button id="mark99" class="mainAction">取得済みにする</button><button id="undo99">取り消す</button></footer>
+<h3>入手のヒント</h3><p id="hint99"></p><div id="photo99"></div><p id="quote99"></p><div id="links99"></div><p id="ref99"></p>
+</dialog>
 <dialog id="catalog" class="nvPanel" aria-labelledby="catalogTitle">
 <header><h2 id="catalogTitle">ピンを選ぶ</h2><button data-exit aria-label="閉じる">×</button></header>
-<div id="searchRow"><select id="catKind" aria-label="種類"></select><input type="search" id="catFind" placeholder="名前で検索" aria-label="名前で検索"></div>
+<button id="open99">宝箱・神の瞳・アランナラ・モラ箱・謎解き　›</button><div id="searchRow"><select id="catKind" aria-label="種類"></select><input type="search" id="catFind" placeholder="名前で検索" aria-label="名前で検索"></div>
 <p id="catCaption"></p><div id="catGrid"></div>
 <footer><button id="catClear">すべて隠す</button><button id="catShow">全種類を表示</button></footer>
 </dialog>
@@ -1932,7 +1981,7 @@ SOFTWARE.
 </details>
 </dialog>
 <dialog id="journal" aria-labelledby="jtitle">
-<div class="jhead"><div><div class="cap">テイワットナビゲーション　/　開発版 0.9.6 β</div><h2 id="jtitle">アカウント・バックアップ</h2></div><button id="jclose" aria-label="記録を閉じる">×</button></div>
+<div class="jhead"><div><div class="cap">テイワットナビゲーション　/　開発版 0.9.7 β</div><h2 id="jtitle">アカウント・バックアップ</h2></div><button id="jclose" aria-label="記録を閉じる">×</button></div>
 <div class="jbody">
 <div class="pair">
 <label>アカウント<span><select id="accountPick"></select><button id="accountNew" aria-label="アカウント追加">＋</button></span></label>
@@ -1979,7 +2028,7 @@ function progress98(value){
  if(bar&&label&&value>bar.value){bar.value=value;label.textContent=value+'%'}
 }
 (async()=>{
- const src='./teyvat-091.js?v=7',integrity='sha384-LjwWfvESytOYfN4XSjZcbZgl/RkoVdTE98+DICKM89zTpFzePK828DMOco0shPpV',bytes=72981165;
+ const src='./teyvat-091.js?v=8',integrity='sha384-tKpoDKT+ezQeb1qJ15NnNMc5FXZ6cmqKVFIYzBC2pqA5DulhGlb9SPwcVvkg5UvG',bytes=73294183;
  function script(url,local=false){
   const app=document.createElement('script');
   app.integrity=integrity;app.src=url;
