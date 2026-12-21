@@ -20,11 +20,11 @@ window.addEventListener('hashchange',cleanLegacyLink83);
   window.addEventListener('appinstalled',()=>{app.installed=true;app.prompt=null;app.refresh?.()})
  };
  app.listen();
- app.ready='serviceWorker' in navigator?navigator.serviceWorker.register('./sw.js?v=110',{scope:'./',updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).catch(()=>null):Promise.resolve(null);
+ app.ready='serviceWorker' in navigator?navigator.serviceWorker.register('./sw.js?v=111',{scope:'./',updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).catch(()=>null):Promise.resolve(null);
 })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b3943"><title>テイワットナビゲーション 0.9.15 β ｜ 全域マップ</title>
+<meta name="theme-color" content="#0b3943"><title>テイワットナビゲーション 0.9.16 β ｜ 全域マップ</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0b3943;color:#143b43;font:14px/1.55 system-ui,"Hiragino Sans","Yu Gothic",sans-serif;overflow:hidden;--gold:#efc775;--paper:#fffdf6;--teal:#00695e;--line:#d9e1d9;--ink:#103942}
 button,select,a,input{font:inherit;color:inherit;touch-action:manipulation}button,select{cursor:pointer;font-weight:650;background:white;border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 14px}button:hover{filter:brightness(.96)}button:active{transform:scale(.98)}button:disabled{opacity:.42}button:focus-visible,select:focus-visible{outline:3px solid #eb9952}svg{height:22px;width:22px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.row{display:flex;align-items:center;gap:8px}.grow{flex:1;min-width:0}h1,h2,p{margin:0}h1{font-size:19px;letter-spacing:.045em}h2{font-size:17px}small,.small{font-size:12px;color:#537173}#app{display:flex;height:100vh;height:100dvh;padding-top:env(safe-area-inset-top)}aside{display:flex;flex-direction:column;width:354px;background:var(--paper);z-index:4;box-shadow:0 0 18px #002b3830}
@@ -1025,15 +1025,12 @@ if(/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.plat
 html body,body :is(button,select,input,textarea,h1,h2,h3,b,.brand,#turnInfo,#switcher,#mapRail){font-family:var(--font91)!important;letter-spacing:normal}
 body #switcher{background:#102c38;box-shadow:0 2px 10px #071b2629;gap:5px;scrollbar-width:none}
 body #switcher button{border-radius:9px;font-weight:600;white-space:nowrap;flex-shrink:0;padding-inline:clamp(8px,1vw,17px)}
-body #switcher #openLab91{background:#23434f;border:1px solid #557078;color:#fff4d7}
-#openLab91 svg{color:#ffda8d}body #switcher #openLab91:hover{background:#305967}
 body #switcher #navTools{position:sticky;right:0;background:#173845}
 body #mapRail>button,body #mxSeg,body #axButtons button{box-shadow:0 3px 12px #081e3326}
 body #mapRail button,body #axButtons button{font-weight:600;border-radius:11px}
 body #mxSeg button[aria-pressed=true]{background:#12675f;color:white}
 body #choosePins{background:#ffdd96;color:#103341;min-width:146px}
-#live91,#talk91{position:fixed;z-index:15001;box-shadow:0 8px 28px #0516273b;line-height:1.6;max-width:min(380px,88vw);font:600 14px/1.6 var(--font91)}
-#live91{right:clamp(76px,7vw,128px);top:clamp(136px,19vh,225px);background:#153947;color:#ffdc99;border:1px solid #e9c480;padding:13px 22px;border-radius:14px}
+#talk91{position:fixed;z-index:15001;box-shadow:0 8px 28px #0516273b;line-height:1.6;max-width:min(380px,88vw);font:600 14px/1.6 var(--font91)}
 #talk91{right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));align-items:center;display:flex;gap:12px;pointer-events:none;background:transparent}
 #talk91 img{width:49px;height:49px;flex-shrink:0}
 #talk91 span{background:#fffdf7;color:#143846;border-radius:18px;padding:12px 17px;position:relative;text-align:left;white-space:normal}
@@ -1041,97 +1038,22 @@ body #choosePins{background:#ffdd96;color:#103341;min-width:146px}
 #talk91{box-shadow:none;filter:drop-shadow(0 4px 12px #05162740)}
 #talk91:not([hidden])~#airTip,body:has(#talk91:not([hidden])) :is(#airTip,#airAside){visibility:hidden}
 body:not(:has(dialog[open])) #talk91{bottom:clamp(105px,19vh,176px);right:clamp(68px,7vw,115px)}
-#lab91 [hidden],#live91[hidden],#talk91[hidden],.mobileUI #lab91 #autoBox91{display:none!important}
-#lab91{box-sizing:border-box;background:#f6f8f7;border:0;padding:0;width:min(904px,96vw);height:auto;max-height:94vh;max-height:94dvh;color:#183a45;border-radius:21px;overflow:hidden;margin:auto;box-shadow:0 22px 90px #05152355;font:500 14px/1.55 var(--font91);text-align:left;color-scheme:light}
-#lab91[open]{display:flex;flex-direction:column}
-#lab91::backdrop{background:#081c2aba;backdrop-filter:blur(5px)}
-#lab91 :is(header,nav,.line91,.sub91,.hero91,.stat91){display:flex;align-items:center;gap:9px}
-#lab91 header{background:#113441;color:white;padding:15px 24px;justify-content:space-between}
-#lab91 header b{font-size:20px}
-#lab91 header small{margin-left:14px;color:#ffdc93}
-#lab91 button,#lab91 select,#lab91 input:not([type=checkbox]){margin:0;min-width:0;min-height:40px;border-radius:10px;padding:7px 11px;color:#173c47;background:white;border:1px solid #ccdada;font-size:14px;line-height:1.35;box-sizing:border-box}
-#lab91 button{font-weight:650;cursor:pointer}
-#lab91 button:hover:not(:disabled){border-color:#10887c;background:#e7f5f0;color:#0e5a52}
-#lab91 button:disabled{opacity:.5;cursor:default}
-#lab91 button.go91{color:white;background:#0f6b60;border-color:#0f6b60}
-#lab91 #exit91{font-size:25px;border:0;color:white;background:#ffffff17;padding:1px;width:40px}
-#lab91 nav{padding:0 20px;background:white;border-bottom:1px solid #dae5e3;gap:6px}
-#lab91 nav button{background:transparent;border:0;padding:14px;border-radius:0;color:#516a72;border-bottom:3px solid transparent}
-#lab91 nav button[aria-pressed=true]{color:#0f6b60;border-color:#0d786c}
-#lab91 .scroll91{overflow:auto;overscroll-behavior:contain;padding:20px 25px 25px;min-height:0}
-#lab91 .line91{flex-wrap:wrap}#lab91 #autoBox91,#lab91 .stat91 label{display:flex;align-items:center;gap:5px}
-#lab91 #blank91{margin-left:auto}
-#lab91 input[type=checkbox]{width:17px;height:17px;accent-color:#0d7566;margin:0}
-#lab91 p{color:#516a72;margin:10px 0 16px;font-size:13px}#lab91 p:empty{display:none}
-#lab91 .cols91,#lab91 .row91{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);gap:22px}
-#lab91 .row91{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:10px;margin-bottom:10px}
-#lab91 label{font-weight:600;display:block;font-size:13px}
-#lab91 .row91 :is(select,input),#lab91 aside select{display:block;width:100%;margin-top:5px}
-#lab91 .sub91{margin:18px 0 9px;justify-content:space-between}
-#lab91 small{font-size:12px;color:#536a73}
-#lab91 .stat91{margin:8px 0}
-#lab91 .stat91 select{flex:1.6;width:0}
-#lab91 .stat91 input[type=number]{width:0;flex:1}
-#lab91 #stats91+.line91{margin-top:16px}
-#lab91 aside{padding:16px;border-radius:18px;background:white;border:1px solid #d8e5e2}
-#lab91 .hero91,#lab91 :is(#total91,#forecast91){background:linear-gradient(125deg,#112f40,#135956);color:#fff;padding:20px;border-radius:14px;justify-content:space-between}
-#lab91 .hero91 b{display:block;font-size:44px;font-weight:700;line-height:1.35;font-variant-numeric:tabular-nums;color:#ffdf9e}
-#lab91 .hero91 small{color:#bbdfda}
-.dial91{background:conic-gradient(#ffdb8e var(--p,0%),#ffffff29 0);border-radius:50%;padding:6px}
-.dial91 span{background:#12434a;width:57px;height:57px;display:grid;place-items:center;border-radius:50%;font-size:24px;color:#ffe3aa}
-#lab91 #plus91{padding:14px 0;color:#14675e;font-weight:600}
-#lab91 #equip91{width:100%;min-height:45px}
-#detail91{display:block;margin:15px auto 0;max-width:100%;width:292px;border-radius:10px}
-#items91{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:18px 0}
-#lab91 #items91 button{width:100%;white-space:pre-line;line-height:1.85;margin-bottom:6px}
-#lab91 #items91 button:first-child{min-height:112px}
-#lab91 :is(#total91,#forecast91){margin:16px 0;font-size:17px;font-weight:650;white-space:pre-line;line-height:2}
-#lab91 #sets91 .line91{padding:8px 0;border-top:1px solid #d7e5df;overflow-wrap:anywhere}
-#sets91 span{margin-right:auto}#modelTitle91{margin:4px 0 20px;font-size:16px;font-weight:650}
+#talk91[hidden]{display:none!important}
 @media(max-width:1150px){body #switcher .brand{display:none}body #switcher button{font-size:12px;gap:4px;padding-inline:7px}}
 @media(max-width:940px){body #switcher :is(#hubButton,#mxMoney,#miniNav,#castToggle) svg{display:none}}
 @media(max-width:700px){
- #lab91{border-radius:15px;max-height:96dvh;width:97vw}
- #lab91 header{padding:8px 13px}#lab91 header b{font-size:17px}#lab91 nav{padding:0 4px;justify-content:space-evenly;gap:0}
- #lab91 nav button{padding:11px 6px;font-size:13px}
- #lab91 .scroll91{padding:14px}
- #lab91 .cols91{grid-template-columns:100%;gap:13px}
- #lab91 .cols91 aside{grid-row:1;padding:10px}
- #lab91 .hero91{padding:10px 15px}#lab91 .hero91 b{font-size:31px}
- #lab91 #detail91{width:185px}
- #lab91 .stat91{gap:5px}
- #lab91 input:not([type=checkbox]),#lab91 select{font-size:16px;padding:6px}
- #lab91 #items91{grid-template-columns:repeat(2,1fr)}
- body #switcher #openLab91 svg{display:none}
  body #switcher{gap:3px;padding-inline:max(env(safe-area-inset-left),6px) max(env(safe-area-inset-right),6px)}
  body #switcher button{padding-inline:5px}
 }
-@media(max-height:500px){#lab91 header{padding:3px 14px}#lab91 nav button{padding-block:7px}#lab91 .scroll91{padding-block:10px}#talk91{font-size:12px}}
+@media(max-height:500px){#talk91{font-size:12px}}
 body:has(#mxFull[aria-pressed=true]) #switcher #pause71{display:none}
-#lab91 .cols91>div{order:0;grid-area:auto}
-#lab91 .cols91>aside{order:1}
-#lab91 .scroll91>section{padding:0;margin:0;border:0}
-#lab91 .scroll91{scrollbar-width:thin}
-#lab91 .scroll91 #sets91 .line91{border-top:1px solid #d7e5df}
-#lab91 #model91,#lab91 #build91{min-height:285px}
-@media(max-width:700px){
- #lab91 .cols91>aside{order:-1;grid-row:auto}
- #lab91 #item91>.line91{gap:5px}
- #lab91 #item91>.line91 button{padding-inline:8px;font-size:13px}
- #lab91 #explain91{margin:6px 0}
- #lab91 #plus91{padding:7px 0}
- #lab91 #detail91{max-height:195px;object-fit:contain}
- #lab91 #autoBox91{font-size:12px}
- #lab91 .sub91{margin-top:11px}
- #lab91 .row91{gap:6px}
-}
 @media(orientation:landscape) and (max-height:540px){
  html.mobileUI #atlas:not(.wideNav):has(#axDetail.pinBar){flex-direction:column;--slMap:var(--sl)}
  html.mobileUI #atlas:not(.wideNav) #dock:has(#axDetail.pinBar){width:100%;max-height:30dvh;flex-direction:row;padding:5px max(10px,var(--sr)) max(5px,var(--sb)) max(10px,var(--sl))}
  html.mobileUI #atlas:not(.wideNav) #dock #axDetail.pinBar{flex-direction:row;justify-content:center;align-items:center;flex-wrap:nowrap;gap:7px}
  html.mobileUI #atlas:not(.wideNav) #dock #axDetail.pinBar button{flex:none;width:auto;min-width:112px}
  html.mobileUI #atlas #dock #axDetail.pinBar:has(#nearPins)>span{flex-basis:auto}
- #lab91{width:calc(98vw - env(safe-area-inset-left) - env(safe-area-inset-right));max-height:calc(97dvh - env(safe-area-inset-bottom))}
+
 }
 @media(max-width:900px){html:not(.mobileUI) #switcher #driveBtn{font-size:0;gap:0}html:not(.mobileUI) #switcher #driveBtn:after{content:"ナビ";font-size:12px}}
 </style><style>html.mobileUI,html.mobileUI body{width:var(--vw93,100%);height:var(--vh93,100dvh);min-height:0;max-height:none;overflow:hidden;overscroll-behavior:none}
@@ -1155,7 +1077,7 @@ html.mobileUI.mapWide93 #atlas.wideNav #axButtons button:is(#airGuide,#airSound,
 html.mobileUI #atlas{--safe93:env(safe-area-inset-bottom,0px)}
 @media(max-width:460px){
  html.mobileUI #switcher{justify-content:space-between;gap:2px;overflow:auto}
- html.mobileUI #switcher :is(#mxMoney,#hubButton,#openLab91){margin:0;padding-inline:4px;font-size:12px}
+ html.mobileUI #switcher :is(#mxMoney,#hubButton){margin:0;padding-inline:4px;font-size:12px}
  html.mobileUI #switcher #full71{padding-inline:6px;min-width:48px}
  html.mobileUI #switcher #full71 svg{display:none}
 }
@@ -1194,73 +1116,6 @@ html.mobileUI.land93 #atlas #mapRail #axInfo{font-size:12px;min-width:0}
 html.mobileUI.land93 #atlas #mapRail #filterOpen .uiIcon:last-child{margin:0;padding-left:5px;width:22px}
 html.mobileUI.land93 #atlas #dock #axDetail.pinBar:has(>span[hidden]){box-shadow:none;background:none;border:none}
 html.mobileUI.land93 #atlas #airLevelBtn{height:35px;min-height:34px}
-</style><style>#lab91 #roster93{min-width:0}
-#roster93 .fetch93{border-radius:14px;padding:16px;background:#e6f0ee}
-#roster93 .input93,#roster93 .consent93{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:9px 0}
-#lab91 #roster93 .consent93{flex-wrap:nowrap;cursor:pointer}
-#lab91 #roster93 input[type=checkbox]{flex:none}
-#lab91 #uid93{flex:1;min-width:158px;max-width:100%;font-size:16px}
-#lab91 #roster93 .input93 button{min-width:78px}
-#status93{margin:12px 0;color:#245d60;font-size:13px}
-#roster93 a{color:#0c7068;text-decoration:underline}
-#roster93 details{font-size:13px;padding-top:12px;border-top:1px solid #d6e3e2;margin-top:16px}
-#roster93 summary{cursor:pointer;font-weight:650}
-#forget93{margin-left:auto!important}
-#party93{display:flex;gap:7px;overflow-x:auto;padding:8px 0 13px}
-#lab91 #party93 button{flex:none;display:flex;align-items:center;gap:7px;padding:6px 11px}
-#lab91 #party93 button[aria-pressed=true]{color:white;background:#11665e}
-#party93 img{width:33px;height:33px;background:#fff6df;border-radius:50%}
-#analysis93 .sum93{display:grid;grid-template-columns:1fr 1fr;gap:10px;border-radius:15px;background:linear-gradient(120deg,#0e3343,#155a5b);color:#fff;padding:17px 19px}
-#analysis93 .sum93 strong{grid-column:1/-1;font-size:18px}
-#analysis93 .sum93 b{font-size:23px;line-height:1.15;display:block;padding-top:5px;color:#ffdc96;font-variant-numeric:tabular-nums}
-#analysis93 .sum93 span{font-size:12px;color:#c8e2de}
-#analysis93 .guide93,#analysis93 .gear93{border:1px solid #d8e5e2;border-radius:14px;background:white;padding:13px;margin:12px 0}
-#analysis93 .guide93 strong{font-size:16px;color:#0b695f}
-#lab91 #analysis93 .guide93 p{margin:6px 0;white-space:pre-line;color:#26464b}
-#analysis93 .meters93{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
-#analysis93 .meters93 div{font-size:12px;color:#536c71;min-width:0}
-#analysis93 .meters93 b{display:block;font-size:14px;color:#143d4a}
-#analysis93 progress{width:100%;height:7px;accent-color:#17897b}
-#analysis93 .gearWrap93{display:grid;grid-template-columns:repeat(auto-fit,minmax(142px,1fr));gap:7px;margin-top:10px}
-#analysis93 .gear93{min-width:0;margin:0;padding:10px;font-size:12px;line-height:1.65;overflow-wrap:anywhere}
-#analysis93 .gear93 b{font-size:14px;color:#0e615b}
-#analysis93 .gear93 strong{display:block;color:#825312;line-height:1.4;margin-block:6px}
-#analysis93 .gear93 span{display:block;border-top:1px solid #e7eeed;padding-top:6px;margin-top:6px}
-#analysis93 .gear93 img{width:36px;height:36px;float:right;margin:-4px}
-#lab91 #analysis93 .gear93 button{min-height:34px;font-size:12px;padding:4px 7px;width:100%;margin-top:7px}
-@media(max-width:570px){
- #lab91 nav{display:grid;grid-template-columns:repeat(4,1fr);gap:0;padding:0}
- #lab91 nav button{font-size:12px;padding:10px 2px}
- #lab91 #roster93 .fetch93{padding:11px}
- #lab91 #roster93 .input93{display:grid;grid-template-columns:1fr 1fr;gap:6px}
- #lab91 #uid93{grid-column:1/-1;width:100%}
- #analysis93 .gearWrap93,#analysis93 .meters93{grid-template-columns:repeat(2,minmax(0,1fr))}
- #analysis93 .sum93{padding:12px}
- #analysis93 .sum93 b{font-size:19px}
-}
-#lab91 .setrow93{display:flex;align-items:center;gap:10px;margin:6px 0 11px}
-#lab91 .setrow93 label{flex:1;min-width:0}
-#lab91 .setrow93 select{width:100%;display:block;margin-top:4px}
-#picture93:empty{display:none}
-#lab91 .setrow93 img,#lab91 #items91 img{height:54px;width:54px;display:block;border-radius:14px;background:linear-gradient(145deg,#79502e,#ebb364);object-fit:contain}
-#lab91 #items91 img{margin:3px auto 7px}
-#lab91 #items91 small{display:block;font-size:11px;color:#6a4a1c}
-#lab91 .tip93{display:flex;align-items:center;gap:10px;margin:10px 0;line-height:1.6;background:#e8f4f1;border-radius:12px;padding:8px 13px;font-size:13px}
-#lab91 .tip93 img{width:43px;height:43px;border-radius:50%}
-#roster93 #party93 button{white-space:nowrap}
-#lab91 #analysis93 .sum93 b{white-space:normal}
-#lab91 #analysis93 .gear93 img{border-radius:10px;background:linear-gradient(135deg,#ae673a,#f7ce7c)}
-#lab91 #analysis93 .gear93 div{font-size:12px}
-#lab91 #analysis93 .line91{justify-content:space-between}
-#lab91 #analysis93 .go91{min-height:37px}
-#lab91 #roster93 .fetch93 small{line-height:1.6}
-#lab91 #roster93 .setrow93 img{width:42px;height:42px}
-#lab91 #item91 #file91{white-space:nowrap}
-@media(max-width:360px){#lab91 nav button{font-size:11px}#lab91 .scroll91{padding:10px}}
-#lab91 #direct93{font-size:13px;line-height:1.6}
-#direct93 summary{cursor:pointer;padding:6px 0;color:#166154}
-#direct93 textarea{display:block;width:100%;font:16px/1.4 system-ui;padding:9px;border:1px solid #b5ceca;border-radius:10px;margin:6px 0 10px;resize:vertical}
-#direct93 a:not([href]){color:#60757b}
 </style><style id="airu-cutout">
 /* Let the sticker silhouette follow the map and each panel background. */
 img.emote72{background:transparent!important;border-radius:0!important;object-fit:contain!important}
@@ -1272,75 +1127,7 @@ img.emote72{background:transparent!important;border-radius:0!important;object-fi
  box-shadow:none;background:transparent;filter:drop-shadow(0 0 4px #83f6ff)
 }
 #atlas #axButtons #airGuide:focus-visible{outline:2px solid #86fbff;outline-offset:2px}
-</style><style>#lab91 #hoyo95{padding:12px 16px;border-radius:14px;background:#e7f5f1;line-height:1.65;margin-bottom:12px;font-size:14px}
-#hoyo95 summary{color:#145b55;cursor:pointer;font-weight:700}
-#hoyo95 p{margin:7px 0}
-#lab91 #hoyo95 :is(select,input,textarea){display:block;box-sizing:border-box;width:100%;min-width:0;font:inherit;font-size:16px;margin:5px 0}
-#lab91 #hoyo95 select{flex:1 1 150px}
-#lab91 #hoyo95 textarea{background:white;border-radius:12px;border:1px solid #adc8c3;padding:10px}
-#hoyo95 small{display:block;color:#345e5c;margin:6px 0}
-#lab91 #personal95{margin-top:10px;border-top:1px solid #abcec4;padding-top:12px}
-#info95,#error95{font-size:13px;color:#894219;overflow-wrap:anywhere}
-#lab91 #attach95{width:100%;margin-bottom:8px}
-#lab91 #roster93.mine95>.fetch93,#lab91 #roster93.mine95>#direct93,#lab91 #roster93.mine95 #party93,#lab91 #roster93.mine95 #count93,#lab91 #roster93.mine95 #forget93{display:none}
-#lab91 #roster93.mine95 #status93{margin:0}
-#values95{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:6px}
-#lab91 #hoyo95 button{white-space:normal}
-#lab91 #personal95 details{padding:7px 0}
-#lab91 #grid95{margin-block:10px;padding:10px;background:#fff;border-radius:10px}
-#lab91 #grid95 input[type=checkbox]{display:inline-block;width:auto;vertical-align:middle;min-height:0;margin-inline:2px}
-#lab91 #grid95 #find95{flex:1 1 140px}
-#lab91 #gallery95{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(82px,100%),1fr));max-height:clamp(190px,36dvh,420px);overflow:auto;gap:6px;padding:3px;overscroll-behavior:contain}
-#lab91 #gallery95 .unit95{position:relative;display:grid;grid-template-rows:54px auto auto;place-items:center;background:#f1f5f4;color:#133940;gap:3px;padding:3px 1px;white-space:normal;font-size:12px;line-height:1.3}
-#lab91 #gallery95 img{width:54px;height:54px;object-fit:contain}
-#lab91 #gallery95 .unit95.chosen95{background:#e2f7f0;border-color:#16806a}
-#gallery95 .chosen95::before{content:'✓';position:absolute;right:2px;top:2px;background:#0f6c5b;color:white;border-radius:50%;width:16px}
-#lab91 #gallery95 .unit95[aria-pressed=true]{outline:2px solid #0f6b60}
-#lab91 #gallery95 .unit95 small{margin:0;font-size:10px}
-
-@media (prefers-reduced-motion:no-preference){img.emote72.speaking72{animation:voiceFace72 .58s ease-in-out infinite}@keyframes voiceFace72{0%,100%{transform:none}46%{transform:translateY(-3%) rotate(-2deg)}}}</style><style>#lab91 #screen97{padding:12px 16px;background:#e4f4f0;border:1px solid #bdded6;border-radius:15px;margin:10px 0 12px}
-#lab91 #screen97 .line91{margin:0;gap:8px;flex-wrap:wrap}
-#lab91 #screen97 .line91+.line91{margin-top:8px}
-#lab91 #list97{margin-left:auto;padding:4px 9px;min-height:32px}
-#lab91 #who97{flex:1 1 170px;width:0;font-size:16px}
-#lab91 #start97{flex:1 1 125px}
-#lab91 #note97{margin-top:8px;font-size:13px;line-height:1.55;color:#2c5654;overflow-wrap:anywhere}
-#lab91 #replace97{margin-top:8px;color:#734308;background:#ffedbe}
-#lab91 #parts97{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-top:10px}
-#parts97 span{display:block;font-size:12px;text-align:center;background:#fff;padding:6px 0;color:#47635e;border-radius:7px}
-#parts97 span.done97{background:#106757;color:white}
-#lab91 #screen97.active97 #start97{background:#864526}
-#lab91 #saved97{padding:12px 14px;border-radius:14px;background:#e6f4f1;margin-bottom:12px}
-#lab91 #saved97 select{width:100%;display:block;min-width:0;margin-top:7px}
-#lab91 #saved97 button{margin-top:8px}
-#lab91 #remote97{margin:12px 0;padding:12px;border-radius:14px;border:1px solid #cbdedb}
-#remote97 summary{color:#245954}
-#lab91 #roster93.mine95>#remote97,.mobileUI #screen97,.mobileUI #from95to97,.mobileUI #lab91 .resume97,#strip97[hidden]{display:none!important}
-#strip97{position:fixed;top:clamp(130px,19vh,220px);right:clamp(65px,7vw,128px);max-width:min(355px,70vw);z-index:15001;padding:7px;display:flex;align-items:center;gap:7px;background:#102f3bf5;color:#f4fffa;border-radius:15px;box-shadow:0 4px 15px #0003}
-#strip97 button{background:transparent;color:inherit;padding:7px 10px;font-size:13px;line-height:1.55;white-space:normal;text-align:left;margin:0;min-height:36px}
-#strip97 #stop97{flex:none;background:#d8f5eb;color:#0e4544;border-radius:10px}
-#strip97 #peek97{white-space:pre-line;overflow-wrap:anywhere}
-#live91:has(~#strip97:not([hidden])){display:none}
-#lab91 #sets91 .line91>span{flex:1 1 220px}
-#lab91 #sets91 .line91{flex-wrap:wrap}
-@media(max-width:550px){#lab91 nav button{white-space:nowrap;font-size:clamp(10px,2.9vw,12px);padding-inline:0}}
-</style><style>#card98{color:#effff9;background:#0d2531;border:1px solid #4e7784;border-radius:18px;padding:0;width:min(95vw,1100px);max-height:94dvh;overflow:auto}
-#card98::backdrop{background:#00141ec7}
-#card98>div{padding:14px}
-#card98 canvas{width:100%;height:auto;border-radius:12px;display:block}
-#card98 footer{margin-top:12px;display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}
-#card98 footer small{flex:1 1 250px;color:#c6e6ed}
-#card98 button{background:#254557;color:#f6fffd;min-height:42px;padding:10px 14px;border-radius:12px}
-#card98 #download98{background:#ffdf96;color:#12343f}
-#lab91 #sets91 .line91[hidden]{display:none!important}
-#lab91 #sets91 .line91{padding:14px 0;border-bottom:1px solid #dce5e2;gap:6px}
-#lab91 #sets91 .line91>span{flex-basis:100%}
-#lab91 #sets91 .line91>button{padding:7px 12px;min-height:38px}
-#lab91 #sets91 .line91>button:first-of-type{color:white;background:#116658}
-#lab91 #filterBuild98{width:100%;margin:8px 0}
-#card98 #render98{position:static!important;inset:auto!important;touch-action:auto;cursor:auto;pointer-events:none;max-width:100%;aspect-ratio:16/9}
-#card98 footer{position:relative;inset:auto;z-index:1;background:#0d2531}
-</style><style>.hunt99.nvPanel{width:min(538px,96vw);padding:16px;max-height:92dvh;overflow:auto;overscroll-behavior:contain}
+</style><style>@media (prefers-reduced-motion:no-preference){img.emote72.speaking72{animation:voiceFace72 .58s ease-in-out infinite}@keyframes voiceFace72{0%,100%{transform:none}46%{transform:translateY(-3%) rotate(-2deg)}}}</style><style>.hunt99.nvPanel{width:min(538px,96vw);padding:16px;max-height:92dvh;overflow:auto;overscroll-behavior:contain}
 #kinds99,.pair99,#links99{display:flex;flex-wrap:wrap;gap:6px}
 #kinds99 button{flex:1 1 auto;font-weight:700;font-size:13px;padding:7px}
 #kinds99 button[aria-pressed=true],#dock #axDetail button#quick99,#open99{background:#b3f2e1;color:#0d3e42;border-color:transparent;font-weight:700}
@@ -1487,7 +1274,7 @@ html.mobileUI.land93 #atlas.wideNav #axPane #axButtons{max-height:calc(100% - va
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg"><symbol id="compass" viewBox="0 0 40 40"><circle cx="20" cy="20" r="15"/><path d="M20 1v6m0 26v6M1 20h6m26 0h6M9 31l7-15 15-7-7 15zM16 16l8 8"/><path d="M31 9l-7 15-8-8z" fill="currentColor"/></symbol><symbol id="menu" viewBox="0 0 24 24"><path d="M3 6h5m4 0h9M3 12h11m4 0h3M3 18h3m4 0h11"/><circle cx="10" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></symbol></svg>
 <nav id="switcher" aria-label="メインメニュー"><button id="menu100" aria-expanded="false" type="button"><svg class="uiIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg><span>メニュー</span></button>
 <div class="brand"><svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 1 14.5 9.5 23 12 14.5 14.5 12 23 9.5 14.5 1 12 9.5 9.5Z M5 5 7 7M19 5 17 7M5 19 7 17M19 19 17 17"/></svg><b>テイワットナビゲーション</b></div>
-<button id="openLab91" aria-haspopup="dialog"><svg class="uiIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 10 12 22 3 10Z M3 10H21 M12 2 8 10 12 22 16 10Z"/></svg>聖遺物評価</button><button id="mxMoney"><svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6 17 15H7Z M12 10v8"/></svg>モラ一覧</button>
+<button id="mxMoney"><svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6 17 15H7Z M12 10v8"/></svg>モラ一覧</button>
 <button id="hubButton"><svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 19V9m6 10V4m6 15v-7m5 7H2"/></svg>探索記録</button>
 <button id="castToggle" aria-label="画面共有" hidden aria-pressed="false" title="ゲーム画面を共有して現在地を追従"><svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 4h20v13H2z M12 17v4m-5 0h10"/></svg><span>画面共有</span></button>
 <button id="pause71" aria-pressed="true">案内停止</button><button id="driveBtn" hidden aria-pressed="false" title="全体ルート・詳細地図・8方向案内">ナビゲーション</button><button id="miniNav" hidden title="ミニナビを最前面の小窓で表示。原神はボーダーレスかウィンドウ表示がおすすめです" aria-label="ミニナビ" aria-pressed="false"><svg class="uiIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><rect x="11" y="11" width="8" height="6" rx="1" fill="currentColor"/></svg><span>ミニナビ</span></button><button id="full71" title="アプリ全体を全画面表示" aria-label="アプリ全体を全画面表示"><svg class="uiIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m6 0h6v-6"/></svg></button><button id="navTools" title="設定" aria-label="設定"><svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4 10 2h4l1 2 2 1 3-.1 2 4-2 2v2l2 2-2 4-3-.1-2 1L14 22h-4l-1-2-2-1-3 .1-2-4 2-2v-2L2 9l2-4 3 .1Z M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg></button>
@@ -1873,7 +1660,7 @@ html.mobileUI.land93 #atlas.wideNav #axPane #axButtons{max-height:calc(100% - va
 </dialog>
 <dialog class="nvPanel" id="terrainTerms" aria-labelledby="termsTitle">
 <header><h2 id="termsTitle">利用規約・データの扱い</h2><button data-exit aria-label="閉じる">×</button></header>
-<small>テイワットナビゲーション 0.9.15 β ｜ 地形学習・共有に関する規約</small>
+<small>テイワットナビゲーション 0.9.16 β ｜ 地形学習・共有に関する規約</small>
 <h3>非公式の探索補助ツール</h3><p>この地図はどなたでも開けます。回収履歴やマイルートはブラウザ内に保存され、公開URLを共有しても相手には送られません。原神の地図・画像の権利は各権利者に帰属します。© HoYoverse</p>
 <p>ゲームの画面共有はご本人が開始してください。アプリは端末内で映像を解析し、ゲームを操作しません。判定には誤りがあります。ゲームの規約への適合を保証するものではありません。ゲームの地図、画像などの権利は各権利者に帰属します。</p>
 <h3>自動記録（試験）</h3>
@@ -1939,113 +1726,6 @@ SOFTWARE.
 <small>読取点は最長20秒表示します。画像は端末内で処理し、保存しません。補正だけでは回収・討伐を記録しません。</small>
 <footer><button data-exit>閉じる</button><button id="apply90" class="mainAction" disabled>この位置で補正</button></footer>
 </dialog>
-<button hidden id="live91" type="button"></button>
-<div hidden id="strip97"><button id="peek97" aria-label="キャラ別の記録を確認"></button><button id="stop97">記録停止</button></div>
-<dialog id="card98" aria-label="ビルドカード"><div>
- <canvas width="1600" height="900" id="render98" aria-label="聖遺物のビルドカード"></canvas>
- <footer><small>画像は取得できたものを表示します。UIDや共有画面は含みません。</small><button id="dismiss98">閉じる</button><button id="download98">PNGを保存</button></footer></div></dialog>
- <dialog id="lab91"   aria-labelledby="title91">
-<header><div><b id="title91">聖遺物評価</b><small>★5　日本語版</small></div><button id="exit91" aria-label="閉じる">×</button></header>
-<nav><button data-page="0">単体評価</button><button data-page="1">ビルド比較</button><button data-page="2">強化・再構築</button><button data-page="3">キャラ別評価</button></nav>
-<div class="scroll91">
-<section id="item91">
-<div class="line91"><button id="file91" class="go91">画像を選択</button><input id="pic91" type="file" accept="image/*" hidden><label id="autoBox91"><input id="auto91" type="checkbox" checked>画面共有から自動評価</label><button id="blank91">クリア</button></div>
-<div id="screen97">
- <div class="line91"><strong>キャラ別に自動保存 β</strong><small>★5・日本語</small><button id="list97">保存一覧</button></div>
- <div class="line91"><select id="who97" aria-label="記録するキャラクター"></select><button id="start97" class="go91" disabled>記録を開始</button></div>
- <div id="parts97" hidden></div>
- <div id="note97" role="status">装備中の聖遺物を右側に1部位ずつ表示。5部位で自動停止します。キャラを変える前に記録を停止してください。保存先はこのブラウザの現在のアカウント・ワールドです。</div>
- <button id="replace97" hidden>確認して更新</button>
-</div>
-<p id="state91" role="status">聖遺物の詳細欄を含むゲーム画面を読み込めます。画像は端末内で処理します。</p>
-<div class="cols91">
-<div>
-<div class="setrow93"><div id="picture93"></div><label>聖遺物セット<select id="set93"></select></label></div><div class="row91"><label>部位<select id="slot91"></select></label><label>強化レベル<select id="level91"></select></label></div>
-<div class="row91"><label>メイン効果<select id="main91"></select></label><label>数値<input type="number" min="0" step="any" placeholder="任意" id="value91"></label></div>
-<div class="sub91"><strong>サブ効果</strong><small>未解放の行は「待機」にチェック</small></div>
-<div id="stats91"></div>
-<div class="line91"><small>入力例</small><button id="sands91">時計 +0</button><button id="cup91">杯 +20</button></div>
-</div>
-<aside>
-<div class="hero91"><div><span>会心スコア</span><b id="score91">—</b><small>会心率 × 2 ＋ 会心ダメージ</small></div><div class="dial91" id="dial91"><span>★</span></div></div>
-<p id="explain91"></p>
-<label>評価基準<select id="metric91"></select></label>
-<div id="plus91"></div>
-<button id="attach95" class="go91" hidden></button><button id="equip91" class="go91">この部位をビルドにセット</button>
-<img hidden id="detail91" alt="読み取った詳細欄">
-</aside></div>
-</section>
-<section hidden id="build91">
-<div class="line91"><strong>現在のビルド</strong><button id="clearSet91">全て外す</button><button id="json91">Enka JSON 読込</button><input id="import91" type="file" accept=".json" hidden><select hidden id="avatars91" aria-label="キャラクター選択"></select></div>
-<div id="items91"></div><div id="total91"></div>
-<div class="line91"><input aria-label="ビルド名" id="name91" placeholder="キャラ名・用途など" maxlength="26"><button class="go91" id="save91">保存</button><button id="png91">ビルドカード</button></div>
-<h3>保存済みのビルド</h3><p>合計は単体評価で選んだ基準で計算します。保存先はこのブラウザの現在のアカウント・ワールドです。</p>
-<input id="filterBuild98" type="search" aria-label="保存済みビルドを検索" placeholder="キャラ名・ビルド名で検索"><div id="sets91"></div>
-</section>
-<section hidden id="model91">
-<div id="modelTitle91"></div>
-<div id="simOptions91">
-<div class="row91"><label>計算方法<select id="method91"><option value="up">今の状態から +20 まで強化</option><option value="re">+20 を再構築（簡易モデル）</option></select></label><label id="initBox91">初期の数<select id="init91"><option value="3">3枠</option><option value="4">4枠</option></select></label></div>
-<div id="targets91" class="row91"><label>優先効果 1<select id="targetA91"></select></label><label>優先効果 2<select id="targetB91"></select></label></div>
-<div id="forecast91"></div></div>
-<p>★5の各強化で4効果と4段階の伸び幅を等確率とした参考値です。再構築では各初期値も4段階から抽選し、最初の2回は優先した2効果から抽選します。実際の初期値・追加保証・表示丸めによる差があり、ゲーム内の確率を保証するものではありません。</p>
-</section><section id="roster93" hidden>
- <div id="saved97" hidden><strong>画面共有で保存したスコア</strong><select id="history97" aria-label="記録を選択"></select><button class="go91" id="inspect97">評価を見る</button></div><details id="hoyo95"><summary>キャラ一覧・手入力・HoYoLAB参照</summary>
- <p><a href="https://act.hoyolab.com/app/community-game-records-sea/m.html?bbs_auth_required=true&amp;gid=2#/ys" target="_blank" rel="noopener noreferrer">公式の戦績を開く ↗</a>　原神のマイキャラクターを開き、一覧または詳細の共有リンクを貼るか、下でキャラを選びます。</p>
- <label>一覧・詳細のURL（任意）<input id="link95" type="url" maxlength="2048" autocomplete="off" placeholder="https://act.hoyolab.com/…" spellcheck="false"></label>
- <div class="line91"><select id="who95" aria-label="キャラクターを選択"></select><button id="start95" class="go91">育成目標を見る</button></div>
- <div id="info95" role="status"></div>
-<a id="listLink95" hidden target="_blank" rel="noopener noreferrer">HoYoLABでこのアカウントの一覧を開く ↗</a>
-<details id="grid95"><summary>キャラクター一覧・マイキャラ登録</summary>
-<small>全候補はナビの登録データです。所持状況は自動取得されません。アイコンを押すと、マイキャラに追加して評価を開きます。</small>
-<details><summary>日本語名をまとめて登録</summary>
-<textarea id="names95" maxlength="30000" aria-label="キャラクター名一覧" rows="2" placeholder="ウェンティ、ジン、アンバー"></textarea>
-<button id="extract95">一致するキャラを追加</button><small id="match95" role="status"></small></details>
-<div class="line91"><input id="find95" type="search" placeholder="名前を検索" aria-label="名前を検索"><select id="filter95" aria-label="表示を切り替え"><option value="all">全候補</option><option value="mine">マイキャラ</option><option value="done">評価済み</option></select></div>
-<label><input type="checkbox" id="mark95"> 複数選択・解除</label>
-<small id="count95"></small><div id="gallery95"></div>
-<small>一時登録です。再読み込み、アカウント変更、参照終了でクリアします。</small>
-</details>
- <button id="useUID95" hidden>ゲームUIDを公開装備の取得欄に転記</button>
- <small>リンクから端末内でキャラとゲームUIDを識別します。装備の自動取得はできません。パスワード・Cookieは入力しないでください。画像はEnka.Networkで表示します。</small>
- <div id="personal95" hidden>
-  <b id="label95"></b> <button id="from95to97">画面共有で記録</button>
-  <div class="line91"><select id="slot95" aria-label="聖遺物の部位"></select><button id="manual95">手入力・修正</button></div>
-  <details id="pasteBox95"><summary>★5聖遺物のサブ効果を貼り付ける</summary>
-  <p>1部位の解放済み4行のみ。メイン効果は含めません。</p>
-  <textarea id="subs95" rows="4" maxlength="400" spellcheck="false" autocomplete="off" placeholder="会心率 +7.8%&#10;会心ダメージ +14.8%&#10;元素熟知 +40&#10;HP +9.3%" aria-label="サブ効果4行"></textarea>
-  <button id="parse95">単体評価で数値を確認</button><div id="error95" role="status"></div></details>
-  <small>「単体評価」で内容を確認し、専用ボタンでこのキャラに追加します。参照中はキャラ別に一時保持します。残すには「ビルド比較へ」から保存してください。</small>
-  <details><summary>現在のステータスを入力（任意）</summary>
- <div id="values95"></div><button id="compare95">育成目標と比較</button></details>
- <button id="end95">参照を終了</button>
- </div>
-</details>
-
- <details id="remote97"><summary>UIDから公開装備を取得・JSON読込</summary><div class="fetch93">
- <label for="uid93">公開キャラクターを取得</label>
- <div class="input93"><input id="uid93" type="text" inputmode="numeric" maxlength="10" pattern="[0-9]{9,10}" autocomplete="off" placeholder="原神のUID（9〜10桁）"><button class="go91" id="fetch93">取得</button><button id="local93">JSON読込</button></div>
- <label class="consent93"><input type="checkbox" id="consent93"><span>UIDをAllOrigins経由でEnka.Networkへ送ることに同意する</span></label>
- <small>ゲームのプロフィールでキャラ詳細を公開してください。外部サービスにUIDや公開データが記録・キャッシュされる場合があります。JSONは端末内で解析します。キャラや聖遺物の画像はEnka.Networkから読み込みます。</small>
- </div>
- <details id="direct93"><summary>中継を使わずに読み込む</summary>
- <p>UIDを入力して <a id="external93" target="_blank" rel="noreferrer">Enka.Networkで公開JSONを開く ↗</a>。開いたページの本文をすべてコピーし、下に貼り付けてください。ファイルで保存した場合は「JSON読込」も使えます。</p>
- <textarea id="paste93" rows="2" aria-label="公開プロフィールのJSON" placeholder="公開JSONをここに貼り付け" autocomplete="off" spellcheck="false" maxlength="6000000"></textarea>
- <button id="read93">貼り付けた内容を診断</button>
- </details>
- </details><div id="status93"  role="status" aria-live="polite"></div>
- <div hidden id="results93">
-  <div class="line91"><strong id="count93"></strong><button id="forget93">表示をクリア</button></div>
-  <div id="party93"></div>
-  <div id="analysis93"></div>
- </div>
- <details><summary>評価基準と出典</summary>
- <p>「会心」はサブ効果の会心率 × 2 ＋ 会心ダメージです。「有効スコア」は、表示した優先サブ効果を★5の最大上昇幅で割り、各5点として合算します。初期値を含み、メイン効果と未解放の効果は含みません。5部位の目標は育成の目安です。例として100点は最大値20回分です。</p>
- <p>セット・メイン効果は代表的な運用例です。数値は本アプリ独自の目安で、武器や凸数、チーム、戦闘中の効果で変わります。表示ステータスは公開プロフィールの値です。非公開の装備や不足データは推測しません。</p>
- <p>データ提供 <a href="https://enka.network/" target="_blank" rel="noreferrer">Enka.Network</a> ／ <a href="https://gi.yatta.moe/ja/" target="_blank" rel="noreferrer">Project Amber</a>　中継 <a href="https://allorigins.win/" target="_blank" rel="noreferrer">AllOrigins</a></p></details>
-</section>
-<p id="msg91" role="status"></p>
-</div></dialog>
 <dialog class="nvPanel" id="fixDialog" aria-labelledby="correctTitle">
 <header><h2 id="correctTitle">現在地を補正</h2><button data-exit aria-label="閉じる">×</button></header>
 <div id="fixHead"><canvas id="still" width="108" height="108" aria-label="補正用のミニマップ"></canvas>
@@ -2071,7 +1751,7 @@ SOFTWARE.
 </style>
 <dialog id="pwa81" class="nvPanel">
 <header><h2 class="grow">アプリとオフライン</h2><button data-exit aria-label="閉じる">×</button></header>
-<div class="badge81"><img src="./airu98-192.png" alt="アイル"><div><b>テイワットナビゲーション</b><small id="device81">v0.9.15 β</small></div></div>
+<div class="badge81"><img src="./airu98-192.png" alt="アイル"><div><b>テイワットナビゲーション</b><small id="device81">v0.9.16 β</small></div></div>
 <section>
 <p id="how81"></p>
 <button id="install81" hidden>アプリをインストール</button>
@@ -2113,7 +1793,7 @@ SOFTWARE.
 <button class="menuItem" id="rewardOpen">獲得認識 β <svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="m8 6 6 6-6 6"/></svg></button>
 <h3>討伐記録</h3><small id="huntTotal"></small>
 <div class="nvChoice"><button id="mExport">全マップのモラ一覧をCSVで保存</button><button id="mReset">テイワットの討伐チェックをリセット（従来の109地点）</button></div>
-<button id="termsMenu" class="menuItem" data-terms>利用規約・データの扱い　›</button><div class="version">テイワットナビゲーション　0.9.15 β</div></dialog>
+<button id="termsMenu" class="menuItem" data-terms>利用規約・データの扱い　›</button><div class="version">テイワットナビゲーション　0.9.16 β</div></dialog>
 <dialog id="treasure99" class="nvPanel hunt99" aria-labelledby="title99">
 <header><h2 id="title99">宝箱と探索アイテム</h2><button data-exit aria-label="閉じる">×</button></header>
 <div id="kinds99"></div>
@@ -2274,7 +1954,7 @@ SOFTWARE.
 </details>
 </dialog>
 <dialog id="journal" aria-labelledby="jtitle">
-<div class="jhead"><div><div class="cap">テイワットナビゲーション　/　開発版 0.9.15 β</div><h2 id="jtitle">アカウント・バックアップ</h2></div><button id="jclose" aria-label="記録を閉じる">×</button></div>
+<div class="jhead"><div><div class="cap">テイワットナビゲーション　/　開発版 0.9.16 β</div><h2 id="jtitle">アカウント・バックアップ</h2></div><button id="jclose" aria-label="記録を閉じる">×</button></div>
 <div class="jbody">
 <div class="pair">
 <label>アカウント<span><select id="accountPick"></select><button id="accountNew" aria-label="アカウント追加">＋</button></span></label>
@@ -2321,7 +2001,7 @@ function progress98(value){
  if(bar&&label&&value>bar.value){bar.value=value;label.textContent=value+'%'}
 }
 (async()=>{
- const desktop='./teyvat-091.js?v=18',liteFile='./mobile-098a.js?v=10';
+ const desktop='./teyvat-091.js?v=19',liteFile='./mobile-098a.js?v=11';
  const options101=new URLSearchParams(location.search);
  const mobile101=document.documentElement.classList.contains('mobileUI');
  const full101=options101.get('load')==='full';
@@ -2354,7 +2034,7 @@ function progress98(value){
    document.getElementById('pwa81').querySelector('#note81').before(Object.assign(document.createElement('small'),{textContent:'オフライン用には標準版をダウンロードします（約54 MB）。次回から保存済みの地図を優先します。'}))
   }
  }
- const src=lite101?liteFile:desktop,integrity=lite101?'sha384-mpzRz7elw3ff4F/3y8CWrz60MIKAXwQlH0rvXFjbqUkmBh5fmY4gfC4dFfgdJV4L':'sha384-sEViqAenELQeqHP8525haGH4FPg9gzxQERHWLZQ/Zn3RI4x6sn7IwqwDQi2kvZM2',bytes=lite101?10155383:73701959;
+ const src=lite101?liteFile:desktop,integrity=lite101?'sha384-RT1QXqyNgvHxUPsFT7y48x2AUgXYgXeCkM7VKZP7nHJkiVTY0ylIAj53cc7A1eP4':'sha384-LR3NeWWWxpLUAkPUKJUivg7QB3OjRmwhdG90wSBQJWM/0BvMQCxdcBEyyHkiw+88',bytes=lite101?10021636:73568212;
 
  function script(url,local=false){
   const app=document.createElement('script');

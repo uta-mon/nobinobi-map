@@ -838,1174 +838,6 @@ const correction90=(()=>{
   seed(){if(!current())return null;started=true;return p}
  }
 })();
-// Read a Japanese five-star item panel, not the entire game screen.
-function reader91(){
- const cv=document.createElement('canvas'),g=cv.getContext('2d',{willReadFrequently:true});
- const prev=document.createElement('canvas'),pg=prev.getContext('2d',{willReadFrequently:true});
- const W=410,H=520;cv.width=W;cv.height=H;
- const labels=['HP','攻撃力','防御力','元素熟知','元素チャージ効率','会心率','会心ダメージ'];
- const mains=[...labels,...Array.from('炎水雷氷草風岩',e=>e+'元素ダメージ'),'物理ダメージ','与える治療効果'];
- const slots=['生の花','死の羽','時の砂','空の杯','理の冠'];
- const templates=new Map();
- function shape(bits,w,h,x=0,y=0,end=w,max=h){
-  let a=end,b=0,c=max,d=0,n=0;
-  for(let i=y;i<max;i++)for(let j=x;j<end;j++)if(bits[i*w+j]){a=Math.min(a,j);b=Math.max(b,j+1);c=Math.min(c,i);d=Math.max(d,i+1);n++}
-  if(n<3||a>=b||c>=d)return null;
-  const cols=Math.max(9,Math.min(68,Math.round((b-a)/(d-c)*12))),v=new Float32Array(cols*16);
-  for(let i=c;i<d;i++)for(let j=a;j<b;j++)if(bits[i*w+j]){
-   const xx=(j+.5-a)*cols/(b-a)-.5,yy=(i+.5-c)*16/(d-c)-.5;
-   for(let u=Math.floor(xx);u<=xx+1;u++)for(let t=Math.floor(yy);t<=yy+1;t++)
-    if(u>=0&&u<cols&&t>=0&&t<16)v[t*cols+u]+=(1-Math.abs(u-xx))*(1-Math.abs(t-yy))
-  }
-  return {v,cols,ratio:(b-a)/(d-c),w:b-a,h:d-c,a,b,c,d,n}
- }
- function tmpl(s){
-  if(templates.has(s))return templates.get(s);
-  const out=[],c=document.createElement('canvas');c.width=310;c.height=42;const t=c.getContext('2d',{willReadFrequently:true});
-  for(const font of ['700 21px sans-serif','bold 24px serif','900 20px Arial','600 20px "Noto Sans CJK JP",sans-serif','bold 19px "Times New Roman"']){
-   t.clearRect(0,0,310,42);t.font=font;t.fillText(s,3,31);
-   const data=t.getImageData(0,0,310,42).data,bits=new Uint8Array(310*42);
-   for(let i=0;i<bits.length;i++)bits[i]=+(data[4*i+3]>94);
-   const v=shape(bits,310,42);if(v)out.push(v)
-  }
-  templates.set(s,out);return out
- }
- function sim(a,b){
-  if(!a||!b)return 0;
-  const ratio=Math.abs(Math.log(a.ratio/b.ratio));if(ratio>.66)return 0;
-  let A=0,B=0,C=0;
-  for(let i=0;i<a.v.length;i++){
-   const d=a.v[i],e=b.v[Math.floor(i/a.cols)*b.cols+Math.floor((i%a.cols+.5)*b.cols/a.cols)];
-   A+=d*d;B+=e*e;C+=d*e
-  }
-  return C/Math.sqrt(A*B)-.26*ratio
- }
- function classify(a,opts){
-  return opts.map(s=>[s,Math.max(...tmpl(s).map(t=>sim(a,t)))]).sort((x,y)=>y[1]-x[1])[0]
- }
- let data;
- function crop(x,y,w,h,mask){
-  const bits=new Uint8Array(w*h);
-  for(let i=0;i<h;i++)for(let j=0;j<w;j++){
-   const k=((y+i)*W+x+j)*4;
-   bits[i*w+j]=+mask(data[k],data[k+1],data[k+2])
-  }
-  const parts=[];
-  for(let j=0,start=-1;j<=w;j++){
-   let u=0;if(j<w)for(let i=0;i<h;i++)u+=bits[i*w+j];
-   if(u&&start<0)start=j;
-   if(!u&&start>=0){const v=shape(bits,w,h,start,0,j);if(v&&v.n>=4)parts.push(v);start=-1}
-  }
-  return {parts,bits,w,h,all:shape(bits,w,h)}
- }
- const digits=Array.from('0123456789');
- function number(parts,line,level=false){
-  let text='',min=1;
-  const full=Math.max(...parts.map(a=>a.h));
-  if(full<9||parts.length>9)return;
-  for(const a of parts){
-   if(a.h<full*.45&&a.w<full*.5){if(a.d>line.h*.56)text+='.';continue}
-   const [s,q]=classify(a,[...digits,'%']);
-   if(a.ratio>1.27&&q<.78)return;
-   text+=s;min=Math.min(min,q)
-  }
-  if(min<.57||!/^\d{1,5}(\.\d)?%?$/.test(text))return;
-  return {value:parseFloat(text),pct:text.endsWith('%'),q:min}
- }
- const white=(r,g,b)=>Math.min(r,g,b)>204&&Math.max(r,g,b)-Math.min(r,g,b)<49;
- function single(i,cut,glass=false){
-  const y=320+32*i;
-  const line=glass?crop(21,213+32*i,370,28,(r,g,b)=>Math.min(r,g,b)>cut&&Math.max(r,g,b)-Math.min(r,g,b)<(cut<150?102:62)):crop(40,y,365,28,(r,g,b)=>g<cut&&r<cut+8&&b<233);
-  if(!line.all||line.all.h<10)return;
-  let best;
-  const p=line.parts;
-  for(let j=1;j<p.length-1;j++){
-   const a=p[j];if(a.a<17||a.a>168||a.ratio<.62||a.ratio>1.5||a.h<7)continue;
-   const plus=classify(a,['+'])[1];if(plus<.45)continue;
-   const tag=shape(line.bits,line.w,28,0,0,a.a),[key,score]=classify(tag,labels);
-   if(score<.5)continue;
-   const tail=p.slice(j+1);
-   const limit=tail.findIndex((a,k)=>k&&a.a-tail[k-1].b>=8);
-   const num=number(limit<0?tail:tail.slice(0,limit),line);if(!num||plus<.56||score<.54)continue;
-   const id=labels.indexOf(key),pct=id>=4||id<3&&num.pct;
-   if(id>=4&&!num.pct||id===3&&num.pct||!num.value||num.value>(pct?50:2400))continue;
-   const power=plus+score+num.q;
-   if(!best||power>best.power)best={key:key+(pct&&id<3?'%':''),value:num.value,power}
-  }
-  if(!best)return;
-  let dark=0;
-  for(let x=0;x<Math.min(146,line.all.b);x++)for(let j=0;j<28;j++)if(data[((j+y)*W+x+40)*4]<130)dark++;
-  best.pending=glass?i===3&&crop(21,213+32*i,230,28,white).parts.length<2:i===3&&dark<12;
-  return best
- }
- function stat(i,glass=false){
-  const values=(glass?[167,184,198,215,227,145,155,131,119,109,101,137]:[150,128,169,184,190,194,197,200,203,109]).map(t=>single(i,t,glass)).filter(Boolean);
-  const score=x=>x.power+Math.min(3,values.filter(a=>a.key===x.key&&a.value===x.value).length)*.085;
-  return values.sort((a,b)=>score(b)-score(a))[0]
- }
- function read(src,frame){
-  const sw=src.displayWidth||src.videoWidth||src.naturalWidth||src.width,sh=src.displayHeight||src.videoHeight||src.naturalHeight||src.height;
-  if(!sw||!sh)return;
-  if(sw<0.9*sh||sw>5*sh)return;const f=frame||{w:sw,h:sh,x:0,y:0};
-  const w=prev.width=640,h=prev.height=Math.max(260,Math.round(640*f.h/f.w));
-  pg.drawImage(src,f.x,f.y,f.w,f.h,0,0,w,h);
-  const d=pg.getImageData(0,0,w,h).data,cream=i=>d[i]>208&&d[i+1]>201&&d[i+2]>179&&d[i]-d[i+2]>5&&d[i]-d[i+2]<36;
-  const bands=[];
-  for(let y=Math.floor(.35*h);y<h*.81;y+=3){
-   let x=Math.floor(.53*w);
-   while(x<w){
-    while(x<w&&!cream((y*w+x)*4))x++;
-    const start=x;
-    while(x<w&&cream((y*w+x)*4))x++;
-    if(x-start>h*.245&&x-start<h*.5&&x<w-2)bands.push([start,x])
-   }
-  }
-  if(bands.length<6)return;
-  const median=a=>a.sort((a,b)=>a-b)[Math.floor(a.length/2)];
-  const L=median(bands.map(a=>a[0])),R=median(bands.map(a=>a[1]));
-  const good=bands.filter(a=>Math.abs(a[0]-L)<3&&Math.abs(a[1]-R)<3);
-  if(good.length<6)return;
-  const k=(R-L)/W;
-  let y0=0;
-  for(let y=Math.floor(.16*h);y<.55*h;y++){
-   let count=0;
-   for(let x=L+2;x<R-2;x++)if(cream((y*w+x)*4))count++;
-   if(count>.85*(R-L-4)){y0=y;break}
-  }
-  if(!y0||y0-250*k<0||y0+247*k>h)return;
-  // Refine the panel edges at capture resolution. This also handles letterboxing.
-  const sx=f.w/w,sy=f.h/h,x0=Math.round(f.x+(L-5)*sx),top=Math.round(f.y+(y0-6)*sy);
-  const ww=Math.round((R-L+10)*sx),hh=Math.round(13*sy);
-  prev.width=ww;prev.height=hh;pg.drawImage(src,x0,top,ww,hh,0,0,ww,hh);
-  const box=pg.getImageData(0,0,ww,hh).data;
-  function beige(i){return box[i]>209&&box[i+1]>200&&box[i+2]>177&&box[i]-box[i+2]>5&&box[i]-box[i+2]<38}
-  let a=0,b=ww-1,t=0,mid=ww>>1;
-  while(t<hh&&!beige(4*(t*ww+mid)))t++;
-  if(t>=hh)return;
-  const row=Math.min(hh-1,t+Math.round(3*sy));
-  while(a<ww&&!beige((row*ww+a)*4))a++;
-  while(b>a&&!beige((row*ww+b)*4))b--;
-  if(b-a<ww*.8)return;
-  const scale=(b-a+1)/410;
-  g.drawImage(src,x0+a,top+t-260*scale,410*scale,H*scale,0,0,W,H);
-  data=g.getImageData(0,0,W,H).data;
-  let stars=0,inside=false;
-  for(let x=17;x<174;x++){
-   let bright=0;
-   for(let y=223;y<247;y++){let j=(y*410+x)*4;if(data[j]>223&&data[j+1]>174&&data[j+2]<125)bright++}
-   if(bright>=4&&!inside)stars++;
-   inside=bright>=4
-  }
-  const lev=crop(26,284,44,18,(r,g,b)=>r>160&&b>173&&g>156&&Math.max(r,g,b)-Math.min(r,g,b)<24);
-  if(stars!==5||lev.parts.length<2||lev.parts.length>3)return;
-  const lv=number(lev.parts.slice(1),lev,true);
-  if(!lv||lv.value>20||lv.pct)return;
-  const sub=[0,1,2,3].map(i=>stat(i));
-  const slot=crop(18,78,125,27,(r,g,b)=>r>205&&g>201&&b>201);
-  const title=crop(18,143,213,32,(r,g,b)=>r>168&&g>151&&b>138&&r-b<66);
-  const main=crop(18,170,200,43,white);
-  const mainNum=number(main.parts,main);
-  const [kind,match]=classify(slot.all,slots);
-  const [name,weight]=classify(title.all,mains);
-  const picked=sub.filter(Boolean);
-  if(picked.length<2||!lev.all)return;
-  let type=weight>.54?name:'';
-  if(type&&labels.indexOf(type)>=0&&labels.indexOf(type)<3&&mainNum?.pct)type+='%';
-  const complete=picked.length===4&&new Set(picked.map(p=>p.key)).size===4&&(!picked[3].pending||lv.value<4);
-  const green=crop(18,448,375,29,(r,g,b)=>g>100&&g-r>39&&g-b>26);
-  let setId='';
-  if(green.all?.n>88){
-   const names=Object.entries(SET93).map(([id,name])=>[id,Math.max(...tmpl(name).map(a=>sim(green.all,a)),...tmpl(name+'：').map(a=>sim(green.all,a)))]).sort((a,b)=>b[1]-a[1]);
-   if(names[0][1]>.73&&names[0][1]-names[1][1]>.042)setId=names[0][0]
-  }
-  return {anchor98:{x:x0+a,k:scale},setId,sub,level:lv.value,slot:match>.52?slots.indexOf(kind):-1,main:type,mainValue:mainNum?.value||'',complete,thumb:cv.toDataURL('image/jpeg',.9)}
- }
- // Read only the owner strip and the Japanese equipment header. Never examine the UID.
- const refs98=Object.entries({"10000002": "AAAAvfPz8vPKAAAAAAAA9PT19uzzAAAAAAAA3ePk7NfYAAAAAAAAwtDSz9DC1QAAAAAArIrq7YuvAAAAAAAAu6/y8rPBAAAAAAAArfD29fCwAAAAAAAAtHHl6neblwAAAAAAZC2SmCtZAAAAAAAAYXKcnXhdAAAAAACrfuG/w+tyrgAAAACWXbbw8rhjjQAA", "10000003": "AAAA1dbb29XKAAAAAAAA4tPf4snZAAAAAAAAyr3W0sDKAAAAAAAAvNbLwNe4AAAAAAAAtY+/woyvAAAAAAC6z+Hz6eLRAAAAAAAAoeby8e+qAAAAAG9ngGri5G2CZmsAAABmb2B1dmJzYwAAAAAAaMTTxspbAAAAAABWS9VgXtRKVQAAACZYmsHExMOajYiE", "10000006": "AGt7EhQdKyonTJ+FLWtsGiosLCp6k6imADEtKVlaZISSk6d4ACstU5mcmL2Kh4ShMGmGeHiiwYmPhIBvjZOLptjv8NesaWQAnpOAi9Tv79x5eXUAAIR6dnnh4oGJjo8AAACAk1lya15lipYAAAAAYz1JPkprbQAAAAAxV0irpVBgZgAAAMF2Y6+5sp9UUZMA", "10000014": "AAAAxsjCwsjIAAAAxMrSyMXKysjJysnEwsLTyMHKzsLJx8HCt6W9v8PEw8O/tZ65uACysIzLx6KnswC2ywAAt63o8bDApgDLAK8Arun19e+tAK6whpwAAADi5wAAAJuIhQAAAACrswAAAACCAAAAAADZzt0AAAAAAAC1oeurl+yysQAAAM/h49K/xdLj3tYA", "10000015": "AAAAQURCOzs7AAAAADU+U2dKPjxCNgAAAAA9UkNIT0RFOgAAADg8TD0+RWs/OQAAAAA8QzpRaW5QQQAAAAAuQSJSn5hXKQAAAABLQXKbn51KAAAAx9OFR1WZmlx7AAAA6N/DiztydVhlkgAA4unId3snJXM9kpcA4OnQYDJQSzZKKkVi4+LihWNfX0tQOgQn", "10000016": "AABgaGhlZWNkYwAAAFtrfHVqb3Z0agAAAABqbGVtbm9qal8AAF9oZVJtXGZfZ1kAAABhWGRUX3BOakgAAABFnNfFtM+GZgAAAAAAZejm675XXgAAAAAsJHHg4W45UAAAACYlFT6Sk0NTKRYANyYmHTxFRkIxFCI1ADYtKCc0NCQjIDQALTQyTiw9MC5LSkEb", "10000020": "ANjY19DV1tTKAAAAAMza29fZ2d3avgAAAADX3dXf1+DV13IAANnTz8rYutTVznkAAJ7EoZHR0XqsxVcAAD+wwaHf3KfDvVQAAABBve/1+Oy+YgAAAAA0c8P09MBxLQAAAFdPgaO0s6J+SFkAAE+Tv5SxrpDBjU8AAEFQYbu7wrBqTD8AACBKXcNydMtySS4C", "10000021": "AAAAADs/PDwAAAAAAAAATE1XTU5MAAAAAABASkBERk1DAAAAAABBPG5CQJQ8PwAAAABAV5lVYIx7QAAAAAA4gq7Fwax6LwAAAAAvObXw77ExAAAAAAA5JXHl420pNwAAAAA1KCasqSYmNgAAAD8wP05xclA+NDUAPz88SSlZXTFEPD84P2M9SpTDw5RHPmM8", "10000022": "AAB1clQpIShsmW8AAACYRhgZFxgYvJEAAGJUFBQWG0YYMQAAACIUERBMfqMUFgAAAAAPL1rdnIksEgAAAAAMaYTT64RxDgAAAAAAS+729e9VAAAAAAAAAG7l53YAAAAAAAAAAHShq28AAAAAAAAAZonHxYRmAAAAAABkSkRAQT9TYwAAAHBgUUlGTEJRYmoA", "10000023": "AAAATlVVVFROAAAAAABSX15YX2BdUAAAAABPc31XWVpVTwAAAABPVLphb3xRTwAAAABQZGvt6XJlUAAAAABLlcf29cuMTQAAAAA9Utzx8dlOPAAAAAAAY5Tt6o9oAAAAAAAAAHBaVnAAAAAAAAAAAJFORpEAAAAAAAAAbY3CvY1tAAAAAAD1lJy9vJ2U9QAA", "10000024": "AAAAJyUoJyYyHgAAAAAALTIzMTItJEMAAAAAKy0yLi0pJyIAAAAwMUc0LjQxJwAAqgAAO2s7Qz4xQQAAAAAAWMfPglV4TgAAAAAAQ+jt69h2KwAAAAAAL2Hd21tZJQAAAAAAMUGNjkh7AAAA29+XPWp+e22KrdYA4dB0O2CDf3l2etLl4dtyPY7Iv4xsc9Pe", "10000025": "AAAAa2ZhYmdqAAAAAABhbWBtYmNhYQAAAABaYmtoZlFZWAAAAABOX81laVdnVQAAAABJYI2geFdhSwAAAAAAYqru7qFcQAAAAAAAWvHw8ddZAAAAAAAAAADu7gAAAAAAAAAAAACZkwAAAAAAAAAAAABGOwAAAAAAAAAAO05OJyclAAAAAG+Ft5hNJzteS1cA", "10000026": "AAAALSgnJicqAAAAAABAQzwxMDM7OAAAAABKU0qDh0RXSgAAAEhHTV7m8V1qVU0AAABOTl7q4110ZjMAAABIarfr67eLXU4AAAA/Xe/y8O9lPwAAAAAAVozp6ItLAAAAAAAAAAB9gABVAAAAAAAAAGtCQ3QAAJIAAAAAg0KMi0VROJGlALjhjLy4mZR8U2Nk", "10000027": "AAAA4uva0erksY4AAAAA7vXJvfXwvQAAAAAA6vatpfbuAAAAAAAA6OOxq9/otgAAAADHxH/BuX7FxwAAAAAAydfy8tjKAAAAAAAAwu3x8O/HAAAAAAAAs8Pa3765xgAAAACu7M85SMzssgAAAAC13Lc9UM3gtgAAAKzMnUdbh32a1qQAqritazBQYb14s7Wq", "10000029": "AABaT09fZ09PVgAAAABRQC4pKzs8TnnK45mEf2BTWn90ao65AGHV893q6tT052iiAEj33+rt7uTe+G8AAK/owIW/0Iqu7rYAAADE1q3q7a29wwAAAADSv+Px8Oi90wAAAPDazk+/ymK84egA3eIA1aGmoJ7LANrdvMsAPnLCulVDALq1AAA7MpiRtKs8LgAA", "10000030": "AAAAPkE3RDhBAAAAAAAjOEQ7Pj1DLwAAAAAeLS45NEQ2LgAAAAAiH0eQN8JGMgAAAAAwRXthk4V5YQAAAABMpu3P8O2vAAAAAAAAAOvp7+oAAAAAAAAAAADm5gAAAAAAAAAAADiDgzMAAAAAAAAAHDc5MjcgAAAAAAA5Jj5DQjgcQAAAkmgUQTdjRiYzGm6H", "10000031": "AAAArtzd3tqXNQAAAKJ45NvZ4d7kbagAAIid3MbJz9naiJoAAIat0sXEw83apJwAAIrJsJS3zcDGrZcAAKe4vqrrw5+9m6wAxQAAq9/19eiuAAAAugAAn73j6LuoAAClAAAAroleZ4S1AAAAAAAAkHNoanaLAAAAAAB/JjdQTjoocAAAAADrcV5NQ2Rn6AAA", "10000032": "AAB1Y6LdxNSzAAAAAABMiuHq2ezexQAAAACr1s/04cvWwgAAAADDvczwz8rPvQAAAAC7n4i8tYamrwAAAAAAsbDTwbC2kAAAAAAAANnb2toAAAAAAAAAAADU1AAAAAAAAAAAAF/Pz00AAAAAAAAAipHT2YJDAAAAAAB4PKLW1qkoUAAAANVyNHfQz4EqVsoA", "10000033": "AAAAipB+el5IaAAAAACDiJGQiIZhRAAAAABvi5CKiXplSwAAAACAf7CAhomBcgAAAABvlH6UlXiDbQAAAAAAsubevNmHAAAAAAAAAO3q8O0AAAAAAAAAAIvn54wAAAAAAAAAOmSqqGNAAAAAAAAAOGfn4GpBMgAAAABZPC/h4zZVPzU1ZVRUayrGz0xzXmBS", "10000034": "AACstM/Y08O7sAAAAACAtrSysZ/HlwAAAFaBoZ3Y3cHNi1IAADSjq764xtbCpjMAAACxr3XDv4OqtAAAAACytLzz8b++sgAAAAC0rO719M6VugAAAAAApZjj35mdkAAAAAAAAABcYgAAoJ0AAAAAAKRhbQAApMfbAACyrKlNU7amkKKmAACXtLxUU8u0cq26", "10000035": "AAAQU8jh4MdFDAAAABBN5ePm4OreQksAAB/e3uLf6+vcz3oAAADX6OfZ4+TdtQAAAKfO0dHVyuXirc4AALTFn3vb8HqjqMAAAKelxsr6+dDHpaYAAACapuj5+OylfAAAAACvl5GtrpQAAAAAAAAAAIVSUYQAAAAAAAAAcIVkZINpAAAAAAArZp5lY51hJgAA", "10000036": "AADe6eTk6OTpAAAAAADX3OTa6ebj5gAAAADDx9zW49i8xwAAAADP1rXEy82owZYAAACzoYy60I6tpQAAAAAAvL7n77/EAAAAAAAAAO3x8e0AAAAAAAAAAKjs7KcAAAAAAAAAAAB0dgAAAAAAAAC4h0gsLEiQqQAAAMz7+9VXZ9r74wAAAN7fzqur19KzsdkA", "10000037": "AABEu8zU1NPGWAAAACuc2NbK2d3fuTQAAIfT1c3Qw8TRzaIAAADHuq/V1afHxAAAAKa0nGu4p3eKr5gAAJilvcPW6MO4mgAAAACYne/08+6piAAAAACbn5Tk55qWiAAAAABlcHqxsIt6UgAAAAAqkpm5sqZ0LQAAAAC2qcXCssOdvwAAAADyqWKalGGi8wAA", "10000038": "AAAA0tXc29vDAAAAAADZ0NHSzMXQxgAAAADUz97m3M/NxgAAAADBz+314NPZyQAAAACduJnov5u/mwAAAACvxdDg58+9twAAAL7Dm/H09fWjwsAAAADIqqbv8KasxQAAAAClv2SwsGPDnAAAACx0qDGblzGjYwAAAEhNSC1+ejFUS0UAAGM+RkCAgUw4NEUA", "10000039": "AI43PrCJhbA+N48AAKKyvsyamMy+sqIAAPnV1MPZ2sPU1fkAAM3b0ujy8ufS280AAH3QyMHp6cHI0oUAALG/h4Xs7YaFx7oAALWcrsvy8c2tn7YAAACHhOXx8eV7hgAAAACNb26ipW9vhAAAAAAAAGZKTWAAAAAAAAAApq1qaaunAAAAAAAAwaeLkKvCAAAA", "10000041": "JjF3cVVNUUBKcWBAKyNaZVRUS19cIio0KUFZWVlihVI8Jh80X2hpbl5Hu9hYMx8uAFJMOzhxm4FgTzgAADAsdsvx2MduR0QAAD4AVez19eZTAEsAAEgAAJHq5oUAAE8AWQAAACluayoAAABbXwAAADKXkDQAAABfWQA5Q0JWUENHPQBYAABdUVaSlFlTYgAA", "10000042": "AACKk52fnJqOhAAAAAB2n5+gn4iMfQAAAACWnp6io5iHkwAAAACRko+PkdmRmAAAAACGe2mUrn+JjAAAAACJkafi8aqXigAAAACJjer29PCYhQAAAKKLAADs7AAAiKAAAKWcAABwcAAAl6UAn66fAABRUwAAk66hs2bKd7BjYcB7ymiyAHCge8Wbjb2Ro20A", "10000043": "AABt3ubw6efdaAAAAACm3uDp6+DjmQAAAADF4sXl3s3axAAAALuxvMbQzsq/s7cAAL2bqIuvw4axmbsAAACHj6ivn6GVgAAAAAAAZavOy6xjAAAAAAAAAIDf4XkAAAAAAAAAACOGhSMAAAAAAAAAADVrZzgAAAAAAACk33BpZXDepQAAAJjVxbKRkrPG1Z0A", "10000044": "KzdeQEVDRDs3Xj4zVoIyRElHQEFFOIRdLTQsPT1BP0FCMDg4NWwqLDQ2P4EuNoU7AAAkNT5RdVhPJAAAAAAAQpibnp1EAAAAAAAAAKCopaAzAAAAAAAAAFqfn1kAAAAAAAAAAGdfX2YwAAAAAAAAAFhQT1gAAAAAAACpoj9naT+iqQAAAADEnEWmpkacxAAA", "10000045": "AABMoW9kZHCkTgAAAH1VYWVtb3dcR3cAAABcXT1YWnViZAAAAABWiGAsQUpXOgAAAABQbHB0MVFVOAAAAAA9h8rhkoBbTgAAACM2WN7i4dlXLTMAACcvR3Lb2mlCLCcAADAzRTuTkzo8MzAAADg3U4CbloJDODgALnt+qMbHw8erW24uYOTJjp+HgqGxcOFe", "10000046": "AAAkIyB7iR8fbVMAAAAeICQoKDQvSAAAAAAvQFdiW1Q8PFEAABhZZaRxdGVbWyYAAABlXX56ekxOZj0AAF5TmK7kk6COVTkARTVGZuzz8elpSChBAClSNwDl5AA/VCgAHTVaOAB7eQBIVjAaKzVTOi8+Pi5ITTkALzc9PiYxMCRHNjkAADs0QSYhLiU9Lzo6", "10000047": "AAAAzeLi5uLdAAAAAACs4OXj6unp3QAAAACu29/g5+Hj1QAAAAC90MrW3MPWzQAAAFqoq6HKtqysrgAAAAAA0brTyLnGAAAAAAAAtOrv7u4AAAAAAADEsADo6QAAAAAAAKmcAACmqAAAAAAAAIxFPS4tPW2hAAAAADA3VEVMdHDJvG2QAJk9NT4cIi6dsywe", "10000048": "AHV1RFVjg2uAcAAASWlsO3asn2RJQgAAAGlsk7nDubOWUAAAAGlnnbO0t7uypAAAAEpHnrO2ubmzxwAAAFdqoqPN36mtxI4AAG+JqOXx8+WmpNIAAKegjqTm556PmtAAAACdjc3HkI6DjbHhAACNiv//5X10gpa2AL3Qsprfon1teZCmAKD0r5dIhMWm9JKg", "10000049": "AAAAmMjY1c2ZdAAAAABNxd/j5d3XbAAAAACXy9Dc3tLWvAAAAFWYwMXL1tLBvgAAAACXrKDM1Za8xgAAAACFqsbo7MHFwgAAAACVou7w7+sAugAAAACapADk3gAApgAAAAAAAACSjQAAAAAAAAAAAMi+wgAAAAAAZFO/sdXq5NPp1lZhUXu7oL7u79vU73lO", "10000050": "AAAA1c/U2M3OAAAAAAC0ravMyrKpvwAAAAC4fl3Bv2J3xwAAAAC0kFmnnnyLsgAAAACZkX24rGidlgAAAAAAvOPt8OK7AAAAAAAAAO7r8O0AAAAAAAAAAJHq6Y0AAAAAAAAAAF+oqF4AAAAAAAAATZzl3qVKAAAAAABPUZLw8KJOJAAAXGReV5fn5Z9HL1JG", "10000051": "AAAAtLRkNTq5AAAAAAC/1cC5sZycygAAAADZzcTY1MvBxgAAAADdvL/FzdKuxQAAAADEqXiftn6bswAAAACrsOLs9eOxqgAAAACJhPD09OaYkwAAAAAAdIDr6n6ZAAAAAAAARTVkZFGZAAAAAEBBNTVOSjyLAAAAWoFGM0+DfkxXjgAARHZvL4RRUoY3cJUA", "10000052": "AImocTs/QT47AAAAAI6gSlREQDxCOAAAAKNgN4g2NDMwLAAAAABDe69LOz8vLwAAAACxfH3e2m5HNwAAAAB9rNr09NmANkUAAABCU+Hz8u9HJzAAAAAtJmrr7HElKyUAAAAtKCZudionLywAAAAALUE1NDwyAAAAALdkWnNEO2JVYK+JANHdk97Wfd2P3s9R", "10000053": "b1VGZ552eqxyRlBwS0VvapGrwZhzdUZRZm2okLPAu7apoHRVAOSOub/X1sy/juHS5Z+Z69nU79rpro/kh1uhupLo7p26rGJ6YlSctbrs7cC1l19QeEVTgOLt7OeKTkBkAGNFVnKns3dNPWQAAAAAq0JWTkpLAAAAAAB6eZdZODEiAAAAAABZhGscLDJVaAAA", "10000054": "AAAA3ff08O7iAAAAAAAA7urx8eruAAAAAAAA4t7j497jAAAAAADV19TW0M/Z0AAAAADH0Jfa1JbQwwAAAAAAs6zw8K6wAAAAAAAAze7z8+3MAAAAAAAAAK7p6a7SAAAAAAAAAI5hY40AAAAAAAAAAFt0dluvAAAAAACptNalntKzqwAAAACJssXKzruujAAA", "10000055": "AACdhHmFtva2mMIAAAByc3GOwN3EfQAAAABpgnir5LGRegAAAEdNg5vW9J96aHIAAABXi4rF0I2GeWYAAABnm6S2xqOeXgAAAAAAeu7r7++LAAAAAAAAAKnt7q0AAAAAAAAAAABwdgAAAAAAAAAAAFZUVVQAAAAAAAAAQ2JcVU0+AABYADsuOzpsbzo5JU6B", "10000056": "AAAATFNRTi5dTgAAAAAATFBMZkI7MgAAAABVRkVCYGpaWgAAAABJZo5QPkFIWwAAAABJaqS+oWlCKEoAAABLe7zu7rtmJQAAAABJYvDz9O9WPwAAAABNRJPv7Xw0AAAAAAAAcQCglQAAAAAAAAAAgwBQRAAAAAAAANvKuE1waD3W1QAAAM7b5GpqZnbx6cUA", "10000057": "AADFVNLp58ZXAAAAAADpmubW1eGq5QAAAADZ7MqTidXvzwAAANzh2qTf26Lg5tsAAADThUqrnE2NxQAAAACnq+Lh5d+orQAAAACVlODd4d2SlQAANE1reIHa1Xp/YUs0ADF5skJQTUTCazEAAEGLsENIQka9ekkAYj1Mh2yBdXGPNUhbW1speGuUnXBwJGRV", "10000058": "AI4Ax9DV1dPMnIkAAACixcPLysfHrAAAAAChs7G9vbC2pAAAAACUr8WyqM2um38AAI6Xi4SpqYt+lI4Am3yLs9Xsxti4iHyUAACSjOLy8e2Hon8AAACXhXzg54R4lYkAAAAAjq69usB8AAAAAAAAh7vT1tF9AAAAAADlkKuon6yO2gAAAOvwsZeLk5OX8e0A", "10000059": "AAAAVDxGR0cvAAAAAABDQ1VQQ1ZBMAAAAAA+Oz1CY2tAJgAAAAA6OWY5ldY4MwAAAAA6M2lAcXxMNF4AAHQ4RsyxjMxnPYQAAAAAbu/x7/BmAAAAAAAANonr64gAAAAAAAAAAISCi4EAAAAAAAAAAOCwuOEAAAAAAAAAYc3KysexAAAAAElTZOnQ0uvmxkgA", "10000060": "AAAALzU0MTIsAAAAAAAANzY0NC80AAAAAAA7NTo8OD5FQgAAAABBPkJLUnROTAAAAABRTUuPzWdXbgAAAABWc9Hw79R9YwAAANZaeu3y8e52VdUAANxlab/m6LBsdLYA0vCUdqOsqbGbrPHU5/HJnyNmcyGR1fHo7u/SoQSNnASU2O3t09TxUj/Ax0dG8c7Y", "10000061": "AABQice9vsaPVwAAAAAA1MfIxsbNAAAAAAAAv8PJxL6IAAAAAAC6s8Cpq7ukswAAAACroJSbnJSspwAAAACPmLvv8LufjwAAAACFour19OqfhQAAAACGrJjm5pmrgQAAAACKpGlocW6lhAAAAJx7e5Cvq4l5eZkAAIaXQVmVllhCmIEAf7zdaE8sLU5q3rd3", "10000062": "AAAAg42Tjn6EAAAAAAAAiYuFhIqJAAAAAAAAperf3eqqAAAAAAB9yNbp6tfMgQAAAAAArHTM0HWqpQAAAABxucjh4cm7dQAAAABpdN3i4t+BYgAAAH55ZIDX2IRud38AAH1+aW+4t3ByfoEAAId3aYnl55lvf4QAgpiHY4G7xYppgJh+X5+AfGGnpWFtlptg", "10000063": "AHeaxOzz78PoAAAAAJ2S7e3u8czU3gAAAACw6+zr6uHR4QAAAABi3uzl2tzX4wAAAACEurvS7pWr5wAAAADR1+739vDY4AAAAADJv/H19PW7ywAAAACntKLl66mpsAAAAACPpnJghmejkZwAAACEdE5KeFJriQAAAACSYYqGeXFapqIAAPdYV5WMnJuLhvcA", "10000064": "AACphXlOT3WHowAAAAD2hkBBQT5/9wAAAAC2S0JFQUJItAAAAAByNDo5Oj41bwAAAAA4QmmTj3JGPQAAAAAAUIjm64ZXAAAAAAAAR+v18+tRAAAAAAAANGbi5GkuAAAAAAA2dKetsqJzOwAAAAB/8Mx6cszwiwAAAACowsWmnsrMpQAAAJqEhoOYn46pjJoA", "10000065": "AFGaur66u7SuflMAAFmpv73CwLHBigAAAAC0wLW3uam2jwAAAACrvNqjs9SgngAAAACMiYOmsYGLiQAAAACGdH6NvYF/ewAAAABrUT9HRz1QZAAAAGgAAAA2NgAAAGgAAFsAAAA5OAAAAFsAAAAAAACBfQAAAAAAAABBdWuAf2t2QAChADhKPJOQj5M9S0OA", "10000066": "AAAA0tXT3tjhAAAAAADA0LXd2draxwAAAADKy+LR1dbS0wAAAACuvuDKt9DBzwAAAACZqInax4K9tQAAAAAAz+Xt3Oa9oQAAAAAAAO/r8esAmgAAAAAAAKDn55kAAAAAAABERpKwr4w2YAAAAAB7cb2lrdtzAAAAAMLIfL7R3tmC174ARsuznYvH1aSZuNez", "10000067": "AACHjJ6rq7KyAAAAAACCf6i0s7O9AAAAAAA0haGgxLfAtgAAAACGsa63uKW0tAAAAACPl42wppajsAAAAACfnpC6wI+vowAAAAAAoOX08+efkwAAAAAAg6Pu76mCAAAAAAAAh2+Ijm91AAAAAAB8klVMT1g1UQAAAACkr2BYVFk+UQAAAGZ9ukhodEhxWmMA", "10000068": "ioVRKEy5t2+WiztKjmZRY4uFf4BfTydOnWKPxc3NzcTIiSEAAJq9sLTh5MjC14sAAJmL1s3Iz+fcl6EAALOxjIjNs4iNsb8AAJK0tHqbiHvGs5kAAEy5xcLLxr21qwAAAAAAxozEw4THAAAAAAAAAGd0cwAAAAAAAHMAAHNdW2uggQAAAAC0rCpqZymSpgAA", "10000069": "AABWLS41RS0uWgAAAAA1MC5tay0qKwAAAAAuODWZljQzMgAAAAAjMV69y2gpLQAAAAAZLYrR4Iw9LAAAAAAghLzw8bqGIAAAAAAfjPT09PSCGgAAAAAASLTy8qZJAAAAAAAAAAChmAAAAAAAAE85JiEiIiAmAAAAY21ybDciJSc0PAAAf663rmA8OSota1kA", "10000070": "AAAwbbaeorF1LwAAAC1OlpV5eJWaTy4AAFaPnXWLhnefj1cAAC2Cd2+Ri3VqfiwAAAB7c1ursldubAAAAABliaLo66OKYwAAAKJtgevy8e6FaJ8AAJh0a47k55RtdZQAAKVuXlx7e1ZicKYAALpwaHJ5e2pjebQAALV2f76lo5+Dga8AxpSpj7aXeryPuJrE", "10000071": "AAAATS5hYy5OAAAAAAAsYCiHhSlhKwAAAAArXUtucU5dLAAAAAAwbWFBQmCPLQAAAABQjtYiHmXOdgAAAABWrrKjuMORZQAAAABYZc7T0M5taAAAADlobZDIyY+KcjMAAF1gimgwMHSWW2IAAH9amrHHub2PVXgAOnJKh73Cxcx0U5Q5OTtFeY+TnZ1yTHo6", "10000072": "AM0ARzxLTDxJAAAAupQ9PjJtbTM6RQAAw3ZESUdXV0pHSQAApWRKS0ZYXUlKTEWKhUFLV1tzeGxZSDoAADU+Z7G8urJoODYAACEwPKG2taE6NgAAAAAAUVezsltIYQAAAAAAAACDgAAAAAAAAAAAALmin7wAAAAAAAA7RIaknZN4XgAAADs+WE+vtVZzTbkA", "10000073": "AAAA09zZ0eDDmgAAAADN5+jq4uOTnboAAADb4+Tu7NBtgYurAADW39Hh2s69qom4s7bKy9jU2MmdVY+pAMHaemPUvFSSmrWdAMbD2d338tjO0bbYAADHANv19s4A1ADaAAC4wQBwbADKAADOAAAAl0VJQVoAAM4AAAAAvW9dV1W6AMO4AADcu4lkWmHW4wC4", "10000074": "AAAAdVZsc2R9AAAAAABMX3CNinVsXQAAAABJSmJ0cF5jYwAAAABKZHFvZHhYYAAAADtNjohXVZChX2AAAEQ8bMS9h8h4V08AACNHUsv1wLRaS0I6ABcqT3Lo63NFOTMAAAAxXyyajz9TRQAAAABliYOurYx+eQAAAACgl+CztNujoU8AALjSq9Tdzda2xcAA", "10000075": "VEk/Q0dleEVIQEpUMDMoKio+SSsoJzIxa1IwMjhFRDgyL09qWkY1Mm2Kl0o2OUZbAAAsO2HAy245MwAAAAAAhLv09r5lAAAAAAAAAPT4+PgAAAAAAAAAAADt8QAAAAAAAAAAAABxdAAAAAAAAAAAAABUXQAAAAAAAADVizxYWzxrSEQAAOTllDxib0FOTkI1", "10000076": "AAAA3OGy2+jkAAAAAKzV4b3Y1tzF468AAMfS2sDn5q6w2MYAAMXNz9Xh08KuudsAANrFtKXBy6q3tt4A1ca3uLXs6bq7qNHN062xpvDz8uusmbnUy5eMlrDw8bKnAKHRswAAkm+5t3CPAADDmwAAAJ9+gZwAAACkAACTyuygoezFjQAAAAC72OGrquHmtwAA", "10000077": "0c6WfXB9f3B6js3TwMqse5GWm5KBpMrBkcaWm5Wdn5uXlcWckaWDkZqYmZmShaOTAACKs7yxs7G5iQAAAACLk3/r8omJjQAAAAB4o6Lz9q+ifgAAAAAAbeLz8+hyAAAAAAAAfQCwvAAAAAAAAAAAgABaWwCEAAAAAAAAZY9tYz5pAAAAAAC6WaCSOk1upAAA", "10000078": "AAAAfoV/ipaaAAAAAACBmJykpaCligAAAACEnZSdm56kowAAAACJsde8na23sAAAAIutpYa6zY+hmQAAAAB8tPPu2+GyYwAAAAAAkPTu9vB1AAAAAAAAAKDu7ZlpZGlyAAAAADebjjNea2yNAAAAShZaOBgqZHW5AE2AKB8cGBwkWX2HLlZJV1RubU1ZZnlw", "10000079": "AAAASTctKyU0AAAAAAA9PDc9NkcjPgAAAAA7SkhESmZDOwAAAABGWI5tkK2SRgAAAABDWW+isXdkRTEAAABDXqzGysCIP0EAAAA7VbTW1s9vLAAAAABfUl3KzW1tQAAAAKJ1STiFglJEP0gAn6xYNEhhc0gpOU5Tqp9pQUqfl181X4Fla5bMU0RtazE/u9WJ", "10000080": "AAAA18fVvr3TrgAAAADPzM3d2tLLyAAAAADEvcDbx8bI1QAAAADVyLvMuc+x1QAAAADHs5S84pG5xQAAAACyoKDd6pausQAAAAAAAPD09O8AAAAAAAAAAADq6I0AAAAAAAAAoqTLx56jAAAALABb5b/s87vp7AAAKn9JwePW1dq5n5cATo6Tf2CXlkhEVHuE", "10000081": "AAAA1dvX4d3ZAAAAAAAA1N3b5cvcogAAAAC31tPV0MXKvAAAAADHycjJ0eHNswAAAACsnnm/s36spQAAAGaVwNPJ6+u8l34AAAAAcuro8Ot3AAAAAAAAfJTk45N2AAAAAAAAbKKpqaRqAAAAAAAAaKmRk61lAAAAAACDxoKChYO7eAAAXWJEQnZ4eXA8RWZc", "10000082": "AAAAsbnAwKqkAAAAAAAAvKXCxMO4pAAAAAC7v+a+vMC1pQAAAAC8y+LHtbKomQAAAAChq5net46NkJkAAAB7r+HZzruongAAAAAAjfHu8s+WAAAAAAAAAKLx8aKSAAAAAAAAAFGUkmGHAAAA4bkAzHJDRX1+AAAAAJDmx9eHaIOazuAAzrHbzZXR2pd+menO", "10000083": "AAAAx8/MzdK8AAAAAAAA0s/R0MvGAAAAAAAAv77AyLLCAAAAAAAA0LmwpqiQAAAAAABkwozTyW+qhGMAAENguLTx8K24ZEMAAGNVjO70892FWF0AAElhO5jw75EyW0YAAEM2MWXEw0YeL0MAADQAKcrDw7xXHygAAADq8+eAb42HSVkAAPL655TNqVVHTo9W", "10000084": "AAAAZVNUVlFJAAAAAAA6clRJSUFAAAAAADhCP0VFRUVBQjgAAAAAq6Oin6/AAAAAAACjsMXDw5vDAAAAAAAAvsbO59HJAAAAAAAAstry8e+rAAAAAAAAmLHr6qYAAAAAAAAAH3q1tW4hAAAAAAAnM3bIz2gwKAAAAAAlPXZycXk0QAAAADo4PlVQUlJB3+oA", "10000085": "AAAA4NbX3K01M1gAAADS49zU4+iXMDQAAADU4cXU2dzTji0AAADW2Onm2czcyFQAALfFvK/Z2brYwKcAAKqgv8Xf2cTAtbQAAAChsfDy8+6mpQAAAAAAALXw7qgAAAAAAAAAAACwrwAAAAAAAAAAv1NTQl/HAAAAAK7K5m06P4HoxqkAAIunxrRSTcXBooAA", "10000086": "AABZMiMsLj4sMwAAAABHNjNBRTQ4MQAAAAAkQ7qxMiQvQAAAAAA1YMOHIEEjPxMAAABLdnxrjWEpVhAAAAAAsuXa6NipMhUAAAAAAOXk6OdTHhocAAAbIH3g4YUZHykqHSYlMTxweEo2GyUpKigeKDZAMjwmFygoHSdbNCZNZDYxQSMpQ1JaTTB3jzFKXjRC", "10000087": "AAAA4N3doMzEsgAAAADN4NS2fKrJlgAAAAC/zNnZ8OHJiAAAAAC5w8nK8djVcAAAAAC0pJy63pezAAAAAACI2PTS9PTWAAAAAAAAufTt9PSYAAAAAAAAf7Hu7rJxAAAAAACRaaOxtKFqoQAAAJlmZLCKjrByoKgAAJyQf6+Hia+DtpcAcba6fubW2eWBurZw", "10000088": "AABrOUxGMT4pKQAAAACBh3dibHtZKwAAAACIobliOStgZgAAAIpm3ry9rY5QPwAAAHJzzH+1q32TZQAAAJSIyK/uv6qaoQAAAGeZoPD27tqJuwAAAHCcjKvp4qaDuwAAAACWlYSYlIaZrAAAAAAAfG9YWICTAAAAAADcgodUQamnAAAAAGHggZF8b5OL8EIA", "10000089": "AAAAzNDY23BFfVYAAAAA5eLp8OdCLGIAAADW3Obt6/XESEI5AADc2tXh5+TV2QAAAADJsKfb4tHEvgAAAJ+ywLjf3bvKzZ4AAI+tp+708eWfwZsAAAAAqbXn6ACipgAAAAAAAABpaAAAAAAAAAAAAEoxMlEAAAAAAAB4TTZTUz1uWgAAADtGUTJGQy1BXU0A", "10000090": "AAA2cZOSjo1VAAAAAABXR1ZfW05JYQAAAAA2HUZdWTsaAAAAAABoVj1HQkBhaQAAAABxkX52Y2V5awAAAFlil5yJWVN1Y1cAAABec+fz78pXYgAAAGZNPI7q3FssWWQAAGlHYFKLflhYUWYAWGBUYER9ZkdcWmpXYljLsYM8SJO/qlFgcJ/x76s0VLXv83xw", "10000091": "bF5PQjE3NjlIfQAAuVo6OTk1UlmJmAAA3J48NGy6zNW8jAAAtppRi8fBvru4mgAAYQCMpH/DwpaAegAAAACWr8rz9Ni2mQAAAACssOjx8O2pqQAAAAC3r4/f6aCcvb0AAADAlH5KaGSLxZEAAACIllVISEuJiZoAAK64nW8zR1uBvrkAAOmzlsyqj9yTq+Sc", "10000092": "AAAAPTgpMj48AAAAAAA3KS4qJSA8AAAAAAAwO0FCNz4xLQAAAC8yTWc2bjYxLgAAAAAwUVY+s0g5NAAAAAAworShlrKnAAAAAAA0aOrr5+hYOAAAAAAANJDk4n01MwAAAAA3O1G0sEdEPQAAAABDb4N8dX5rPwAAADAeKXzMyGomIAAAAEI+NiaSeixAOUUA", "10000093": "AAAAMSs1Ny43AAAAAAAAO3NEQkAyAAAAAAAANs2APTUvOQAAAAA1S9+hj0M6LQAAAAAyWoXWq2ZCQAAAAAArVMTIyMZYLgAAAAAuWubs6+lFMwAAAAAAfXXX2nZHOwAAAAAAlpiBe5p5AAAAAAAAc7aXksCAAAAAAMLYn394eZCa28AAgODpimlTU2KGusYA", "10000094": "ADxSR0syMUQwAAAAAEBRPTAxMjpDAAAAQilUQDc1SHJOMQAAPzUqLDJIv745Ly8ANTk5M1bn6pFKMgAALAAvcbXz8bWHAAAANDUlAPD19O92AAAAACkAAADp5wAAAAAAAAAAAAB1jgAAAAAAAAAAdlRIZV5xAAAAAI+Zr4l0b36uiwAAAK2ZqaGAiLCjVGEA", "10000095": "ALayvc7f29a8tKYAAMu5zdvL2dXNt7MAAADT3t3i3tLf2QAAAADk5NPKx8Hm4AAAANLd0M/V18bM3M8AAMjaq4vm4omv1sQAALXPx6P4+KPF0bcAAADKufD39/C7zAAAAAC5AADGxQAAugAAAACqAIqamooAqQAAAMIApX9+fH+gAMAAtbawp6KHhZ6Zsq+1", "10000096": "AAAA3svc58LnAAAAAAAA6a/16dDcAAAAAADF0o/s1te4AAAAAAC/qVfXwO+zxwAAAACTqEiGtIGLwAAAAABYtb3QxtielQAAAAAoisjz7e4AAAAAAAAATwDk5gAAAAAAAAAAJU6RilYAAAAAAAAARUyFgmJLAAAAAMrLcoZaWsBty8gAkZqVfINpYNp7k5yN", "10000097": "AAAALiAeGx8mAAAAAAAwKjozLyU6KwAAAAA4TjoqO3QxMwAAAABAP0VYdbBWNwAAAAA2WFuHklZxOTMAAAArbLC/wrFyMgAAAAAAT8vOzspKAAAAAAAALHvMy3kkAAAAAAAAUD2XlkAhAAAAAACCZXK1tHJXpaUAAKmPqNGIcIC0vrScbqydo2yTjre/upRp", "10000098": "AAAAMkNHKSFPAAAAAAAAIEc8IS1PAAAAAAAAKjUlQUxLSgAAAAA/OiAdn2VBOUAAAAA+PyRO2Vo7PDUAADwvPljb8tA+ADtAAAA0AOPx8e5QNwAAAAAqAADj5wAAOgAAAAApNTlqbTs5AAAAAHhUNiZDQiZaaWQAQTlBNUZYVEsxPzxFXFxhJCs4QCokTFVf", "10000099": "ADeRY0FANnrXAAAAAD5kQ0RNO6OpAAAAAABQUVo9wL6TrQAAAHhQU17Ey8nGdgAAAILIhZvj5pytiQAAAGLIlrjFy7SZRgAAMiGrtdTp69l+AAAAJisAmqDj6ZUAAAAAIAAAAHVqcQAAAAAAAH0AAGhDR2AAAAAAO4PSvLmPOI660gAAQ23Xtr+uhFib1wAA", "10000100": "AKResYqisKyyXaMAAL23n5axtpyfuLwAAK+3q7Svt7SsuK4AwZCmn7m2r8SbqJC6ALC2scHDxLe8oqMAALGyj2HAwGKUwpoAAIS0q5Xi4ZeorZwAAACXsMnW1cq1lwAAAACFgoCnpH16dQAAAAAAiq+aoZyQAAAAAAAAZZtKdqCtAAAAAACmdTh+Rk6/yQAA", "10000101": "AAAARUI/NS04AAAAAAA6MjVAPSlDPwAAAABGJzM7R0FSMQAAAAA+JiEeKnJIKQAAAE0YJTgmNkU1IAAAAAAbVrymhL1aAAAAAAAAV+Xq5+WDAAAAAAAAY4Dl5H18AAAAAAAAADClpTEAAAAAAAAAPRVtbRQAAAAAAAAAQQ9NTRFkAAAAABQ5SEI2NWpsRxMA", "10000102": "AAAAAFx6dVwAAAAAAAAAc7bq4r16AAAAAAAAqt/f3eS1AAAAAACB1rvD1tXQhgAAAACpypLIvZHJrAAAAL7Hs4HGxoKr0b8AAMbXusDNzcK23MEAALfOwbTHyLPIy7cAAAC2uq6dm6/Ht5EAAAAAuYiWnIe+hwAAAAAAmqOVm6iXAAAAAADNhcSelsx9zQAA", "10000103": "AACQx+7sudSyhgAAAACZ7u/uxeXncgAAAADW6On0ttbQWwAAAADl3NPq1MLGegAAAJTWyW3Ksm6irAAAAJ3Uy6zS0KzPsckAgMfm2crV1MXQvwAAq6TX3cvHxrPSzXYAcaKYs7NqabqIqQAAWmR1d4JFK3dRAAAAeQCnjYZGRJ2NsAAAdrqfeVFkY1GU1NMA", "10000104": "Jh5blDNGcoFPai4eAAAjVIZeWXdehh0AAAA7LClmirmQIx0AAIo4UIA4VrsvJkUAAAAySHDZf5krLwAAAAAlkNHx3kwzLQAAAAA8Vuvt00wvHzMAADZOUW7cq0QoGygAADRHRS91byQdHSsAMDktIyswKS8fIy4ATYcuRXQwKUpXxHoArnA2ovXknluOuPWd", "10000105": "AABiYjE+QEFkAAAAAABeSzRRQktTTwAAAABdQDg6Ozs1OZEAAE1uJDpXKVYxLU0AAEQ8N1oxUmM2LQAAADwpXtB728xGNmwAMCxBSdzn6+Q4WQCKQ0pcNprk44kuigAANG5iR0qYk0dZlJAAJIRDUzQxMzaxdZKDG3xBNRRISDKWpJGcNyZGOxkyV2l+m39/", "10000106": "AAAAZWdmZV5lAAAAAAAAfIJxaGBtAAAAAABcbnN3bJhlWQAAYW1rg2JsfedcVgAAAFlvVl6YrnJdWAAAAABYhtLg8dOLfFcAAAByhO3v7ux/nE0AAABwjcLj4cKSngAAAHl+iFWDgmidooQAAHt6eFZzbWmClHwAAFtXY9uaodtGPFsAR1ZOhvLk5/J8KlRE", "10000107": "AACC5cDU2b/ogQAAAADR6NPb29bdywAAAADW09DUzNfHzgAAAGzZuLXl0LO/z2QAAGDXoI/s5YaiylEAAHbFwL3z873FunQAAGLGrNr19d+stmQAAACunLzv78GlqAAAAAC2n316hXegsAAAAACvnWE2PF+dprkAAL27rllxcFyqycEAANKfnlR+f1Sgp8cA", "10000108": "AAB+OJ2uspVOAAAAAAA6TVRAQFmOwr4AAAA6NDpAVLpQXwAAAAAyPF53mM9gNAAAAAAwVm7d34VXMQAAAAAvXaLy8pxeMQAAAC8yS9/z8thIOjgAADxGQpvr6JJHTUcAADddRE2gnkpGXj4AL0FbY42WoYZlW0I/AGK6q6mkrKiwt1kAAKDzy5qYnJjT848A", "10000109": "AACzapeanJdnsAAAAABPeLvNzLx8TwAAAABPpNDY3syqUQAAAACdr7TAyKq1oAAAAAC9nIasoH6svQAAAAC7qbrv6bumpAAAAACFquH29eGqfwAAAABqgpjr6peCagAAALhrkVqHi1qSarcAAKFtpI9WY4+kbaUAw/DEt5dldJSzyO++xdmzy8vK1sXKstrA", "10000110": "ANuqJpXRt9vbwAAAALyXGz/rf4HfxgAAAMHVqr5sKm+50QAAAOvr2pFdSol52AAAAOvRmZ3KkJuyxaQAALvaXWCjlmNW2IsAAIK7oYScqYKSpHIAAACil5GVlZOOAGQAAAAAkC96fDg2AAAAAAAWTBVJShIbFgAAAABAIypiYygjMAAAAACUmH9OTn6ZkgAA", "10000111": "36bezKCGZaTD3HnvwanByKKvp6qrrYShAADBvse908ebqgAAAJu6vbzGu7O3wI0AjbTJp5W/u5epwaiNAKLItpXPzZC6uplqAADBveHy8dfIvZ2ZAACtsbHs7bO8rZqSAIV4t7yGhr61fIMAt7ub09rAv9nRlbi3zKVkqq68ua6pY6fMvdjDlKqXk359xNi7", "10000112": "AAAAqLWxsb7GAAAAAAAAyrO1yrulAAAAAAC1tLbD0rK3rgAAAAC/sqy2urzGuwAAAAC1k3eqsYW9tQAAAACMssvq9MnDowAAAACZluL39/KyrQAAAACesabr7aOVpwAAAACjnKKQk2aWpgAAcWh6c72BXVeXlQAATmE/YJmcmYfC0rgAVlZdX3i20d3XwMgA", "10000113": "MliiyGiZz3fpo1kyAFeNo7DazNOnjVoAAAA7e5KOk4+BPVcAAACjZkY3PkJZksEAAACeloKMioGQnAAAAAAAnZyboJikAAAAAAAAAJ+eoZ8AAAAAAAAAAHubm30AAAAAAAAAgGJtbWKGAAAAAADpUXyJiH5N7AAAAOjKQHuenn4+zeO3q72ZMkKSkkMxmKe4", "10000114": "AAAA4ePR08rkAAAAAAAA5uPh6OPhoAAAAADS2NXc4tLfzXIAAADD077D1dfM2QAAAADXsIa+x4Wm2AAAALHSwOb28+bPvcQAAMDCt+709OWIrZwAAMzKuKXo6qeJoMsAzq/Kzn9/fnmStgAAAADBp89wbrDFpQAApwDKzJR7gIrBygAAAKminKiBhK+Z0dsA", "10000115": "AACq0dze39u6hgAAAADH39Pi1NDPpAAAAADQ2djg2dnd1AAAAADZ1c3Y4t7T0QAAAADRrZvB3KS2yAAAAACxt8vY0cuzqwAAAAAAme/z8ugAAAAAAAAAAADq6wAAAAAAAAAAAACprgAAAAAAAAAAANTf4s8AAAAAAADl2uCpquDb4gAAAEBtkn2wrXqYZksA", "10000116": "AAAAqJuampqoAAAAAAAAnJ+0tqChAAAAAACxztvW3drUpwAAAACexcvNyc/OmAAAAACSvJPa1pO2kgAAAAB3xsz19svMdwAAAACWw+n099/HlAAAAAAArADo6QCrAAAAAABRoAC8vACiUUEAAExQg5Cdm46BT0EAAEpQU3uSmJBjU0AAAEVCVVxXS2xkPz8A", "10000119": "AAAAjqegn7eRAAAAAAAAi6zKw6qjAAAAAAAAc4GLhZKGAAAAAABaX42Ab3hvWwAAAABdVIN1emhmYQAAAABhndK7hXFcZgAAAABQZvH17qZXUQAAAABHRobw7X5VSgAAAABHTF6JiF1WQgAAAAAAU3hsa3VOAAAAAACTZ2mNiGhfkwAAAPKKbWmqoGlyifMA", "10000120": "AAAATkxNUUpNTgAAAABZZGBbZmRWUAAAAABggnN+f394ZQAAAACUioKRfY6MfAAAAACuuZiompuKkQAAAAAAud/fz+ekAAAAAAAAbefx8OtzAAAAAABQUaPs7JxTUQAAAAA5M0hpaUMzOQAAADk6LzE4Ny8wPDoAJTo7QVFAOUhAPDslOS4uaE2gik5mMC45", "10000121": "AAAAp9Pa060AAAAAAAAAq8PV0r/SAAAAAAC9za20wrrc2QAAAACwzejT+O3X2AAAAACcte3R9evb0wAAAACJeaTS9Kew0gAAAADGw7Tw98PHuAAAAAC+sNz39/PApbgAAACktKLEx6OrjZ0AAKiEtJ5ZWJ2qdp8AALR9tdSamNzJfpMA27mlwYPJzY+/s5wA", "10000122": "AAAAHiZLWSclAAAAAAAAUUJWX0BWAAAAAAA5LS5JSy0xNwAAAABnLj09QUYscAAAAABjMFRBRmMsgwAAAABOR6ra27tRZQAAAABAL8fq6t9ATQAAAABVKVzZ23BGWQAAAAAAPUNNTC8/fAAAAAAAACInJyQAAAAAAAA0gGx6hnB/MgAAYkEuK3ZsfncqLUBi", "10000123": "AABOs8WdobyRQgAAAEmPx7m4xbpyOgAAAAC3r8CpsMSrlAAAAACaqaqjpcGrmQAAAABxlp2KkbOSbAAAAAAAhK2cwrKJAAAAAAAAZt709e9kAAAAAAAAAJTw740AAAAAAAAAAFqUhFIAAAAAAAAAdFBXSFlyAAAAAP7mm0hbTEKX6fkAa8vKs1lpZVXHwM1f", "10000124": "AABzdENdX0RNUAAAAABJY4ZycoFpSgAAAABTuOKpp9+8UAAAAADDu8a/vtK0xAAAAK2sj6u3t6uVza4AAKSVua/W0bGysJwAyAAAAO3y8t+aAADLxQAAAKnDwZcAAADEALIAjUBhU1ZuALcAAAAATj0uUEg+aAAAAACoTDRrVDSDvQAAAADv0lV7clzX7wAA", "10000125": "AACxQzw6OjxEsQAAAAAAOzo8PDo8AAAA0s47Qzg8Pj1DPc7SAAAvMks6OkwyLwAAAAAqQraDhrw5KQAAAAArS9jy8tg+KgAAAAAwO93w8tc6MAAAAABTUXTu7p1VVAAAAACmgjPLycKHpwAAAABsbIfV7ahtbQAAAABOVsze28dXTwAAAN2RkN7q5NuMk94A", "10000126": "AAAA4PTt7/fcAAAAAAAA+vX49/j1AAAAAAAA9vTz6Of0AAAAAADK6OTk7uLgAAAAAADCwp7FyJXGAAAAAAC0wtTl8NC+uwAAAACspej39+WuygAAAAC/p5vt6pajrAAAAACnw6O8vpyunQAAAACgwLWysLW1kwAAAIOyuNm+wdynqnUAlI/V09Xf39bEzIma", "10000127": "AAAAz8/DwcnUAAAAAAC0t83NtsrRAAAAAADJycy+wr/IvwAAAACtrKqo26SkqAAAAACTkJKZ1JyRjQAAAABrgZrF5budewAAAAAAfun08/FhAAAAAAAAdY7u64g/AAAAAOrtiYdheJVnjgAAAPLwrKdjlMJuo88AAMerybaLorV2j+jyWJmCl9i3wvSQs9zV", "10000128": "AAAAyb+90c/LAAAAAACsssPMxsLMuQAAAAC7z7vNxsDOvgAAAACywLnKuqbLsAAAAACZs5i7nJqxmAAAAAAAouji5OCfAAAAAM8AAOLk5uoAAAAAANAAgrTq6rSDcgAAmld9s7i+v720fUsAZMyUgFHR1VKBj8xly8iNHS2MlS0ejcnLR6+ZLk1naE0vmK9I", "10000129": "AAAAkpFqb5KIAAAAAACCnIWZk4mbAAAAAACNnZ+elpaanAAAAACDiouNq7WClAAAAAByfW1zp4RpbgAAAABgcZyk2rd8XAAAAAAAWOft9NtMAAAAAAAAAI7s64cAAAAAALLav1ZtZFGFAAAAAAAAu2RwcGUAALIAAABWRm12eGRRfK2hTlFeWq7R0Z9MPH+i", "10000130": "AACz0tvPzdvQsgAAAACt3t7X0t3itNQAAL62veDh4d/dv7wAvwDN0sXX17vNzAC/AADLo5q20JqjzAAAAMPBw6rO1a6/wsIAAKmlutbw8Ni6pasAAACWrrPo6bislQAAAAAA0ae0s6TSAAAAAAAAzb5mYb7QAAAAAACLw4eDgoXAjAAAAL+uzOOPj+HNrsEA", "10000131": "AACmrKG7x7zRAAAAAAC4wb/Z28TEwgAAAAAA3+bU3NHQqAAAAAC32dnX2NHVrwAAAAC/pJ7a0qGqvQAAAACoxcvw7c7BpwAAAACiqvH29e6snAAAAAC3srXs67S0tQAAAAC6npaLiJieuwAAAACnpMSTl8KjqAAAAAC4vcednsW9uQAAAPXYxLCZkLHF2fUA", "10000132": "AAAAX1I/QlRfVl0AAABSX0dbX0xfYFkAAABpXmhraGVfa2UAAD6Hcmtob2NlbmdSAABkTV5oY5ldcFNTAABrSlKZu1xRbE5oAABddMP5+MR/WjJOAAAAUar5+atSKhIAAAAAUjd9ejlOAAAAACZQfoZmZ358TyUAAEs2M6qho5czN0sAAEZRPEysqUs8UEQA", "10000133": "AADWmZSinpya0wAAAAC6q6qxrbe0uMUAANOjp6WtqqitqcwAAKqgn5mlprOloqoAAHKTfnS+zp1+k3sAAFaOoL319MScjF4AAABtc9/09OV7cQAAAAAAPADq7AA+AAAAAAAAAACYmwAAAAAAAAAAZiozNy1eAAAAAACXV1B/dVJTlgAAAACmg+3Owu6JoN0A", "10000136": "AAAA5urkwMXZAAAAAADA4uzm0MjgwwAAAAC95+bW3MXm0QAAAADN18bP4dPgxAAAALi+pZHBzZexvLMAAACvtNHY7ta1qQAAAAAAluvx8OeRAAAAAAAAAKXp5p4AAAAAAAAAAJu2uJcAZQAAAHJyZLm3vbRldHMAADx4mejU4eSWdzkAKCZAktOmk8mLPSYo", "10000137": "AAAAiIB5e3OBAAAAAABha3p8g3JyWQAAAABRWWJjYVdkWQAAAABIVE9VUpVXPwAAAAA1R3ZziZBmMQAAAAAAVuTF6OxdAAAAAAAAANvn6dYAAAAAFhonTn3o6IIAAAAAKC4thJeqqZeGOx0AMC6Kc3hLT3N6jEYvNmw9QGp6fS9yTIiIcneOPDOCYkdtX4GS", "10000140": "AAAAdH52dH51AAAAAACQeHqDdXh8fQAAAAC01IOLfYV9vgAAAADq24KKgLFv1wAAAADX1rOUo7mF1AAAAAC5iZe1xMKVftIAALF4bM719d93e6u2AHFjboXp7JRreW8AAGxpfmmqrm17bmkAAFRrdbiyqb1vcVJzAF2CzrablbXbvmoAAKectL2jmrL078cA", "10000143": "ALOxzNqvsdjQsLIAAACx9crAv8f1tQAAAADZ5+He3ejo2wAAAADa3dHb39bf3QAAAMnawJbO0Ia928cAAADH0sHz88DSyQAAAACtyuX39ubKrQAAAACZs8Dv77+1nQAAAAAArbqkpbzNuwAAAAAAv7yxs7jB5wAAAAAAyMy8v83I4u3bAOj43OHb2OHb5u/m", "10000147": "AADORTMlKDc+yQAAAACpNzM3ODk4nQAAAABpPjhPV0Y5YAAAAACwOEtGU009ngAAAABuP2WAhVBGbQAAAAA9R8Hy7cZcQQAAAAA1VOX6+eJfOSoAAEQ4R4Xw85JVPkQAAGFEQjY5RTVIQ2IAAF9MODpTXDk2T14A6NePOT1NWjs9is3ut+GsisKKmLaeodvG", "10000148": "AAAA2e7t6evnAAAAAADj4ezw7+3sAAAAAADr8d307ubdyQAAAADe583l1cLtwAAAAADLyJPEqonZxgAAAADTwcPVy8e02QAAAADYq+nz9Oqu0gAAn3BJX6Pu7I5RUnCj2c9xQk1oZENLgbf17fLop3kuL4DJ9fDx6u3hzc1xi9zn6vDf4OvmoKt7fZrA4unW", "10000149": "AACUrsS4tbykjAAAAACMzcPIzMTLigAAAACtxMbJw8TDrAAAAACuv73Ht7nArQAAAMy1sKW3u6a4sswAAACsu+Hu79/BqQAAAAAAq+Xw7+WrAAAAAAAAnJ7p6Z2aAAAAAAAAnYSysoKdAAAAAAAAsQDa2gCsAAAAAAC+sejh4emttAAA49bBuNjS09ezvNYA", "10000150": "AADCzsXR3dPaAAAAAACm3eLMyOjbAAAAAAC5ydXQ0tLM2AAAAADUv+DS1tLO0gAAAADJtrnVvanEzgAAAKbLxsvz7MzRxQAAAACwxOb29enLAAAAAAAAp7Ls6wC3AAAAAAAAAADIx7EAAAAAAAAAAMbZ2b4AAAAAAADn6NXW1rbHwAAAAOT07dLY2MjL6uQA", "10000005": "AAAA4eHa29vk3QAAAADS3+Lk49rL08AAAADS6ePo4+TE2QAAAADa5MrkwdXGyMkAAADIupfOw4WkxAAAAACksbnX0LivtQAAAAAAkerv7OyFAAAAAAAAAK3m57UAAAAAAAAAAACysgAAAAAAAAAAAOrQrswAAAAAAAC37M69zd65pgAAACkqi93rx8jFwY+f", "10000007": "AADd1Ovo5+noAAAAAN3X1tvt69ntAAAAAADU3+Xm7+Xq5AAAAADa2t7T6tzZ5wAAAADSrYvJy5Gy6gAAAADLxa3f4a3I1gAAAADOq+Pz8u60rQAAAADbxsnj57241AAAAADmtwCjqQAA3QAAAADkAN7V1dgA07YAAADV08zW5t7SzQAAAADO18qNsrva2wAA"}).map(([id,b])=>{
-  const v=Uint8Array.from(atob(b),c=>c.charCodeAt(0)),ix=[];
-  let avg=0,norm=0;
-  v.forEach((value,j)=>{if(value&&(j%12-5.5)**2+(Math.floor(j/12)-5.5)**2<33){ix.push(j);avg+=value}});
-  avg/=ix.length;
-  const z=ix.map(j=>v[j]-avg);
-  for(const t of z)norm+=t*t;
-  return {id,ix,z:z.map(t=>t/Math.sqrt(norm))}
- });
- const ownerCanvas=document.createElement('canvas'),og=ownerCanvas.getContext('2d',{willReadFrequently:true});
- function rect98(src,x,y,w,h,tw,th){
-  ownerCanvas.width=tw;ownerCanvas.height=th;
-  og.imageSmoothingQuality='high';og.drawImage(src,x,y,w,h,0,0,tw,th);
-  return og.getImageData(0,0,tw,th).data
- }
- function portrait98(p,w,h,x,y,r){
-  const v=new Float32Array(144),best=new Map();
-  for(const scale of [.85,1,1.15,1.32])for(const dx of [-.09,0,.09])for(const dy of [-.08,0,.08,.16]){
-   const d=r*scale/16,cx=x+dx*r,cy=y+dy*r;
-   if(cx-6*d<0||cx+6*d>=w||cy-6*d<0||cy+6*d>=h)continue;
-   let mean=0,mag=0;
-   for(let j=0;j<144;j++){
-    const u=Math.round(cx+(j%12-5.5)*d),l=Math.round(cy+((j/12|0)-5.5)*d),i=4*(l*w+u);
-    const value=v[j]=.299*p[i]+.587*p[i+1]+.114*p[i+2];mean+=value;mag+=value*value
-   }
-   const variance=mag-mean*mean/144;
-   if(variance<144*27**2)continue;
-   let xx=0,yy=0;
-   for(let line=0;line<12;line++){
-    let sx=0,sy=0;for(let j=0;j<12;j++){sx+=v[line*12+j];sy+=v[line+12*j]}
-    xx+=sx*sx/12;yy+=sy*sy/12
-   }
-   if(mag-xx<variance*.26||mag-yy<variance*.35)continue;
-   for(const {id,ix,z} of refs98){
-    let t=0,m=0,q=0;
-    for(let j=0;j<ix.length;j++){const a=v[ix[j]];t+=a*z[j];m+=a;q+=a*a}
-    const val=t/Math.sqrt(Math.max(1,q-m*m/ix.length));
-    if(val>(best.get(id)||.54))best.set(id,val)
-   }
-  }
-  const [[id,s=0]=[],[,alt=0]=[]]=[...best].sort((a,b)=>b[1]-a[1]);
-  return {id,s,gap:s-alt}
- }
- let names98;
- function name98(bits,w,h,first,last,head,chars){
-  if(!names98){
-   names98=new Map();
-   for(const {id} of refs98)if(chars[id]&&chars[id][0]!=='旅人')names98.set(id,chars[id][0])
-  }
-  let best=0,alt=0,id='',edge=0;
-  const endings=['装備済','装備中','が装備中','装備済み'];
-  function rank(a,weight){
-   if(!a||a.h<10)return;
-   for(const [k,n] of names98){
-    if(Math.abs(a.ratio-n.length)>Math.max(1,n.length*.32))continue;
-    const score=Math.max(...tmpl(n).map(t=>sim(a,t)))*weight;
-    if(score>best){if(id!==k)alt=best;best=score;id=k}
-    else if(k!==id&&score>alt)alt=score
-   }
-  }
-  const full=shape(bits,w,h,first,0,last);
-  if(full&&full.h>=10){
-   if(head)rank(full,1);
-   else for(const end of endings){
-    const width=full.h*end.length;
-    for(const factor of [.96,1.02,1.07,1.13,1.2]){
-     const cut=Math.round(full.b-width*factor);if(cut<first+10)continue;
-     const tail=shape(bits,w,h,cut,0,full.b);
-     const q=Math.max(...tmpl(end).map(t=>sim(tail,t)));
-     if(q>.62){edge=Math.max(edge,q);rank(shape(bits,w,h,first,0,cut),.72+q*.28)}
-    }
-   }
-  }
-  return {id,s:best,gap:best-alt,edge}
- }
- function identify(src,f,a,chars){
-  const scale=a.anchor98?.k||Math.min(f.w/1600,f.h/1080);
-  const x=a.anchor98?.x??f.x+f.w-540*scale;
-  let face={},tag={};
-  function scan(head){
-   const w=head?420:410,h=head?84:194;
-   const startX=head?f.x+125*scale:x-12*scale;
-   const startY=head?f.y+27*scale:f.y+f.h-245*scale;
-   const p=rect98(src,startX,startY,w*scale,h*scale,w,h);
-   let out={s:0};
-   for(const dark of [false,2,true]){
-    if(dark&&head)continue;
-    const bits=new Uint8Array(w*h),rows=new Uint16Array(h);
-    for(let i=0;i<w*h;i++){
-     const r=p[i*4],g=p[i*4+1],b=p[i*4+2];
-     if(dark===2?Math.min(r,g,b)>162&&Math.max(r,g,b)-Math.min(r,g,b)<84:dark?r<121&&g<134&&b<162&&b>r+6:Math.min(r,g,b)>201&&Math.max(r,g,b)-Math.min(r,g,b)<54){bits[i]=1;if(i%w>=(head?0:72)&&i%w<335)rows[i/w|0]++}
-    }
-    for(let t=0;t<h;){
-     if(rows[t]<5){t++;continue}
-     const top=t++;
-     while(t<h&&(rows[t]>2||rows[t+1]>4))t++;
-     if(t-top<11||t-top>31)continue;
-     const hh=t-top,region=bits.subarray(top*w,t*w),runs=[];
-     let first=-1,last=0;
-     for(let j=head?0:66;j<w;j++){
-      let n=0;for(let l=0;l<hh;l++)n+=region[l*w+j];
-      if(n>0){if(first<0)first=j;last=j}
-      if(first>=0&&(j-last>=(head?6:14)||j===w-1)){if(last-first>11)runs.push([first,last+1]);first=-1}
-     }
-     for(let index=0;index<runs.length;index++){
-      const [left,right]=runs[index];
-      if(head&&(left<60||left>207)||!head&&(left>136||right-left<3*hh))continue;
-      const hit=name98(region,w,hh,left,right,head,chars);
-      if(hit.s>out.s)out=hit;
-      if(!head&&hit.edge>.59){
-       const y=top+hh/2;
-       for(const shift of [40,46,36]){
-        const found=portrait98(p,w,h,left-shift,y,51);
-        if(found.s>(face.s||0))face=found
-       }
-      }
-     }
-    }
-   }
-   if(!head&&!face.id){
-    for(const off of [42,53,34])for(const cy of [104,88,74,119,134]){
-     const found=portrait98(p,w,h,off,cy,51);
-     if(found.s>(face.s||0))face=found
-    }
-   }
-   return out
-  }
-  tag=scan(false);
-  const fOK=face.s>=.815&&face.gap>.055;
-  const nOK=tag.s>=.72&&(tag.gap>.045||tag.s>.9&&tag.gap>.027);
-  if(fOK&&nOK&&face.id!==tag.id)return {reason:'顔と装備者名が一致しません。保存を保留しました。'};
-  if(tag.id&&tag.id===face.id&&face.s>.59&&tag.s>.61)return {id:tag.id,via:'顔・名前'};
-  if(fOK)return {id:face.id,via:'顔'};
-  if(nOK)return {id:tag.id,via:'名前'};
-  const head=scan(true);
-  if(!tag.edge&&head.s>.805&&head.gap>.075)return {id:head.id,via:'名前'};
-  return {reason:'装備者を確認中。顔や名前が見える状態で表示してください。'}
- }
- // Transparent equipment panels have five evenly spaced yellow stars above the level.
- function equipment(src,f){
-  const scale=Math.min(f.h/1080,f.w/1400),w=630,h=250;
-  const right=f.x+f.w,top=f.y+f.h*.26-124*scale;
-  const p=rect98(src,right-w*scale,top,w*scale,h*scale,w,h);
-  let best;
-  for(let y=4;y<h-5;y+=2){
-   let runs=[],lo=-1;
-   for(let x=0;x<w;x++){
-    let i=4*(y*w+x);
-    if(p[i]>212&&p[i+1]>155&&p[i+2]<128&&p[i]-p[i+1]>13){
-     if(lo<0)lo=x;continue
-    }
-    if(lo>=0&&x-lo>8&&x-lo<36)runs.push((lo+x)/2);lo=-1
-   }
-   for(let n=4;n<runs.length;n++){
-    const x=runs[n-4],step=(runs[n]-x)/4;
-    if(step<22||step>42||x<20||x>301)continue;
-    let err=0;for(let j=1;j<4;j++)err+=Math.abs(runs[n-4+j]-x-j*step);
-    if(err<5&&(!best||err<best.err))best={x,y,step,err};
-   }
-  }
-  if(!best)return;
-  const k=scale*best.step/32,x=right-(w-best.x)*scale-14*k,y=top+best.y*scale;
-  // Refine the vertical centre using the full extent of the five stars.
-  let lo=h,hi=0;
-  for(let j=Math.max(0,best.y-26);j<=Math.min(h-1,best.y+26);j++){
-   let count=0;
-   for(let l=Math.round(best.x-13);l<best.x+best.step*4+13;l++){
-    const i=4*(j*w+l);if(p[i]>211&&p[i+1]>155&&p[i+2]<128)count++
-   }
-   if(count>=12){lo=Math.min(lo,j);hi=j}
-  }
-  if(hi-lo<9||hi-lo>39)return;
-  const center=top+(lo+hi)*.5*scale;
-  data=rect98(src,x,center-150*k,410*k,520*k,410,520);
-  const mask=(r,g,b)=>Math.min(r,g,b)>169&&Math.max(r,g,b)-Math.min(r,g,b)<80;
-  const lev=crop(1,175,68,29,mask),lv=number(lev.parts.slice(1),lev,true);
-  if(!lv||lv.pct||lv.value>20||lev.parts.length<2)return;
-  const slot=crop(0,46,110,32,mask),[kind,match]=classify(slot.all,slots);
-  let slotNo=match>.53?slots.indexOf(kind):-1;
-  if(slotNo<0){
-   // Selected equipment slot is also marked with a short underline.
-   const tw=455,th=126,bar=rect98(src,f.x,f.y,tw*k,th*k,tw,th),hits=new Set();
-   for(let j=44;j<th;j++){
-    let a=-1;
-    for(let i=0;i<tw;i++){
-     const pos=4*(j*tw+i);
-     if(Math.min(bar[pos],bar[pos+1],bar[pos+2])>184){if(a<0)a=i;continue}
-     if(a>=0&&i-a>55&&i-a<96&&j>72){
-      const n=Math.round(((a+i)/2-75)/80);if(n>=0&&n<5&&Math.abs((a+i)/2-75-80*n)<14)hits.add(n)
-     }
-     a=-1
-    }
-   }
-   if(hits.size===1)slotNo=[...hits][0]
-  }
-  const title=crop(7,89,210,31,mask),[label,weight]=classify(title.all,mains);
-  let mainNum;
-  for(const lim of [184,162,202,140]){
-   const vals=crop(267,85,127,33,(r,g,b)=>r>lim&&b>lim-18&&g>lim);
-   const n=number(vals.parts,vals);
-   
-   if(n&&(!mainNum||n.q>mainNum.q))mainNum=n
-  }
-  let type=weight>.52?label:'';
-  if(type&&labels.indexOf(type)>=0&&labels.indexOf(type)<3&&mainNum?.pct)type+='%';
-  const sub=[0,1,2,3].map(i=>stat(i,true)),picked=sub.filter(Boolean);
-  if(picked.length<2)return;
-  const complete=picked.length===4&&new Set(picked.map(q=>q.key)).size===4&&(!picked[3].pending||lv.value<4);
-  let setId='';
-  if(complete&&typeof SET93!=='undefined'){
-   const set=crop(0,345,376,32,(r,g,b)=>g>170&&g-r>24&&g-b>20);
-   const stop=set.parts.find((v,j)=>j&&v.a-set.parts[j-1].b>7);
-   const glyph=shape(set.bits,set.w,set.h,0,0,stop?.a||set.w);
-   if(glyph){
-    const scores=Object.entries(SET93).map(([id,n])=>[id,Math.max(...tmpl(n).map(t=>sim(glyph,t)))]).sort((a,b)=>b[1]-a[1]);
-    if(scores[0]?.[1]>.78&&scores[0][1]-scores[1][1]>.055)setId=scores[0][0]
-   }
-  }
-  return {anchor98:{x,k},slot:slotNo,main:type,mainValue:mainNum?.value||'',level:lv.value,sub,complete,setId}
- }
- return {read,identify,equipment}
-}
-const SET93={"10001":"旅人の心","10002":"勇士の心","10003":"守護の心","10004":"奇跡","10005":"狂戦士","10006":"武人","10007":"教官","10008":"博徒","10009":"亡命者","10010":"冒険者","10011":"幸運","10012":"学者","10013":"医者","14001":"氷風を彷徨う勇士","14002":"雷を鎮める尊者","14003":"烈火を渡る賢者","14004":"愛される少女","15001":"剣闘士のフィナーレ","15002":"翠緑の影","15003":"大地を流浪する楽団","15005":"雷のような怒り","15006":"燃え盛る炎の魔女","15007":"旧貴族のしつけ","15008":"血染めの騎士道","15009":"火祭りの人","15010":"水祭りの人","15011":"雷祭りの人","15013":"氷祭りの人","15014":"悠久の磐岩","15015":"逆飛びの流星","15016":"沈淪の心","15017":"千岩牢固","15018":"蒼白の炎","15019":"追憶のしめ縄","15020":"絶縁の旗印","15021":"華館夢醒形骸記","15022":"海染硨磲","15023":"辰砂往生録","15024":"来歆の余響","15025":"深林の記憶","15026":"金メッキの夢","15027":"砂上の楼閣の史話","15028":"楽園の絶花","15029":"水仙の夢","15030":"花海甘露の光","15031":"ファントムハンター","15032":"黄金の劇団","15033":"在りし日の歌","15034":"残響の森で囁かれる夜話","15035":"諧律奇想の断章","15036":"遂げられなかった想い","15037":"灰燼の都に立つ英雄の絵巻","15038":"黒曜の秘典","15039":"長き夜の誓い","15040":"深廊の終曲","15041":"天穹の顕現せし夜","15042":"月を紡ぐ夜の歌","15043":"暁の星と月の歌","15044":"風立ちの日","15045":"天からの贈り物","15046":"影に沈む幻","15047":"紅血の証","15048":"炉炎溶錬の心","15049":"創始の遺物","15050":"遥天奉翠華引"};
-const lab91=(()=>{
- const el=id=>document.getElementById(id+'91'),dlg=el('lab'),live=el('live'),reader=reader91();
- const slots=['生の花','死の羽','時の砂','空の杯','理の冠'];
- const tiers={'会心率':[2.72,3.11,3.50,3.89],'会心ダメージ':[5.44,6.22,6.99,7.77],'攻撃力%':[4.08,4.66,5.25,5.83],'HP%':[4.08,4.66,5.25,5.83],'防御力%':[5.1,5.83,6.56,7.29],'元素熟知':[16.32,18.65,20.98,23.31],'元素チャージ効率':[4.53,5.18,5.83,6.48],HP:[209.13,239,268.88,298.75],攻撃力:[13.62,15.56,17.51,19.45],防御力:[16.2,18.52,20.83,23.15]};
- const stats=Object.keys(tiers),mains=[...stats,...Array.from('炎水雷氷草風岩',e=>e+'元素ダメージ'),'物理ダメージ','与える治療効果'];
- const pct=k=>!['HP','攻撃力','防御力','元素熟知'].includes(k);
- const fmt=k=>pct(k)&&!k.endsWith('%')?k+'%':k;
- const profiles=['会心スコア','会心 ＋ 攻撃力%','会心 ＋ HP%','会心 ＋ 防御力%','会心 ＋ 元素熟知 ÷ 3','会心 ＋ 元素チャージ効率%'];
- const opts=(id,arr)=>el(id).replaceChildren(...arr.map((t,i)=>new Option(t,i)));
- opts('metric',profiles);opts('level',Array.from({length:21},(_,i)=>'+'+i));opts('slot',['部位を選択',...slots]);opts('main',['未入力',...mains.map(fmt)]);
- const num=v=>v.toFixed(1),button=(t,fn)=>{let b=document.createElement('button');b.textContent=t;b.onclick=fn;return b};
- for(let i=0;i<4;i++){
-  const row=document.createElement('div');row.className='stat91';
-  row.innerHTML='<select id="k'+i+'91" aria-label="効果 '+(i+1)+'"></select><input id="v'+i+'91" aria-label="数値 '+(i+1)+'" type="number" step="any" min="0" placeholder="数値"><label><input id="p'+i+'91" type="checkbox">待機</label>';
-  el('stats').append(row);opts('k'+i,['効果を選択',...stats.map(fmt)])
- }
- let last=0,seen='',latest,scanning=false,owner,editing=false,session=Array(5).fill(null),page=0,confirmed='';
- const sub=(key,value,pending=false)=>({key,value,pending});
- function form(){
-  return {setId:setBox.value,slot:+el('slot').value-1,level:+el('level').value,main:mains[el('main').value-1]||'',mainValue:el('value').value,
-   sub:[0,1,2,3].map(i=>sub(stats[el('k'+i).value-1]||'',+el('v'+i).value,el('p'+i).checked))}
- }
- function problem(a){
-  if(a.sub.some(s=>!tiers[s.key]||!s.value||s.value<0||s.value>tiers[s.key][3]*6+.5))return 'サブ効果4行を確認してください。';
-  if(new Set(a.sub.map(s=>s.key)).size<4||a.sub.some(s=>s.key===a.main))return '同じ効果が重複しています。';
-  if(a.sub.filter(s=>s.pending).length>(a.level<4?1:0))return '待機にできるのは +4 未満で1行までです。';
-  return ''
- }
- const factor=(k,m)=>k==='会心率'?2:k==='会心ダメージ'?1:m&&stats[+m+1]===k?(+m===4?1/3:1):0;
- const score=(a,m=0,all=false)=>a.sub.reduce((v,s)=>v+(s.pending&&!all?0:s.value*factor(s.key,+m)),0);
- const metric=()=>+el('metric').value;
- function update(){
-  const a=form(),err=problem(a),v=score(a),total=score(a,metric());
-  el('score').textContent=err?'—':num(v);
-  el('dial').style.setProperty('--p',(err?0:Math.min(100,v*2))+'%');
-  el('explain').textContent=err||(a.sub.some(s=>s.pending)?'待機中の効果を除外。+4 解放後の会心スコアは '+num(score(a,0,true))+'。':a.level===20?'強化完了。再構築の試算と比較できます。':'強化後の見込みは「強化・再構築」で確認できます。');
-  el('plus').textContent=err||!metric()?'メイン効果はスコアに含みません。':'評価値　'+num(total)+'　／　サブ効果のみ';
-  el('equip').disabled=!!err||a.slot<0||el('level').selectedIndex===-1;el('equip').textContent=a.slot<0?'部位を選ぶとセットできます':slots[a.slot]+'をビルドにセット';
- }
- function fill(a={},status='手入力または画像を選択してください。'){
-  el('state').textContent=status;el('slot').value=(a.slot??-1)+1;setBox.value=a.setId||'';image93();el('level').value=a.level||0;el('main').value=mains.indexOf(a.main)+1;el('value').value=a.mainValue||'';
-  for(let i=0;i<4;i++){const s=a.sub?.[i];el('k'+i).value=stats.indexOf(s?.key)+1;el('v'+i).value=s?.value||'';el('p'+i).checked=!!s?.pending}
-  el('detail').hidden=!a.thumb;if(a.thumb)el('detail').src=a.thumb;else el('detail').removeAttribute('src');
-  update()
- }
- function change(i){
-  page=i;el('msg').textContent='';dlg.querySelectorAll('section').forEach((s,j)=>s.hidden=i!==j);
-  dlg.querySelectorAll('[data-page]').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
-  dlg.querySelector('.scroll91').scrollTop=0;
-  if(active97&&i!==0)el('msg').textContent=(active97.multi?'全キャラ':active97.row.name)+' を画面共有から記録中です。停止は「単体評価」から。';
-  if(i!==0){entry95=null;attach95.hidden=true}if(i===1)build();if(i===2)simulate(true);if(i===3)list97();if(i===0&&!active97)header97(last97,last97?'保存一覧から確認・再開できます。':initial97);
- }
- dlg.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>change(+b.dataset.page));
- el('item').oninput=e=>{if(e.target!==el('auto')&&e.target!==el('metric'))editing=true;update()};
- el('sands').onclick=()=>{editing=true;fill({setId:'15049',slot:2,level:0,main:'攻撃力%',mainValue:7,sub:[sub('元素熟知',23),sub('HP',269),sub('会心ダメージ',5.4),sub('会心率',2.7,true)]},'入力例　時計 +0 ・ 4行目はアクティブ化待ち')};
- el('cup').onclick=()=>{editing=true;fill({setId:'14004',slot:3,level:20,main:'炎元素ダメージ',mainValue:46.6,sub:[sub('元素熟知',40),sub('会心率',7.8),sub('HP%',9.3),sub('会心ダメージ',14.8)]},'入力例　炎元素ダメージの杯 +20')};
- el('blank').onclick=()=>{editing=false;fill()};
- function show(a){
-  entry95=null;attach95.hidden=true;
-  if(owner!==Journal.scope()){finish97('',true);clear93();pick.value='';consent.checked=false;owner=Journal.scope();loaded98='';session=Array(5).fill(null);fill();el('name').value='';document.getElementById('filterBuild98').value='';el('avatars').hidden=true;el('avatars').onchange=null}
-  if(a)fill(a,'画面共有からの読取候補です。詳細欄と見比べて確認してください。');
-  editing=false;change(0);dlg.showModal()
- }
- el('openLab').onclick=()=>show(scanning&&latest);el('exit').onclick=()=>dlg.close();live.onclick=()=>show(latest);
- dlg.addEventListener('click',e=>{if(e.target===dlg){const b=dlg.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dlg.close()}});
- el('file').onclick=()=>el('pic').click();
- async function upload(file){
-  if(!file)return;
-  editing=true;let img;
-  try{img=await createImageBitmap(file);const a=reader.read(img);if(!a)throw Error();fill(a,'画像からの読取候補です。詳細欄と見比べて確認してください。')}
-  catch{fill({},'読み取れません。日本語の★5詳細欄が右側にある横長のゲーム画面を選ぶか、数値を入力してください。')}
-  finally{img?.close();el('pic').value=''}
- }
- el('pic').onchange=e=>upload(e.target.files[0]);
- dlg.addEventListener('paste',e=>{const f=e.clipboardData.files[0];if(f?.type.startsWith('image/')){e.preventDefault();change(0);upload(f)}});
- try{el('auto').checked=localStorage.getItem('artAuto91')!=='off'}catch{}
- el('auto').onchange=()=>{if(!el('auto').checked&&active97)finish97('自動評価をオフにしたため停止しました。');resetLive();try{localStorage.setItem('artAuto91',el('auto').checked?'on':'off')}catch{}};
- function resetLive(){fix97.hidden=true;scanning=false;seen=confirmed='';latest=null;live.hidden=true}
- function capture(source,f,now){
-  if(!el('auto').checked)return false;
-  if(now-last<480)return scanning;
-  last=now;let a;
-  const frame=f||{x:0,y:0,w:source.displayWidth||source.videoWidth||source.width,h:source.displayHeight||source.videoHeight||source.height};
-  let identity;
-  try{
-   a=reader.read(source,frame);
-   if(active97&&!a)a=reader.equipment(source,frame);
-   if(a&&active97?.multi)identity=reader.identify(source,frame,a,chars)
-  }catch{}
-  if(active97?.multi&&!a&&scanning){pick98(null);fix97.hidden=true}
-  if(!a){resetLive();return false}
-  scanning=true;
-  const id=JSON.stringify([identity?.id,a.setId,a.slot,a.main,a.level,a.mainValue,a.sub.map(s=>s&&[s.key,s.value,s.pending])]);
-  if(id!==seen){fix97.hidden=true;seen=id;confirmed='';latest=null;live.hidden=true;return true}
-  if(confirmed===id)return true;
-  confirmed=id;latest=a;
-  live.textContent=(slots[a.slot]||'聖遺物')+' +'+a.level+'　'+(a.complete&&!problem(a)?'会心 '+num(score(a)):'要確認')+'　›';
-  live.hidden=false;
-  if(active97?.multi)pick98(identity);
-  if(active97&&(!active97.multi||identity?.id))write97(a);
-  if(dlg.open&&page===0&&!editing)fill(a,'画面共有から自動評価中。数値を編集すると表示を固定します。');
-  return true
- }
- const key=()=> 'artBuild91'+JSON.stringify([owner.account,owner.world]);
- function saved(){try{return JSON.parse(localStorage.getItem(key())||'[]')}catch{return []}}
- function store(sets){try{localStorage.setItem(key(),JSON.stringify(sets));build()}catch{el('msg').textContent='保存できません。ブラウザの空き容量を確認してください。'}}
- const sum=(a,m)=>a.reduce((v,x)=>v+(x?score(x,m):0),0);
- function build(){
-  const box=el('items'),sets=el('sets');box.replaceChildren();sets.replaceChildren();
-  const list=saved(),current=sum(session,metric()),count=session.filter(Boolean).length;
-  slots.forEach((name,i)=>{
-   const item=session[i],cell=document.createElement('div');
-   cell.append(button(name+(item?' +'+item.level+'\n'+(item.main||'メイン未入力')+'\n'+num(score(item,metric())):'\n＋'),()=>{editing=true;fill(item||{slot:i},name+' の編集');change(0)}));
-   if(item?.setId&&SET93[item.setId]){
-    const b=cell.firstChild;b.prepend(relic93(item.setId,i));b.append(node93('small',SET93[item.setId]))
-   }
-   if(item)cell.append(button('外す',()=>{session[i]=null;build()}));box.append(cell)
-  });
-  el('total').textContent=count+' / 5 部位　'+profiles[metric()]+'　'+num(current)+(metric()?'　会心 '+num(sum(session,0)):'');
-  el('save').disabled=el('png').disabled=!count;
-  if(!list.length)sets.textContent='保存したビルドをここで比較できます。';
-  list.forEach(({name,items},i)=>{
-   const row=document.createElement('div');row.className='line91';const t=document.createElement('span'),v=sum(items,metric()),delta=v-current;
-   t.textContent=name+'　'+items.filter(Boolean).length+'/5　'+num(v)+'　（現在比 '+(delta>=0?'+':'')+num(delta)+'）';
-   row.append(t,button('読み込む',()=>{session=structuredClone(items);loaded98=list[i].char97||'';el('name').value=name;build();el('total').scrollIntoView({block:'center'});el('msg').textContent=name+' を読み込みました。'}),button('削除',()=>{if(confirm('このビルドを削除しますか？')){if(list[i].record97&&(list[i].record97===last97?.record97||active97?.rows.get(list[i].char97)?.record97===list[i].record97))finish97('',true);list.splice(i,1);store(list)}}));addActions97(row,list[i]);sets.append(row)
-  });search98()
- }
- el('equip').onclick=()=>{let a=form();if(a.slot>=0&&!problem(a)){session[a.slot]=a;change(1)}};
- el('clearSet').onclick=()=>{loaded98='';session=Array(5).fill(null);el('name').value='';build()};
- el('name').oninput=()=>{loaded98=''};el('save').onclick=()=>{const list=saved();list.unshift({char97:loaded98,name:el('name').value.trim()||'ビルド '+(list.length+1),items:session});store(list)};
- const preview98=document.getElementById('card98'),canvas98=document.getElementById('render98');
- let seq98=0;
- document.getElementById('dismiss98').onclick=()=>preview98.close();
- preview98.addEventListener('click',e=>{if(e.target===preview98)preview98.close()});
- async function card98(row){
-  const {name,items,char97}=structuredClone(row),version=++seq98,m=metric(),r=guide[char97],portrait=chars[char97]?.[1];
-  const g=canvas98.getContext('2d'),save=document.getElementById('download98');
-  save.disabled=true;save.textContent='画像を準備中';
-  if(!preview98.open)preview98.showModal();
-  const gradient=(x,y,X,Y,a,b)=>{const v=g.createLinearGradient(x,y,X,Y);v.addColorStop(0,a);v.addColorStop(1,b);return v};
-  const box=(x,y,w,h,r,c)=>{g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()};
-  const text=(t,x,y,s=26,c='#f9f8ef',align='left',width=264,bold=600)=>{
-   g.fillStyle=c;g.font=bold+' '+s+'px "Hiragino Sans","Yu Gothic UI","Noto Sans CJK JP",sans-serif';g.textAlign=align;g.fillText(t,x,y,width)
-  };
-  const mint='#96f1db',gold='#ffdb86',muted='#acc9d0';
-  const badge=(x,y,w,c)=>{g.fillStyle=c;g.beginPath();for(let i=0;i<8;i++){let t=Math.PI*i/4,k=i%2?w*.25:w;g.lineTo(x+k*Math.cos(t),y+k*Math.sin(t))}g.closePath();g.fill()};
-  function draw(imgs){
-   box(0,0,1600,900,0,gradient(0,0,1600,900,'#0d343f','#081929'));
-   for(let i=0;i<23;i++)badge(8+(i*187)%1592,18+(i*47)%216,i%4===0?8:3,'#94e5e54a');
-   g.lineWidth=1.5;g.strokeStyle='#c0fff42b';
-   for(let i=0;i<3;i++){g.beginPath();g.arc(156,140,107+i*17,0,Math.PI*2);g.stroke()}
-   g.save();g.beginPath();g.arc(156,140,104,0,2*Math.PI);g.clip();
-   box(50,34,212,212,0,gradient(0,34,0,246,'#519691','#1f4959'));
-   if(imgs[0])g.drawImage(imgs[0],48,35,216,216);else badge(156,140,64,gold);g.restore();
-   text('聖 遺 物  ビ ル ド',304,84,22,mint);
-   text(name||'マイビルド',302,157,56,'white','left',615,800);
-   const count=items.filter(Boolean).length;
-   text(count+' / 5 部位　'+(count<5?'記録済みの小計':'全身の合計')+(row.updated97?'　・　'+time97(row.updated97):''),306,211,23,muted,'left',610);
-   for(const [i,label,value] of [[0,profiles[m],num(sum(items,m))],[1,r?'有効スコア ／ 目標':'会心スコア',r?num(items.reduce((v,a)=>v+(a?point93(a,r):0),0))+' / '+r.target:num(sum(items,0))]]){
-    const x=953+i*306;
-    box(x,61,288,160,24,'#ffffff0b');text(label,x+144,109,21,muted,'center',254);
-    text(value,x+144,184,53,i?mint:gold,'center',254,800)
-   }
-   slots.forEach((n,i)=>{
-    const x=40+i*307,a=items[i],w=292;
-    box(x,274,w,521,22,'#1a3546');
-    box(x,274,w,128,22,gradient(x,274,x+w,402,a?'#406375':'#274152',a?'#244b51':'#1a3546'));
-    text(n,x+19,320,28,'white');if(!a){text('未記録',x+w/2,534,25,muted,'center');return}
-    text('+'+a.level,x+20,373,30,gold);
-    if(imgs[i+1])g.drawImage(imgs[i+1],x+155,276,123,123);else badge(x+220,339,32,'#fff5cb91');
-    text(SET93[a.setId]||'セット未確認',x+18,442,21,mint,'left',254);
-    text(a.main?a.main.replace(/%$/,'')+' +'+a.mainValue+(pct(a.main)?'%':''):'メイン未確認',x+18,486,26,'white','left',252);
-    a.sub.forEach((s,j)=>{
-     const y=542+40*j,c=s.pending?'#a4b4bc':s.key.startsWith('会心')?gold:'#e3ecee';
-     text(s.key.replace(/%$/,'')+(s.pending?'（待機）':''),x+18,y,20,c,'left',165,500);
-     text('+'+s.value+(pct(s.key)?'%':''),x+273,y,21,c,'right',89)
-    });
-    box(x+18,692,256,1,0,'#d2f3ef4a');text('スコア',x+18,756,21,muted);
-    text(num(score(a,m)),x+271,758,43,gold,'right',154,800)
-   });
-   badge(58,850,14,gold);text('テイワットナビゲーション',88,858,22,'#c5e8e4','left',510);
-   text('表示されたサブ効果から集計　・　アクティブ化待ちは除外',1557,858,21,muted,'right',953,500)
-  }
-  draw([]);
-  const imgs=await Promise.all([portrait,...items.map((a,i)=>a&&SET93[a.setId]?'UI_RelicIcon_'+a.setId+'_'+[4,2,5,1,3][i]:null)].map(file=>{
-   if(!file)return null;
-   const img=icon93(file);
-   return Promise.race([img.decode().then(()=>img).catch(()=>null),new Promise(end=>setTimeout(()=>end(null),3500))])
-  }));
-  if(seq98!==version)return;
-  draw(imgs);save.textContent='PNGを保存';save.disabled=false;
-  save.onclick=()=>{
-   const link=document.createElement('a');link.download=(name||'Teyvat').replace(/[^\p{L}\p{N}_-]/gu,'_')+'-build.png';
-   link.href=canvas98.toDataURL('image/png');link.click()
-  }
- }
- el('png').onclick=()=>card98({items:session,name:el('name').value,char97:loaded98||ids95.find(id=>display95(id)===el('name').value)});
- const $93=id=>document.getElementById(id+'93');
- const {chars,links,guide}={"chars":{"10000002":["神里綾華","UI_AvatarIcon_Ayaka","Ice"],"10000003":["ジン","UI_AvatarIcon_Qin","Wind"],"10000005":["旅人","UI_AvatarIcon_PlayerBoy","Wind"],"10000006":["リサ","UI_AvatarIcon_Lisa","Electric"],"10000007":["旅人","UI_AvatarIcon_PlayerGirl","Wind"],"10000014":["バーバラ","UI_AvatarIcon_Barbara","Water"],"10000015":["ガイア","UI_AvatarIcon_Kaeya","Ice"],"10000016":["ディルック","UI_AvatarIcon_Diluc","Fire"],"10000020":["レザー","UI_AvatarIcon_Razor","Electric"],"10000021":["アンバー","UI_AvatarIcon_Ambor","Fire"],"10000022":["ウェンティ","UI_AvatarIcon_Venti","Wind"],"10000023":["香菱","UI_AvatarIcon_Xiangling","Fire"],"10000024":["北斗","UI_AvatarIcon_Beidou","Electric"],"10000025":["行秋","UI_AvatarIcon_Xingqiu","Water"],"10000026":["魈","UI_AvatarIcon_Xiao","Wind"],"10000027":["凝光","UI_AvatarIcon_Ningguang","Rock"],"10000029":["クレー","UI_AvatarIcon_Klee","Fire"],"10000030":["鍾離","UI_AvatarIcon_Zhongli","Rock"],"10000031":["フィッシュル","UI_AvatarIcon_Fischl","Electric"],"10000032":["ベネット","UI_AvatarIcon_Bennett","Fire"],"10000033":["タルタリヤ","UI_AvatarIcon_Tartaglia","Water"],"10000034":["ノエル","UI_AvatarIcon_Noel","Rock"],"10000035":["七七","UI_AvatarIcon_Qiqi","Ice"],"10000036":["重雲","UI_AvatarIcon_Chongyun","Ice"],"10000037":["甘雨","UI_AvatarIcon_Ganyu","Ice"],"10000038":["アルベド","UI_AvatarIcon_Albedo","Rock"],"10000039":["ディオナ","UI_AvatarIcon_Diona","Ice"],"10000041":["モナ","UI_AvatarIcon_Mona","Water"],"10000042":["刻晴","UI_AvatarIcon_Keqing","Electric"],"10000043":["スクロース","UI_AvatarIcon_Sucrose","Wind"],"10000044":["辛炎","UI_AvatarIcon_Xinyan","Fire"],"10000045":["ロサリア","UI_AvatarIcon_Rosaria","Ice"],"10000046":["胡桃","UI_AvatarIcon_Hutao","Fire"],"10000047":["楓原万葉","UI_AvatarIcon_Kazuha","Wind"],"10000048":["煙緋","UI_AvatarIcon_Feiyan","Fire"],"10000049":["宵宮","UI_AvatarIcon_Yoimiya","Fire"],"10000050":["トーマ","UI_AvatarIcon_Tohma","Fire"],"10000051":["エウルア","UI_AvatarIcon_Eula","Ice"],"10000052":["雷電将軍","UI_AvatarIcon_Shougun","Electric"],"10000053":["早柚","UI_AvatarIcon_Sayu","Wind"],"10000054":["珊瑚宮心海","UI_AvatarIcon_Kokomi","Water"],"10000055":["ゴロー","UI_AvatarIcon_Gorou","Rock"],"10000056":["九条裟羅","UI_AvatarIcon_Sara","Electric"],"10000057":["荒瀧一斗","UI_AvatarIcon_Itto","Rock"],"10000058":["八重神子","UI_AvatarIcon_Yae","Electric"],"10000059":["鹿野院平蔵","UI_AvatarIcon_Heizo","Wind"],"10000060":["夜蘭","UI_AvatarIcon_Yelan","Water"],"10000061":["綺良々","UI_AvatarIcon_Momoka","Grass"],"10000062":["アーロイ","UI_AvatarIcon_Aloy","Ice"],"10000063":["申鶴","UI_AvatarIcon_Shenhe","Ice"],"10000064":["雲菫","UI_AvatarIcon_Yunjin","Rock"],"10000065":["久岐忍","UI_AvatarIcon_Shinobu","Electric"],"10000066":["神里綾人","UI_AvatarIcon_Ayato","Water"],"10000067":["コレイ","UI_AvatarIcon_Collei","Grass"],"10000068":["ドリー","UI_AvatarIcon_Dori","Electric"],"10000069":["ティナリ","UI_AvatarIcon_Tighnari","Grass"],"10000070":["ニィロウ","UI_AvatarIcon_Nilou","Water"],"10000071":["セノ","UI_AvatarIcon_Cyno","Electric"],"10000072":["キャンディス","UI_AvatarIcon_Candace","Water"],"10000073":["ナヒーダ","UI_AvatarIcon_Nahida","Grass"],"10000074":["レイラ","UI_AvatarIcon_Layla","Ice"],"10000075":["放浪者","UI_AvatarIcon_Wanderer","Wind"],"10000076":["ファルザン","UI_AvatarIcon_Faruzan","Wind"],"10000077":["ヨォーヨ","UI_AvatarIcon_Yaoyao","Grass"],"10000078":["アルハイゼン","UI_AvatarIcon_Alhatham","Grass"],"10000079":["ディシア","UI_AvatarIcon_Dehya","Fire"],"10000080":["ミカ","UI_AvatarIcon_Mika","Ice"],"10000081":["カーヴェ","UI_AvatarIcon_Kaveh","Grass"],"10000082":["白朮","UI_AvatarIcon_Baizhuer","Grass"],"10000083":["リネット","UI_AvatarIcon_Linette","Wind"],"10000084":["リネ","UI_AvatarIcon_Liney","Fire"],"10000085":["フレミネ","UI_AvatarIcon_Freminet","Ice"],"10000086":["リオセスリ","UI_AvatarIcon_Wriothesley","Ice"],"10000087":["ヌヴィレット","UI_AvatarIcon_Neuvillette","Water"],"10000088":["シャルロット","UI_AvatarIcon_Charlotte","Ice"],"10000089":["フリーナ","UI_AvatarIcon_Furina","Water"],"10000090":["シュヴルーズ","UI_AvatarIcon_Chevreuse","Fire"],"10000091":["ナヴィア","UI_AvatarIcon_Navia","Rock"],"10000092":["嘉明","UI_AvatarIcon_Gaming","Fire"],"10000093":["閑雲","UI_AvatarIcon_Liuyun","Wind"],"10000094":["千織","UI_AvatarIcon_Chiori","Rock"],"10000095":["シグウィン","UI_AvatarIcon_Sigewinne","Water"],"10000096":["アルレッキーノ","UI_AvatarIcon_Arlecchino","Fire"],"10000097":["セトス","UI_AvatarIcon_Sethos","Electric"],"10000098":["クロリンデ","UI_AvatarIcon_Clorinde","Electric"],"10000099":["エミリエ","UI_AvatarIcon_Emilie","Grass"],"10000100":["カチーナ","UI_AvatarIcon_Kachina","Rock"],"10000101":["キィニチ","UI_AvatarIcon_Kinich","Grass"],"10000102":["ムアラニ","UI_AvatarIcon_Mualani","Water"],"10000103":["シロネン","UI_AvatarIcon_Xilonen","Rock"],"10000104":["チャスカ","UI_AvatarIcon_Chasca","Wind"],"10000105":["オロルン","UI_AvatarIcon_Olorun","Electric"],"10000106":["マーヴィカ","UI_AvatarIcon_Mavuika","Fire"],"10000107":["シトラリ","UI_AvatarIcon_Citlali","Ice"],"10000108":["藍硯","UI_AvatarIcon_Lanyan","Wind"],"10000109":["夢見月瑞希","UI_AvatarIcon_Mizuki","Wind"],"10000110":["イアンサ","UI_AvatarIcon_Iansan","Electric"],"10000111":["ヴァレサ","UI_AvatarIcon_Varesa","Electric"],"10000112":["エスコフィエ","UI_AvatarIcon_Escoffier","Ice"],"10000113":["イファ","UI_AvatarIcon_Ifa","Wind"],"10000114":["スカーク","UI_AvatarIcon_SkirkNew","Ice"],"10000115":["ダリア","UI_AvatarIcon_Dahlia","Water"],"10000116":["イネファ","UI_AvatarIcon_Ineffa","Electric"],"10000119":["ラウマ","UI_AvatarIcon_Lauma","Grass"],"10000120":["フリンズ","UI_AvatarIcon_Flins","Electric"],"10000121":["アイノ","UI_AvatarIcon_Aino","Water"],"10000122":["ネフェル","UI_AvatarIcon_Nefer","Grass"],"10000123":["ドゥリン","UI_AvatarIcon_Durin","Fire"],"10000124":["ヤフォダ","UI_AvatarIcon_Jahoda","Wind"],"10000901":["マーヴィカ（お試し）","UI_AvatarIcon_Mavuika","Fire"],"10000902":["胡桃（お試し）","UI_AvatarIcon_Hutao","Fire"],"10000903":["イネファ","UI_AvatarIcon_Ineffa","Electric"],"10000904":["コロンビーナ","UI_AvatarIcon_Columbina","Fire"],"11000046":["炎神","UI_AvatarIcon_Qin","Ice"],"10000005-502":["旅人","UI_AvatarIcon_PlayerBoy","Fire"],"10000005-503":["旅人","UI_AvatarIcon_PlayerBoy","Water"],"10000005-504":["旅人","UI_AvatarIcon_PlayerBoy","Wind"],"10000005-506":["旅人","UI_AvatarIcon_PlayerBoy","Rock"],"10000005-507":["旅人","UI_AvatarIcon_PlayerBoy","Electric"],"10000005-508":["旅人","UI_AvatarIcon_PlayerBoy","Grass"],"10000005-501":["旅人","UI_AvatarIcon_PlayerBoy","None"],"10000007-701":["旅人","UI_AvatarIcon_PlayerGirl","None"],"10000007-702":["旅人","UI_AvatarIcon_PlayerGirl","Fire"],"10000007-703":["旅人","UI_AvatarIcon_PlayerGirl","Water"],"10000007-704":["旅人","UI_AvatarIcon_PlayerGirl","Wind"],"10000007-706":["旅人","UI_AvatarIcon_PlayerGirl","Rock"],"10000007-707":["旅人","UI_AvatarIcon_PlayerGirl","Electric"],"10000007-708":["旅人","UI_AvatarIcon_PlayerGirl","Grass"],"10000117":["ドール（男）","UI_AvatarIcon_MannequinBoy",null],"10000118":["ドール（女）","UI_AvatarIcon_MannequinGirl",null],"10000125":["コロンビーナ","UI_AvatarIcon_Columbina","Water"],"10000126":["兹白","UI_AvatarIcon_Zibai","Rock"],"10000127":["イルーガ","UI_AvatarIcon_Illuga","Rock"],"10000128":["ファルカ","UI_AvatarIcon_Varka","Wind"],"10000129":["ローエン","UI_AvatarIcon_Lohen","Ice"],"10000130":["リンネア","UI_AvatarIcon_Linnea","Rock"],"10000131":["ニコ","UI_AvatarIcon_Nicole","Fire"],"10000132":["プルーネ","UI_AvatarIcon_Prune","Wind"],"10000133":["サンドローネ","UI_AvatarIcon_MarionetteNew","Ice"],"10000136":["ミティヤ","UI_AvatarIcon_Mitya","Electric"],"10000137":["バレリー","UI_AvatarIcon_Valeriy","Electric"],"10000140":["ヴォジャニーツァ","UI_AvatarIcon_Vodyanitsa","Water"],"10000143":["ヴェスナ","UI_AvatarIcon_Vesna","Wind"],"10000147":["ダニカ","UI_AvatarIcon_Danica","Electric"],"10000148":["アリョーシャ","UI_AvatarIcon_Alyosha","Electric"],"10000149":["アナスターシャ","UI_AvatarIcon_Anastasya","Ice"],"10000150":["オデット","UI_AvatarIcon_Odette","Ice"]},"links":{"10000002":"/genshin/366103","10000003":"/genshin/352599","10000006":"/genshin/352602","10000014":"/genshin/352604","10000015":"/genshin/352603","10000016":"/genshin/352605","10000020":"/genshin/352606","10000021":"/genshin/352601","10000022":"/genshin/352607","10000023":"/genshin/352618","10000024":"/genshin/352616","10000025":"/genshin/352619","10000026":"/genshin/352615","10000027":"/genshin/352617","10000029":"/genshin/352608","10000030":"/genshin/358212","10000031":"/genshin/352612","10000032":"/genshin/352609","10000033":"/genshin/358211","10000034":"/genshin/352610","10000035":"/genshin/352624","10000036":"/genshin/352621","10000037":"/genshin/363710","10000038":"/genshin/363764","10000039":"/genshin/358215","10000041":"/genshin/352614","10000042":"/genshin/352626","10000043":"/genshin/352613","10000044":"/genshin/358214","10000045":"/genshin/364265","10000046":"/genshin/366032","10000047":"/genshin/390194","10000048":"/genshin/383108","10000049":"/genshin/390929","10000050":"/genshin/395527","10000051":"/genshin/383079","10000052":"/genshin/395522","10000053":"/genshin/390935","10000054":"/genshin/395524","10000055":"/genshin/395529","10000056":"/genshin/395525","10000057":"/genshin/407413","10000058":"/genshin/395523","10000059":"/genshin/455161","10000060":"/genshin/446094","10000061":"/genshin/521833","10000062":"/genshin/396964","10000063":"/genshin/415138","10000064":"/genshin/366273","10000065":"/genshin/446098","10000066":"/genshin/417603","10000067":"/genshin/466765","10000068":"/genshin/466770","10000069":"/genshin/466622","10000070":"/genshin/468761","10000071":"/genshin/464157","10000072":"/genshin/475655","10000073":"/genshin/468757","10000074":"/genshin/483607","10000075":"/genshin/366289","10000076":"/genshin/491546","10000077":"/genshin/366248","10000078":"/genshin/468741","10000079":"/genshin/468760","10000080":"/genshin/481407","10000081":"/genshin/491549","10000082":"/genshin/366283","10000083":"/genshin/539443","10000084":"/genshin/464305","10000085":"/genshin/539448","10000086":"/genshin/539460","10000087":"/genshin/539447","10000088":"/genshin/527370","10000089":"/genshin/539439","10000090":"/genshin/574300","10000091":"/genshin/539458","10000092":"/genshin/583327","10000093":"/genshin/583326","10000094":"/genshin/574166","10000095":"/genshin/539463","10000096":"/genshin/466954","10000097":"/genshin/604468","10000098":"/genshin/539444","10000099":"/genshin/574298","10000100":"/genshin/622963","10000101":"/genshin/622965","10000102":"/genshin/622964","10000103":"/genshin/624941","10000104":"/genshin/624943","10000105":"/genshin/624946","10000106":"/genshin/614760","10000107":"/genshin/624939","10000108":"/genshin/655054","10000109":"/genshin/662778","10000110":"/genshin/464293","10000111":"/genshin/669311","10000112":"/genshin/678671","10000113":"/genshin/639101","10000114":"/genshin/366282","10000115":"/genshin/678676","10000116":"/genshin/700093","10000119":"/genshin/706878","10000120":"/genshin/707119","10000121":"/genshin/707114","10000122":"/genshin/707118","10000123":"/genshin/707122","10000124":"/genshin/707117","10000903":"/genshin/700093","10000904":"/genshin/466953","10000125":"/genshin/466953","10000127":"/genshin/748414","10000128":"/genshin/366252","10000129":"/genshin/762964","10000130":"/genshin/768000","10000131":"/genshin/707116","10000132":"/genshin/775336","10000133":"/genshin/466956","10000136":"/genshin/794011","10000137":"/genshin/793988","10000140":"/genshin/793983","10000143":"/genshin/793989","10000147":"/genshin/794001","10000148":"/genshin/783867","10000150":"/genshin/793984","10000149":"/genshin/793245","10000126":"/genshin/748415"},"guide":{"10000016":{"role":"アタッカー","sets":[[15006,4]],"main":["攻撃力%","炎元素ダメージ","会心率・会心ダメージ"],"keys":[0,1,2,6],"goals":[[0,65],[1,130],[2,1700]],"target":110},"10000020":{"role":"アタッカー","sets":[[15001,4]],"main":["攻撃力%","雷元素ダメージ","会心率・会心ダメージ"],"keys":[0,1,2,6],"goals":[[0,65],[1,130],[2,1700]],"target":110},"10000026":{"role":"アタッカー","sets":[[15023,4]],"main":["攻撃力%","風元素ダメージ","会心率・会心ダメージ"],"keys":[0,1,2,6],"goals":[[0,65],[1,130],[2,1700]],"target":110},"10000027":{"role":"アタッカー","sets":[[15034,4]],"main":["攻撃力%","岩元素ダメージ","会心率・会心ダメージ"],"keys":[0,1,2,6],"goals":[[0,65],[1,130],[2,1700]],"target":110},"10000029":{"role":"アタッカー","sets":[[15006,4]],"main":["攻撃力%","炎元素ダメージ","会心率・会心ダメージ"],"keys":[0,1,2,6],"goals":[[0,65],[1,130],[2,1700]],"target":110},"10000031":{"role":"アタッカー","sets":[[15032,4]],"main":["攻撃力%","雷元素ダメージ","会心率・会心ダメージ"],"keys":[0,1,2,6],"goals":[[0,65],[1,130],[2,1700]],"target":110},"10000033":{"role":"アタッカー","sets":[[15029,4]],"main":["攻撃力%","水元素ダメージ","会心率・会心ダメージ"],"keys":[0,1,2,6],"goals":[[0,65],[1,130],[2,1700]],"target":110},"10000042":{"role":"アタッカー","sets":[[15005,4]],"main":["攻撃力%","雷元素ダメージ","会心率・会心ダメージ"],"keys":[0,1,2,6],"goals":[[0,65],[1,130],[2,1700]],"target":110},"10000048":{"role":"アタッカー","sets":[[15003,4]],"main":["攻撃力%","炎元素ダメージ","会心率・会心ダメージ"],"keys":[0,1,2,6],"goals":[[0,65],[1,130],[2,1700]],"target":110},"10000049":{"role":"アタッカー","sets":[[15019,4]],"main":["攻撃力%","炎元素ダメージ","会心率・会心ダメージ"],"keys":[0,1,2,6],"goals":[[0,65],[1,130],[2,1700]],"target":110},"10000058":{"role":"アタッカー","sets":[[15026,4]],"main":["攻撃力%","雷元素ダメージ","会心率・会心ダメージ"],"keys":[0,1,2,6],"goals":[[0,65],[1,130],[2,1700]],"target":110},"10000059":{"role":"アタッカー","sets":[[15002,4]],"main":["攻撃力%","風元素ダメージ","会心率・会心ダメージ"],"keys":[0,1,2,6],"goals":[[0,65],[1,130],[2,1700]],"target":110},"10000062":{"role":"アタッカー","sets":[[14001,4]],"main":["攻撃力%","氷元素ダメージ","会心率・会心ダメージ"],"keys":[0,1,2,6],"goals":[[0,65],[1,130],[2,1700]],"target":110},"10000066":{"role":"アタッカー","sets":[[15024,4]],"main":["攻撃力%","水元素ダメージ","会心率・会心ダメージ"],"keys":[0,1,2,6],"goals":[[0,65],[1,130],[2,1700]],"target":110},"10000075":{"role":"アタッカー","sets":[[15027,4]],"main":["攻撃力%","風元素ダメージ","会心率・会心ダメージ"],"keys":[0,1,2,6],"goals":[[0,65],[1,130],[2,1700]],"target":110},"10000084":{"role":"アタッカー","sets":[[15031,4]],"main":["攻撃力%","炎元素ダメージ","会心率・会心ダメージ"],"keys":[0,1,2,6],"goals":[[0,65],[1,130],[2,1700]],"target":110},"10000086":{"role":"アタッカー","sets":[[15031,4]],"main":["攻撃力%","氷元素ダメージ","会心率・会心ダメージ"],"keys":[0,1,2,6],"goals":[[0,65],[1,130],[2,1700]],"target":110},"10000091":{"role":"アタッカー","sets":[[15034,4]],"main":["攻撃力%","岩元素ダメージ","会心率・会心ダメージ"],"keys":[0,1,2,6],"goals":[[0,65],[1,130],[2,1700]],"target":110},"10000092":{"role":"アタッカー","sets":[[15031,4]],"main":["攻撃力%","炎元素ダメージ","会心率・会心ダメージ"],"keys":[0,1,2,6],"goals":[[0,65],[1,130],[2,1700]],"target":110},"10000096":{"role":"アタッカー","sets":[[15035,4]],"main":["攻撃力%","炎元素ダメージ","会心率・会心ダメージ"],"keys":[0,1,2,6],"goals":[[0,65],[1,130],[2,1700]],"target":110},"10000098":{"role":"アタッカー","sets":[[15035,4]],"main":["攻撃力%","雷元素ダメージ","会心率・会心ダメージ"],"keys":[0,1,2,6],"goals":[[0,65],[1,130],[2,1700]],"target":110},"10000099":{"role":"アタッカー","sets":[[15036,4]],"main":["攻撃力%","草元素ダメージ","会心率・会心ダメージ"],"keys":[0,1,2,6],"goals":[[0,65],[1,130],[2,1700]],"target":110},"10000101":{"role":"夜魂アタッカー","sets":[[15038,4]],"main":["攻撃力%","草元素ダメージ","会心率・会心ダメージ"],"keys":[1,0,2,5],"goals":[[0,55],[1,160],[2,1750]],"target":110},"10000104":{"role":"夜魂アタッカー","sets":[[15038,4]],"main":["攻撃力%","風元素ダメージ","会心率・会心ダメージ"],"keys":[1,0,2,5],"goals":[[0,55],[1,160],[2,1750]],"target":110},"10000106":{"role":"夜魂アタッカー","sets":[[15038,4]],"main":["攻撃力%","炎元素ダメージ","会心率・会心ダメージ"],"keys":[1,0,2,5],"goals":[[0,55],[1,160],[2,1750]],"target":110},"10000111":{"role":"夜魂アタッカー","sets":[[15039,4]],"main":["攻撃力%","雷元素ダメージ","会心率・会心ダメージ"],"keys":[1,0,2,5],"goals":[[0,55],[1,160],[2,1750]],"target":110},"10000112":{"role":"アタッカー","sets":[[15032,4]],"main":["攻撃力%","氷元素ダメージ","会心率・会心ダメージ"],"keys":[0,1,2,6],"goals":[[0,65],[1,130],[2,1700]],"target":110},"10000114":{"role":"アタッカー","sets":[[15040,4]],"main":["攻撃力%","氷元素ダメージ","会心率・会心ダメージ"],"keys":[0,1,2,6],"goals":[[0,65],[1,130],[2,1700]],"target":110},"10000120":{"role":"アタッカー","sets":[[15041,4]],"main":["攻撃力%","雷元素ダメージ","会心率・会心ダメージ"],"keys":[0,1,2,6],"goals":[[0,65],[1,130],[2,1700]],"target":110},"10000128":{"role":"アタッカー","sets":[[15044,4]],"main":["攻撃力%","風元素ダメージ","会心率・会心ダメージ"],"keys":[0,1,2,6],"goals":[[0,65],[1,130],[2,1700]],"target":110},"10000129":{"role":"アタッカー","sets":[[15044,4]],"main":["攻撃力%","氷元素ダメージ","会心率・会心ダメージ"],"keys":[0,1,2,6],"goals":[[0,65],[1,130],[2,1700]],"target":110},"10000133":{"role":"アタッカー","sets":[[15046,4]],"main":["攻撃力%","氷元素ダメージ","会心率・会心ダメージ"],"keys":[0,1,2,6],"goals":[[0,65],[1,130],[2,1700]],"target":110},"10000006":{"role":"元素爆発","sets":[[15020,4]],"main":["元チャ・攻撃力%","雷元素ダメージ","会心率・会心ダメージ"],"keys":[6,0,1,2],"goals":[[6,180],[0,55],[1,110]],"target":95},"10000015":{"role":"元素爆発","sets":[[15020,4]],"main":["元チャ・攻撃力%","氷元素ダメージ","会心率・会心ダメージ"],"keys":[6,0,1,2],"goals":[[6,180],[0,55],[1,110]],"target":95},"10000021":{"role":"元素爆発","sets":[[15007,4]],"main":["元チャ・攻撃力%","炎元素ダメージ","会心率・会心ダメージ"],"keys":[6,0,1,2],"goals":[[6,180],[0,55],[1,110]],"target":95},"10000023":{"role":"元素爆発","sets":[[15020,4]],"main":["元チャ・攻撃力%","炎元素ダメージ","会心率・会心ダメージ"],"keys":[6,0,1,2],"goals":[[6,180],[0,55],[1,110]],"target":95},"10000024":{"role":"元素爆発","sets":[[15020,4]],"main":["元チャ・攻撃力%","雷元素ダメージ","会心率・会心ダメージ"],"keys":[6,0,1,2],"goals":[[6,180],[0,55],[1,110]],"target":95},"10000025":{"role":"元素爆発","sets":[[15020,4]],"main":["元チャ・攻撃力%","水元素ダメージ","会心率・会心ダメージ"],"keys":[6,0,1,2],"goals":[[6,180],[0,55],[1,110]],"target":95},"10000036":{"role":"元素爆発","sets":[[15007,4]],"main":["元チャ・攻撃力%","氷元素ダメージ","会心率・会心ダメージ"],"keys":[6,0,1,2],"goals":[[6,180],[0,55],[1,110]],"target":95},"10000041":{"role":"元素爆発","sets":[[15007,4]],"main":["元チャ・攻撃力%","水元素ダメージ","会心率・会心ダメージ"],"keys":[6,0,1,2],"goals":[[6,180],[0,55],[1,110]],"target":95},"10000045":{"role":"元素爆発","sets":[[15007,4]],"main":["元チャ・攻撃力%","氷元素ダメージ","会心率・会心ダメージ"],"keys":[6,0,1,2],"goals":[[6,180],[0,55],[1,110]],"target":95},"10000056":{"role":"元素爆発","sets":[[15007,4]],"main":["元チャ・攻撃力%","雷元素ダメージ","会心率・会心ダメージ"],"keys":[6,0,1,2],"goals":[[6,180],[0,55],[1,110]],"target":95},"10000067":{"role":"元素爆発","sets":[[15025,4]],"main":["元チャ・攻撃力%","草元素ダメージ","会心率・会心ダメージ"],"keys":[6,0,1,2],"goals":[[6,180],[0,55],[1,110]],"target":95},"10000083":{"role":"元素爆発","sets":[[15002,4]],"main":["元チャ・攻撃力%","風元素ダメージ","会心率・会心ダメージ"],"keys":[6,0,1,2],"goals":[[6,180],[0,55],[1,110]],"target":95},"10000105":{"role":"元素爆発","sets":[[15037,4]],"main":["元チャ・攻撃力%","雷元素ダメージ","会心率・会心ダメージ"],"keys":[6,0,1,2],"goals":[[6,180],[0,55],[1,110]],"target":95},"10000123":{"role":"元素爆発","sets":[[15007,4]],"main":["元チャ・攻撃力%","炎元素ダメージ","会心率・会心ダメージ"],"keys":[6,0,1,2],"goals":[[6,180],[0,55],[1,110]],"target":95},"10000002":{"role":"凍結","sets":[[14001,4]],"main":["攻撃力%","氷元素ダメージ","会心ダメージ"],"keys":[1,2,0,6],"goals":[[0,35],[1,180],[6,130]],"target":105},"10000044":{"role":"物理火力","sets":[[15018,4]],"main":["攻撃力%","物理ダメージ","会心率・会心ダメージ"],"keys":[0,1,2,6],"goals":[[0,65],[1,130],[2,1700]],"target":105},"10000051":{"role":"物理火力","sets":[[15018,4]],"main":["攻撃力%","物理ダメージ","会心率・会心ダメージ"],"keys":[0,1,2,6],"goals":[[0,65],[1,130],[2,1700]],"target":105},"10000085":{"role":"物理火力","sets":[[15018,4]],"main":["攻撃力%","物理ダメージ","会心率・会心ダメージ"],"keys":[0,1,2,6],"goals":[[0,65],[1,130],[2,1700]],"target":105},"10000037":{"role":"元素反応","sets":[[15003,4]],"main":["元素熟知","氷元素ダメージ","会心率・会心ダメージ"],"keys":[0,1,5,2],"goals":[[5,200],[0,60],[1,130]],"target":105},"10000071":{"role":"元素反応","sets":[[15005,4]],"main":["元素熟知","雷元素ダメージ","会心率・会心ダメージ"],"keys":[0,1,5,2],"goals":[[5,200],[0,60],[1,130]],"target":105},"10000078":{"role":"元素反応","sets":[[15026,4]],"main":["元素熟知","草元素ダメージ","会心率・会心ダメージ"],"keys":[0,1,5,2],"goals":[[5,200],[0,60],[1,130]],"target":105},"10000097":{"role":"元素反応","sets":[[15003,4]],"main":["元素熟知","雷元素ダメージ","会心率・会心ダメージ"],"keys":[0,1,5,2],"goals":[[5,200],[0,60],[1,130]],"target":105},"10000069":{"role":"元素反応","sets":[[15003,4]],"main":["元素熟知","草元素ダメージ","会心率・会心ダメージ"],"keys":[0,1,5,2],"goals":[[5,200],[0,60],[1,130]],"target":105},"10000003":{"role":"回復・支援","sets":[[15002,4]],"main":["元チャ・攻撃力%","攻撃力%","与える治療効果"],"keys":[6,2],"goals":[[6,170],[2,1800]],"target":45},"10000035":{"role":"回復・支援","sets":[[15022,4]],"main":["元チャ・攻撃力%","攻撃力%","与える治療効果"],"keys":[6,2],"goals":[[6,170],[2,1800]],"target":45},"10000088":{"role":"回復・支援","sets":[[15007,4]],"main":["元チャ・攻撃力%","攻撃力%","与える治療効果"],"keys":[6,2],"goals":[[6,170],[2,1800]],"target":45},"10000093":{"role":"回復・支援","sets":[[15002,4]],"main":["元チャ・攻撃力%","攻撃力%","与える治療効果"],"keys":[6,2],"goals":[[6,170],[2,1800]],"target":45},"10000124":{"role":"回復・支援","sets":[[15002,4]],"main":["元チャ・攻撃力%","攻撃力%","与える治療効果"],"keys":[6,2],"goals":[[6,170],[2,1800]],"target":45},"10000022":{"role":"熟知特化","sets":[[15002,4]],"main":["元素熟知","元素熟知","元素熟知"],"keys":[5,6],"goals":[[5,750],[6,150]],"target":45},"10000043":{"role":"熟知特化","sets":[[15002,4]],"main":["元素熟知","元素熟知","元素熟知"],"keys":[5,6],"goals":[[5,750],[6,150]],"target":45},"10000047":{"role":"熟知特化","sets":[[15002,4]],"main":["元素熟知","元素熟知","元素熟知"],"keys":[5,6],"goals":[[5,750],[6,150]],"target":45},"10000053":{"role":"熟知特化","sets":[[15002,4]],"main":["元素熟知","元素熟知","元素熟知"],"keys":[5,6],"goals":[[5,750],[6,150]],"target":45},"10000065":{"role":"超開花","sets":[[15028,4]],"main":["元素熟知","元素熟知","元素熟知"],"keys":[5,3],"goals":[[5,850],[3,20000]],"target":45},"10000081":{"role":"熟知特化","sets":[[15025,4]],"main":["元素熟知","元素熟知","元素熟知"],"keys":[5,6],"goals":[[5,750],[6,150]],"target":45},"10000109":{"role":"熟知特化","sets":[[15002,4]],"main":["元素熟知","元素熟知","元素熟知"],"keys":[5,6],"goals":[[5,750],[6,150]],"target":45},"10000113":{"role":"熟知特化","sets":[[15002,4]],"main":["元素熟知","元素熟知","元素熟知"],"keys":[5,6],"goals":[[5,750],[6,150]],"target":45},"10000119":{"role":"熟知特化","sets":[[15042,4]],"main":["元素熟知","元素熟知","元素熟知"],"keys":[5,6],"goals":[[5,750],[6,150]],"target":45},"10000032":{"role":"爆発サポート","sets":[[15007,4]],"main":["元チャ","HP%","与える治療効果"],"keys":[6,3],"goals":[[6,220],[3,23000]],"target":55},"10000014":{"role":"回復・支援","sets":[[15022,4]],"main":["HP%・元チャ","HP%","与える治療効果・HP%"],"keys":[3,6],"goals":[[3,30000],[6,155]],"target":50},"10000039":{"role":"回復・支援","sets":[[15007,4]],"main":["HP%・元チャ","HP%","与える治療効果・HP%"],"keys":[3,6],"goals":[[3,30000],[6,155]],"target":50},"10000054":{"role":"回復・支援","sets":[[15017,4]],"main":["HP%・元チャ","HP%","与える治療効果・HP%"],"keys":[3,6],"goals":[[3,30000],[6,155]],"target":50},"10000068":{"role":"回復・支援","sets":[[15033,4]],"main":["HP%・元チャ","HP%","与える治療効果・HP%"],"keys":[3,6],"goals":[[3,30000],[6,155]],"target":50},"10000077":{"role":"回復・支援","sets":[[15025,4]],"main":["HP%・元チャ","HP%","与える治療効果・HP%"],"keys":[3,6],"goals":[[3,30000],[6,155]],"target":50},"10000080":{"role":"回復・支援","sets":[[15007,4]],"main":["HP%・元チャ","HP%","与える治療効果・HP%"],"keys":[3,6],"goals":[[3,30000],[6,155]],"target":50},"10000082":{"role":"回復・支援","sets":[[15025,4]],"main":["HP%・元チャ","HP%","与える治療効果・HP%"],"keys":[3,6],"goals":[[3,30000],[6,155]],"target":50},"10000090":{"role":"回復・支援","sets":[[15033,4]],"main":["HP%・元チャ","HP%","与える治療効果・HP%"],"keys":[3,6],"goals":[[3,30000],[6,155]],"target":50},"10000095":{"role":"回復・支援","sets":[[15033,4]],"main":["HP%・元チャ","HP%","与える治療効果・HP%"],"keys":[3,6],"goals":[[3,30000],[6,155]],"target":50},"10000030":{"role":"シールド","sets":[[15017,4]],"main":["HP%","HP%","HP%"],"keys":[3,7],"goals":[[3,45000]],"target":40},"10000061":{"role":"耐久支援","sets":[[15025,4]],"main":["HP%","HP%","HP%"],"keys":[3,6],"goals":[[3,35000],[6,120]],"target":40},"10000074":{"role":"耐久支援","sets":[[15017,4]],"main":["HP%","HP%","HP%"],"keys":[3,6],"goals":[[3,35000],[6,120]],"target":40},"10000079":{"role":"耐久支援","sets":[[15017,4]],"main":["HP%","HP%","HP%"],"keys":[3,6],"goals":[[3,35000],[6,120]],"target":40},"10000115":{"role":"耐久支援","sets":[[15007,4]],"main":["HP%","HP%","HP%"],"keys":[3,6],"goals":[[3,35000],[6,120]],"target":40},"10000050":{"role":"爆発サポート","sets":[[15007,4]],"main":["元チャ","HP%","HP%"],"keys":[6,3],"goals":[[6,190],[3,26000]],"target":50},"10000072":{"role":"爆発サポート","sets":[[15020,4]],"main":["元チャ","HP%","HP%"],"keys":[6,3],"goals":[[6,190],[3,26000]],"target":50},"10000034":{"role":"防御力参照","sets":[[15021,4]],"main":["防御力%","岩元素ダメージ","会心率・会心ダメージ"],"keys":[4,0,1,6],"goals":[[4,2000],[0,60],[1,120]],"target":100},"10000038":{"role":"防御力参照","sets":[[15032,4]],"main":["防御力%","岩元素ダメージ","会心率・会心ダメージ"],"keys":[4,0,1,6],"goals":[[4,2000],[0,60],[1,120]],"target":100},"10000057":{"role":"防御力参照","sets":[[15021,4]],"main":["防御力%","岩元素ダメージ","会心率・会心ダメージ"],"keys":[4,0,1,6],"goals":[[4,2000],[0,60],[1,120]],"target":100},"10000094":{"role":"防御力参照","sets":[[15021,4]],"main":["防御力%","岩元素ダメージ","会心率・会心ダメージ"],"keys":[4,0,1,6],"goals":[[4,2000],[0,60],[1,120]],"target":100},"10000100":{"role":"防御力参照","sets":[[15037,4]],"main":["防御力%","岩元素ダメージ","会心率・会心ダメージ"],"keys":[4,0,1,6],"goals":[[4,2000],[0,60],[1,120]],"target":100},"10000126":{"role":"防御力参照","sets":[[15041,4]],"main":["防御力%","岩元素ダメージ","会心率・会心ダメージ"],"keys":[4,0,1,6],"goals":[[4,2000],[0,60],[1,120]],"target":100},"10000130":{"role":"防御力参照","sets":[[15043,4]],"main":["防御力%","岩元素ダメージ","会心率・会心ダメージ"],"keys":[4,0,1,6],"goals":[[4,2000],[0,60],[1,120]],"target":100},"10000055":{"role":"防御力支援","sets":[[15007,4]],"main":["元チャ・防御力%","防御力%","防御力%・治療効果"],"keys":[6,4],"goals":[[6,170],[4,2000]],"target":50},"10000064":{"role":"防御力支援","sets":[[15021,4]],"main":["元チャ・防御力%","防御力%","防御力%・治療効果"],"keys":[6,4],"goals":[[6,170],[4,2000]],"target":50},"10000103":{"role":"防御力支援","sets":[[15037,4]],"main":["元チャ・防御力%","防御力%","防御力%・治療効果"],"keys":[6,4],"goals":[[6,170],[4,2000]],"target":50},"10000046":{"role":"蒸発","sets":[[15006,4]],"main":["HP%・元素熟知","炎元素ダメージ","会心率・会心ダメージ"],"keys":[0,1,5,3],"goals":[[5,100],[0,65],[1,140],[3,28000]],"target":110},"10000052":{"role":"爆発アタッカー","sets":[[15020,4]],"main":["元チャ","雷元素ダメージ・攻撃力%","会心率・会心ダメージ"],"keys":[6,0,1,2],"goals":[[6,230],[0,60],[1,120]],"target":105},"10000060":{"role":"控え火力","sets":[[15020,4]],"main":["HP%・元チャ","水元素ダメージ・HP%","会心率・会心ダメージ"],"keys":[6,3,0,1],"goals":[[6,170],[3,30000],[0,60],[1,120]],"target":100},"10000089":{"role":"控え火力","sets":[[15032,4]],"main":["HP%・元チャ","水元素ダメージ・HP%","会心率・会心ダメージ"],"keys":[6,3,0,1],"goals":[[6,170],[3,30000],[0,60],[1,120]],"target":100},"10000063":{"role":"攻撃力支援","sets":[[15007,4]],"main":["攻撃力%・元チャ","攻撃力%","攻撃力%"],"keys":[2,6],"goals":[[2,2400],[6,160]],"target":50},"10000108":{"role":"攻撃力支援","sets":[[15002,4]],"main":["攻撃力%・元チャ","攻撃力%","攻撃力%"],"keys":[2,6],"goals":[[2,2400],[6,160]],"target":50},"10000110":{"role":"攻撃力支援","sets":[[15037,4]],"main":["攻撃力%・元チャ","攻撃力%","攻撃力%"],"keys":[2,6],"goals":[[2,2400],[6,160]],"target":50},"10000131":{"role":"攻撃力支援","sets":[[15045,4]],"main":["攻撃力%・元チャ","攻撃力%","攻撃力%"],"keys":[2,6],"goals":[[2,2400],[6,160]],"target":50},"10000137":{"role":"攻撃力支援","sets":[[15048,4]],"main":["攻撃力%・元チャ","攻撃力%","攻撃力%"],"keys":[2,6],"goals":[[2,2400],[6,160]],"target":50},"10000147":{"role":"攻撃力支援","sets":[[15017,4]],"main":["攻撃力%・元チャ","攻撃力%","攻撃力%"],"keys":[2,6],"goals":[[2,2400],[6,160]],"target":50},"10000070":{"role":"開花特化","sets":[[15017,2],[15030,2]],"main":["HP%","HP%","HP%"],"keys":[3,7,5],"goals":[[3,60000],[5,100]],"target":60},"10000073":{"role":"草元素支援","sets":[[15025,4]],"main":["元素熟知","元素熟知・草元素ダメージ","元素熟知・会心率"],"keys":[5,0,1,6],"goals":[[5,750],[0,45],[1,100]],"target":85},"10000076":{"role":"元素爆発支援","sets":[[15007,4]],"main":["元チャ","風元素ダメージ","会心率"],"keys":[6,0,2,1],"goals":[[6,220],[0,50]],"target":75},"10000121":{"role":"元素爆発支援","sets":[[15042,4]],"main":["元チャ","水元素ダメージ","会心率"],"keys":[6,0,2,1],"goals":[[6,220],[0,50]],"target":75},"10000148":{"role":"元素爆発支援","sets":[[15007,4]],"main":["元チャ","雷元素ダメージ","会心率"],"keys":[6,0,2,1],"goals":[[6,220],[0,50]],"target":75},"10000087":{"role":"HP参照火力","sets":[[15031,4]],"main":["HP%","水元素ダメージ・HP%","会心率・会心ダメージ"],"keys":[3,0,1,5],"goals":[[3,32000],[0,55],[1,160]],"target":105},"10000102":{"role":"HP参照火力","sets":[[15038,4]],"main":["HP%","水元素ダメージ・HP%","会心率・会心ダメージ"],"keys":[3,0,1,5],"goals":[[3,32000],[0,55],[1,160]],"target":105},"10000107":{"role":"熟知支援","sets":[[15037,4]],"main":["元素熟知・元チャ","元素熟知","元素熟知"],"keys":[5,6],"goals":[[5,650],[6,160]],"target":45},"10000127":{"role":"熟知支援","sets":[[15042,4]],"main":["元素熟知・元チャ","元素熟知","元素熟知"],"keys":[5,6],"goals":[[5,650],[6,160]],"target":45},"10000132":{"role":"熟知支援","sets":[[15002,4]],"main":["元素熟知・元チャ","元素熟知","元素熟知"],"keys":[5,6],"goals":[[5,650],[6,160]],"target":45},"10000116":{"role":"月感電","sets":[[15042,4]],"main":["攻撃力%","攻撃力%","会心率・会心ダメージ"],"keys":[2,1,0,5],"goals":[[2,2000],[0,60],[1,120]],"target":105},"10000122":{"role":"熟知参照火力","sets":[[15041,4]],"main":["元素熟知","元素熟知","会心率・会心ダメージ"],"keys":[5,0,1,6],"goals":[[5,500],[0,55],[1,140]],"target":100},"10000136":{"role":"熟知参照火力","sets":[[15046,4]],"main":["元素熟知","元素熟知","会心率・会心ダメージ"],"keys":[5,0,1,6],"goals":[[5,500],[0,55],[1,140]],"target":100},"10000143":{"role":"熟知参照火力","sets":[[15047,4]],"main":["元素熟知","元素熟知","会心率・会心ダメージ"],"keys":[5,0,1,6],"goals":[[5,500],[0,55],[1,140]],"target":100},"10000125":{"role":"月反応","sets":[[15043,4]],"main":["HP%・元チャ","HP%","会心率・会心ダメージ"],"keys":[3,0,1,6],"goals":[[3,35000],[6,155],[0,55],[1,125]],"target":95},"10000140":{"role":"HP支援","sets":[[15017,4]],"main":["HP%","HP%","HP%"],"keys":[3,7],"goals":[[3,65000]],"target":40},"10000149":{"role":"星反応","sets":[[15049,4]],"main":["攻撃力%・元素熟知","攻撃力%・元素熟知","会心率・会心ダメージ"],"keys":[0,1,2,5],"goals":[[0,60],[1,130],[5,200]],"target":105},"10000150":{"role":"爆発支援","sets":[[15048,4]],"main":["元チャ","攻撃力%","会心率"],"keys":[6,0,2,1],"goals":[[6,180],[0,50]],"target":75},"10000005-502":{"role":"元素支援","sets":[[15037,4]],"main":["元チャ","元素ダメージ","会心率・会心ダメージ"],"keys":[6,0,1,2],"goals":[[6,180],[0,50],[1,100]],"target":85},"10000005-503":{"role":"元素支援","sets":[[15007,4]],"main":["元チャ","元素ダメージ","会心率・会心ダメージ"],"keys":[6,0,1,2],"goals":[[6,180],[0,50],[1,100]],"target":85},"10000005-504":{"role":"元素支援","sets":[[15002,4]],"main":["元チャ","元素ダメージ","会心率・会心ダメージ"],"keys":[6,0,1,2],"goals":[[6,180],[0,50],[1,100]],"target":85},"10000005-506":{"role":"元素支援","sets":[[15007,4]],"main":["元チャ","元素ダメージ","会心率・会心ダメージ"],"keys":[6,0,1,2],"goals":[[6,180],[0,50],[1,100]],"target":85},"10000005-507":{"role":"元素支援","sets":[[15020,4]],"main":["元チャ","元素ダメージ","会心率・会心ダメージ"],"keys":[6,0,1,2],"goals":[[6,180],[0,50],[1,100]],"target":85},"10000005-508":{"role":"元素支援","sets":[[15025,4]],"main":["元チャ","元素ダメージ","会心率・会心ダメージ"],"keys":[6,0,1,2],"goals":[[6,180],[0,50],[1,100]],"target":85},"10000007-702":{"role":"元素支援","sets":[[15037,4]],"main":["元チャ","元素ダメージ","会心率・会心ダメージ"],"keys":[6,0,1,2],"goals":[[6,180],[0,50],[1,100]],"target":85},"10000007-703":{"role":"元素支援","sets":[[15007,4]],"main":["元チャ","元素ダメージ","会心率・会心ダメージ"],"keys":[6,0,1,2],"goals":[[6,180],[0,50],[1,100]],"target":85},"10000007-704":{"role":"元素支援","sets":[[15002,4]],"main":["元チャ","元素ダメージ","会心率・会心ダメージ"],"keys":[6,0,1,2],"goals":[[6,180],[0,50],[1,100]],"target":85},"10000007-706":{"role":"元素支援","sets":[[15007,4]],"main":["元チャ","元素ダメージ","会心率・会心ダメージ"],"keys":[6,0,1,2],"goals":[[6,180],[0,50],[1,100]],"target":85},"10000007-707":{"role":"元素支援","sets":[[15020,4]],"main":["元チャ","元素ダメージ","会心率・会心ダメージ"],"keys":[6,0,1,2],"goals":[[6,180],[0,50],[1,100]],"target":85},"10000007-708":{"role":"元素支援","sets":[[15025,4]],"main":["元チャ","元素ダメージ","会心率・会心ダメージ"],"keys":[6,0,1,2],"goals":[[6,180],[0,50],[1,100]],"target":85}}};
- const node93=(tag,txt='',cls='')=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=='')e.textContent=txt;return e};
- function icon93(file,alt=''){
-  if(!/^UI_(?:RelicIcon_\d{5}_[1-5]|AvatarIcon_[A-Za-z0-9_]+)$/.test(file))return node93('span');
-  const img=new Image();img.alt=alt;img.referrerPolicy='no-referrer';img.crossOrigin='anonymous';
-  img.onerror=()=>{img.hidden=true};img.src='https://enka.network/ui/'+file+'.png';return img
- }
- function relic93(id,slot){
-  return SET93[id]?icon93('UI_RelicIcon_'+id+'_'+([4,2,5,1,3][slot]||4),SET93[id]):node93('span')
- }
- const setBox=$93('set'),artPic=$93('picture');
- setBox.replaceChildren(new Option('セット未確認',''),...Object.entries(SET93).reverse().map(([id,n])=>new Option(n,id)));
- function image93(){
-  const id=setBox.value,i=+el('slot').value-1;
-  artPic.replaceChildren();if(!id)return;
-  artPic.append(relic93(id,i));artPic.title=i<0?'セットの代表画像':slots[i]
- }
- setBox.addEventListener('change',image93);el('slot').addEventListener('change',image93);
- const propIds=['CRITICAL','CRITICAL_HURT','ATTACK_PERCENT','HP_PERCENT','DEFENSE_PERCENT','ELEMENT_MASTERY','CHARGE_EFFICIENCY','HP','ATTACK','DEFENSE','FIRE_ADD_HURT','WATER_ADD_HURT','ELEC_ADD_HURT','ICE_ADD_HURT','GRASS_ADD_HURT','WIND_ADD_HURT','ROCK_ADD_HURT','PHYSICAL_ADD_HURT','HEAL_ADD'];
- const prop93=id=>mains[propIds.indexOf(String(id).replace(/^FIGHT_PROP_/,''))]||'';
- function equip93(eq){
-  const f=eq?.flat,i=['BRACER','NECKLACE','SHOES','RING','DRESS'].indexOf(String(f?.equipType).replace('EQUIP_',''));
-  if(i<0||!eq.reliquary)return;
-  const setId=String(f.setId||/^UI_RelicIcon_(\d+)_/.exec(f.icon)?.[1]||'');
-  const main=f.reliquaryMainstat||{};
-  return {slot:i,setId:SET93[setId]?setId:'',stars:Number(f.rankLevel)||0,level:Number(eq.reliquary.level)-1,main:prop93(main.mainPropId),mainValue:Number(main.statValue)||'',sub:(f.reliquarySubstats||[]).slice(0,4).map(s=>sub(prop93(s.appendPropId),Number(s.statValue))).filter(s=>s.key&&s.value>0&&Number.isFinite(s.value))}
- }
- const usable93=a=>!!a&&a.stars===5&&a.level>=0&&a.level<=20&&a.sub.length===4&&!problem(a);
- const point93=(a,r)=>a.sub.reduce((sum,s)=>sum+(!s.pending&&r.keys.includes(stats.indexOf(s.key))?5*s.value/tiers[s.key][3]:0),0);
- const status=$93('status'),pick=$93('uid'),submit=$93('fetch'),consent=$93('consent'),party=$93('party'),results=$93('results'),area=$93('analysis');
- let loading93,group93=[],until93=0,current93='',source93='',token93=0;
- const stat93=[['会心率',20,100],['会心ダメージ',22,100],['攻撃力',2001,1],['HP',2000,1],['防御力',2002,1],['元素熟知',28,1],['元素チャージ効率',23,100]];
- const showVal93=(k,n)=>Number.isFinite(n)?(stat93[k][2]===100?num(n)+'%':Math.round(n).toLocaleString('ja-JP')):'未確認';
- const val93=(k,v)=>k+(k.endsWith('%')?' ':' +')+v+(pct(k)&&!k.endsWith('%')?'%':'');
- function clear93(){
-  reset95();
-  $93('paste').value='';$93('direct').open=false;
-  ++token93;loading93?.abort();loading93=null;submit.disabled=false;
-  group93=[];until93=0;current93='';party.replaceChildren();area.replaceChildren();results.hidden=true;status.textContent='';source93=''
- }
- function choose93(index){
-  const a=group93[index];if(!a)return;
-  const {name,id,items,values}=a,r=guide[id],list=items.filter(Boolean),verified=list.filter(usable93);
-  Array.from(party.children).forEach((b,i)=>b.setAttribute('aria-pressed',i===index));
-  area.replaceChildren();
-  const top=node93('div','','sum93');
-  top.append(node93('strong',name+(a.level?'　Lv.'+a.level:'')+'　・　装備 '+list.length+'/5'));
-  function metric93(label,val){const block=node93('span',label);block.append(node93('b',val));top.append(block)}
-  metric93('会心スコア合計',list.length?num(sum(list,0)):'—');
-  const total=r?verified.reduce((v,q)=>v+point93(q,r),0):0;
-  metric93('有効スコア ／ 5部位目標',r?((verified.length?num(total):'—')+' / '+r.target):'未確認');area.append(top);
-  if(mine95)area.append(button('部位を選んで入力・修正',()=>{E95('personal').scrollIntoView({block:'center'});slot95.focus({preventScroll:true})}));
-  if(verified.length<5)area.append(node93('p','有効スコアは★5で4効果を確認できた '+verified.length+' 部位の小計です。会心は表示中のサブ効果を集計します。'));
-  const box=node93('div','','guide93');
-  if(r){
-   const sets=r.sets.map(([s,n])=>SET93[s]+' ×'+n+'（装備 '+list.filter(q=>q.setId===String(s)).length+'）');
-   const title=node93('strong',r.role+'の育成例');
-   const line=node93('div','','setrow93');
-   for(const [s] of r.sets)line.append(relic93(s,0));
-   line.append(node93('b',sets.join(' ＋ ')));
-   box.append(title,line,node93('p','時計　'+r.main[0]+'　／　杯　'+r.main[1]+'　／　冠　'+r.main[2]),node93('p','優先サブ効果　'+r.keys.map(k=>fmt(stats[k])).join(' ・ ')));
-   const meters=node93('div','','meters93');
-   for(const [k,goal] of r.goals){
-    const now=values[k],m=node93('div',stat93[k][0]+'　目標 '+showVal93(k,goal));
-    m.append(node93('b',showVal93(k,now)));
-    if(Number.isFinite(now)){const bar=node93('progress');bar.max=goal;bar.value=Math.min(now,goal);bar.setAttribute('aria-label',stat93[k][0]);m.append(bar)}
-    meters.append(m)
-   }
-   const deficit=r.goals.find(([k,v])=>Number.isFinite(values[k])&&values[k]+.049<v);
-   const advice=deficit?'まずは'+stat93[deficit[0]][0]+'をあと '+showVal93(deficit[0],deficit[1]-values[deficit[0]])+' 伸ばすのが目安だよ。':verified.length===5&&total<r.target?'優先サブ効果の少ない部位から見直してみよう。':'武器やチームに合わせて調整しよう。';
-   const tip=node93('div','','tip93');const face=$('airGuide').firstElementChild.cloneNode();face.alt='アイル';tip.append(face,node93('span',advice));
-   box.append(meters,tip,node93('small','目標は本アプリの育成例です。セット効果や戦闘中のバフは別途確認してください。'))
-  }else box.append(node93('b','このキャラのおすすめは未確認です。'));
-  if(links[id]){
-   const link=node93('a','推奨装備の参考記事 ↗');link.href='https://game8.jp'+links[id];link.rel='noreferrer';link.target='_blank';box.append(node93('br'),link)
-  }
-  if(!mine95){const statsLine=node93('details');statsLine.append(node93('summary','公開ステータスをすべて見る'),node93('p',values.map((v,i)=>stat93[i][0]+' '+showVal93(i,v)).join('　／　')));box.append(statsLine)}
-  area.append(box);
-  const bar=node93('div','','line91');bar.append(node93('strong',mine95?'入力した聖遺物':'装備中の聖遺物'));
-  const apply=button('ビルド比較へ',()=>{
-   loaded98=id;session=items.map(q=>usable93(q)?structuredClone(q):null);
-   el('name').value=name;change(1);el('msg').textContent='★5で4効果を確認できた '+verified.length+' 部位をセットしました。「保存」でこの端末に残せます。'
-  });apply.disabled=!verified.length;apply.className='go91';bar.append(apply);area.append(bar);
-  const grid=node93('div','','gearWrap93');
-  items.forEach((q,i)=>{
-   const card=node93('div','','gear93');grid.append(card);
-   if(!q){card.append(node93('b',slots[i]),node93('p',mine95?'未入力':'装備情報なし'));return}
-   if(q.setId)card.append(relic93(q.setId,i));
-   card.append(node93('b',slots[i]),node93('div','★'+q.stars+'　+'+q.level),node93('strong',SET93[q.setId]||'セット未確認'),node93('div',q.main?val93(q.main,q.mainValue):'メイン未確認'));
-   const lines=node93('span');for(const s of q.sub)lines.append(node93('div',val93(s.key,s.value)+(s.pending?'（待機）':'')));
-   card.append(lines,node93('span','会心 '+num(score(q))+(r&&usable93(q)?' ・ 有効 '+num(point93(q,r)):'')));
-   if(usable93(q))card.append(button('単体評価へ',()=>{if(mine95){slot95.value=i;startItem95(null);return}editing=true;fill(q,name+' ・ '+slots[i]);change(0)}))
-  });area.append(grid)
- }
- function render93(data,source){
-  if(!Array.isArray(data?.avatarInfoList)||!data.avatarInfoList.length)throw Error('キャラ詳細が非公開、または展示が空です。ゲーム内のプロフィールで設定してください。');
-  group93=data.avatarInfoList.slice(0,30).map(a=>{
-   const key=String(Number(a.avatarId)),id=chars[key+'-'+a.skillDepotId]?key+'-'+a.skillDepotId:key;
-   const [name,icon]=chars[id]||['キャラ '+key,''];
-   const items=Array(5).fill(null);
-   for(const eq of a.equipList||[]){const q=equip93(eq);if(q)items[q.slot]=q}
-   const values=stat93.map(([,tag,scale])=>{const v=a.fightPropMap?.[tag];return typeof v==='number'?v*scale:NaN});
-   return {id,name,icon,items,values,level:Number(a.propMap?.['4001']?.val||a.propMap?.['4001']?.ival)||0}
-  });
-  source93=source;status.textContent=source+' ・ キャラを選ぶと装備と育成目標が切り替わります。';
-  results.hidden=false;$93('count').textContent='公開キャラ '+group93.length+'人';
-  party.replaceChildren();
-  group93.forEach(({name,icon},i)=>{const b=button(name,()=>choose93(i));if(icon)b.prepend(icon93(icon));party.append(b)});
-  choose93(0)
- }
- $93('forget').onclick=()=>{clear93();pick.value='';consent.checked=false};
- const validateUID93=()=>{
-  const n=pick.value.trim().normalize('NFKC'),a=$93('external');
-  if(/^\d{9,10}$/.test(n))a.href='https://enka.network/api/uid/'+n+'/';
-  else a.removeAttribute('href')
- };
- pick.addEventListener('input',()=>{if(loading93||group93.length)clear93();validateUID93()});
- $93('external').onclick=e=>{validateUID93();if(!$93('external').hasAttribute('href')){e.preventDefault();status.textContent='先にUIDを入力してください。';pick.focus()}};
- $93('direct').ontoggle=validateUID93;
- $93('read').onclick=()=>{
-  const str=$93('paste').value.trim();
-  try{
-   const data=JSON.parse(str);
-   if(!Array.isArray(data?.avatarInfoList)||!data.avatarInfoList.length)throw Error();
-   clear93();pick.value='';render93(data,'貼り付けたJSON')
-  }catch{status.textContent='キャラ詳細がありません。公開設定とコピーした範囲を確認してください。'}
- };
- submit.onclick=async()=>{
-  const uid=pick.value.trim().normalize('NFKC');
-  if(!/^\d{9,10}$/.test(uid)){status.textContent='9〜10桁のUIDを入力してください。';return}
-  if(!consent.checked){status.textContent='送信先を確認し、同意する場合のみチェックしてください。';return}
-  if(uid===current93&&Date.now()<until93){status.textContent='取得済みです。更新まで約'+Math.ceil((until93-Date.now())/1000)+'秒です。';return}
-  clear93();const generation=token93,controller=loading93=new AbortController();
-  const timeout=setTimeout(()=>controller.abort(),14500);
-  submit.disabled=true;status.textContent='公開中の装備を確認しています…';
-  const api='https://enka.network/api/uid/'+uid+'/';
-  try{
-   const res=await fetch('https://api.allorigins.win/raw?url='+encodeURIComponent(api),{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'});
-   if(!res.ok)throw Error();
-   const str=await res.text();if(generation!==token93)return;if(str.length>6000000)throw Error();
-   const data=JSON.parse(str);if(String(data.uid)!==uid)throw Error();
-   render93(data,'Enka.Network');current93=uid;until93=Date.now()+1000*Math.max(60,Number(data.ttl)||60)
-  }catch(e){
-   if(generation!==token93)return;
-   status.textContent=e.message?.startsWith('キャラ詳細')?e.message:'取得できませんでした。中継サービスが混雑している場合は、上のリンクから公開JSONを開いて貼り付けてください。';
-   $93('direct').open=true;validateUID93()
-  }finally{clearTimeout(timeout);if(generation===token93){submit.disabled=false;loading93=null}}
- };
- pick.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();submit.click()}};
- $93('local').onclick=el('json').onclick=()=>el('import').click();
- el('import').onchange=async e=>{
-  const file=e.target.files[0];if(!file)return;
-  clear93();change(3);const gen=token93;
-  try{
-   if(file.size>6000000)throw Error();
-   const data=JSON.parse(await file.text());if(gen===token93){pick.value='';render93(data,'JSON')}
-  }catch{if(gen===token93)status.textContent='公開された装備が見つかりません。Enka.NetworkのプロフィールJSONをお選びください。'}
-  finally{e.target.value=''}
- };
- const E95=k=>document.getElementById(k+'95');
- const who95=E95('who'),url95=E95('link'),info95=E95('info'),slot95=E95('slot'),attach95=E95('attach');
- let mine95=null,aim95=null,entry95=null;
- const vals95=stat93.map(([name,k,scale])=>{
-  const label=node93('label',name+(scale===100?'（%）':''));
-  const v=node93('input');v.type='number';v.min='0';v.step='any';v.placeholder='未確認';label.append(v);E95('values').append(label);return v
- });
- const elements95={Wind:'風',Grass:'草',Rock:'岩',Fire:'炎',Electric:'雷',Water:'水',Ice:'氷'};
- const display95=id=>chars[id][0]+(chars[id][0]==='旅人'?'・'+(elements95[chars[id][2]]||'')+' '+id.split('-')[0].slice(-2):'');
- who95.add(new Option('キャラを選ぶ',''));
- for(const id of Object.keys(chars).sort((a,b)=>display95(a).localeCompare(display95(b),'ja')))
-  if(guide[id])who95.add(new Option(display95(id),id));
- slots.forEach((s,i)=>slot95.add(new Option(s,i)));
- const people95=new Map(),selected95=new Set(),gallery95=E95('gallery');
- const ids95=Array.from(who95.options,o=>o.value).filter(Boolean);
- const norm95=t=>t.normalize('NFKC').toLowerCase();
- function draw95(){
-  const filter=E95('filter').value,q=norm95(E95('find').value.trim());
-  const matches=ids95.filter(id=>(filter!=='mine'||selected95.has(id))&&(!q||norm95(display95(id)).includes(q))&&(filter!=='done'||people95.get(id)?.items.some(Boolean)));
-  E95('count').textContent=matches.length+' 件 ・ マイキャラ '+selected95.size+' 件';
-  const sheet=document.createDocumentFragment();
-  for(const id of matches){
-   const data=people95.get(id),count=data?.items.filter(Boolean).length||0;
-   const card=button('',()=>{
-    if(E95('mark').checked){selected95.has(id)?selected95.delete(id):selected95.add(id);const y=gallery95.scrollTop;draw95();gallery95.scrollTop=y;return}
-    selected95.add(id);who95.value=id;E95('start').click()
-   });
-   card.className='unit95';card.classList.toggle('chosen95',selected95.has(id));card.setAttribute('aria-pressed',String(E95('mark').checked?selected95.has(id):id===mine95?.id));
-   const pic=icon93(chars[id][1]);pic.loading='lazy';
-   card.append(pic,node93('b',display95(id)),node93('small',count?count+'/5 会心 '+num(sum(data.items,0)):'未評価'));
-   sheet.append(card)
-  }
-  if(!matches.length)sheet.append(node93('p','該当するキャラがいません。'));
-  gallery95.replaceChildren(sheet)
- }
- function route95(){
-  E95('useUID').hidden=!aim95;
-  const a=E95('listLink');a.hidden=!aim95?.server;
-  if(!a.hidden)a.href='https://act.hoyolab.com/app/community-game-records-sea/m.html?bbs_presentation_style=fullscreen&gid=2#/ys/role/all?role_id='+aim95.uid+'&server='+aim95.server;
-  else a.removeAttribute('href')
- }
- E95('grid').ontoggle=()=>{if(E95('grid').open)draw95()};
- E95('find').oninput=E95('filter').onchange=E95('mark').onchange=draw95;
- E95('extract').onclick=()=>{
-  const text=norm95(E95('names').value);let count=0;
-  for(const id of ids95){
-   const name=norm95(chars[id][0]);
-   if(name==='旅人'||!text.split(/[\s,、|:・\/]+/).includes(name))continue;
-   const matching=ids95.filter(k=>norm95(chars[k][0])===name);
-   if(matching.length!==1)continue;
-   count++;selected95.add(id)
-  }
-  E95('names').value='';
-  E95('match').textContent=count?count+' 件の名前が一致。選択を確認してください。':'一致する名前がありません。日本語名で入力するか、一覧で選んでください。';
-  E95('filter').value=count?'mine':'all';E95('find').value='';E95('mark').checked=false;draw95()
- };
- function empty95(){
-  people95.clear();selected95.clear();gallery95.replaceChildren();
-  E95('filter').value='all';E95('grid').open=E95('mark').checked=false;
-  E95('names').value=E95('find').value=E95('match').textContent='';
-  E95('listLink').removeAttribute('href');E95('listLink').hidden=true
- }
- function reset95(){
-  empty95();
-  mine95=aim95=entry95=null;E95('useUID').hidden=true;for(const v of vals95)v.value='';url95.value=who95.value=info95.textContent=E95('subs').value=E95('error').textContent='';
-  E95('personal').hidden=attach95.hidden=true;E95('pasteBox').open=E95('hoyo').open=false;
-  $93('roster').classList.remove('mine95');slot95.value=0
- }
- function parse95(text){
-  const u=new URL(text.trim().replaceAll('&amp;','&'));
-  if(u.origin!=='https://act.hoyolab.com'||u.username||u.password||!/^\/app\/community-game-records-sea\/(m|index)\.html$/.test(u.pathname))throw Error();
-  const [path,args]=u.hash.slice(1).split('?'),m=path.match(/^\/ys\/role\/detail\/(\d{8})\/?$/);
-  const q=new URLSearchParams(args),uid=q.get('role_id'),id=/^\/ys\/role\/all\/?$/.test(path)?'all':m?.[1],server=q.get('server');
-  if(!/^\d{9,10}$/.test(uid)||q.getAll('role_id').length!==1||(id!=='all'&&!chars[id]))throw Error();
-  return {uid,id,server:/^os_(asia|euro|usa|cht)$/.test(server)?server:''}
- }
- function leave95(){
-  if(!mine95&&!selected95.size&&!aim95)return true;
-  if([...people95.values()].some(a=>a.items.some(Boolean)||a.values.some(Number.isFinite))&&!confirm('参照中のキャラの一時入力を消去しますか？ 保存済みのビルドは残ります。'))return false;
-  clear93();E95('hoyo').open=true;return true
- }
- url95.addEventListener('input',()=>{
-  const str=url95.value.trim();
-  if(!leave95()){url95.value='';return}
-  aim95=null;E95('useUID').hidden=true;info95.textContent='';who95.value='';
-  if(!str)return;
-  try{
-   aim95=parse95(str);route95();
-   if(aim95.id==='all'){
-    info95.textContent='一覧リンク ・ ゲームUID 末尾 '+aim95.uid.slice(-4);
-    E95('grid').open=true;url95.value='';return
-   }
-   if(guide[aim95.id]&&chars[aim95.id][0]!=='旅人')who95.value=aim95.id;
-   info95.textContent='ゲームUID 末尾 '+aim95.uid.slice(-4)+' ・ '+(who95.value?display95(aim95.id):'キャラまたは旅人の元素を選択してください')
-  }catch{info95.textContent='詳細リンクを確認できません。下の一覧からも選べます。'}
-  url95.value=''
- });
- who95.onchange=()=>{if(mine95&&who95.value)E95('start').click()};
- E95('useUID').onclick=()=>{
-  const uid=aim95?.uid;
-  if(!uid||!leave95())return;
-  clear93();r97('remote').open=true;pick.value=uid;consent.checked=false;validateUID93();pick.focus();
-  status.textContent='ゲームUIDを転記しました。公開キャラのみ取得できます。送信先を確認してください。'
- };
- E95('compare').onclick=()=>{
-  if(!mine95)return;
-  if(vals95.some(v=>!v.reportValidity()))return;
-  mine95.values=vals95.map(v=>v.value===''?NaN:v.valueAsNumber);show95()
- };
- function show95(){
-  E95('hoyo').open=true;E95('personal').hidden=false;
-  route95();if(E95('grid').open)draw95();
-  $93('roster').classList.add('mine95');
-  E95('label').textContent=mine95.name+' ・ 入力済み '+mine95.items.filter(Boolean).length+'/5';
-  group93=[mine95];results.hidden=false;
-  source93='個人入力';choose93(0);
-  E95('start').textContent='育成目標を見る';
-  area.scrollIntoView({block:'start',behavior:'instant'})
- }
- E95('start').onclick=()=>{
-  const id=who95.value;
-  if(!id){info95.textContent='キャラクターを選んでください。';return}
-  if(active97&&!active97.multi&&id!==active97.row.char97)finish97('キャラを変更したため停止しました。');
-  if(id!==mine95?.id){
-   if(!mine95){r97('remote').open=false;++token93;loading93?.abort();submit.disabled=false;pick.value='';consent.checked=false;party.replaceChildren();current93='';until93=0}
-   E95('pasteBox').open=false;E95('subs').value=E95('error').textContent='';
-   mine95=people95.get(id)||{id,name:display95(id),icon:chars[id][1],items:Array(5).fill(null),level:0,values:stat93.map(()=>NaN)};
-   people95.set(id,mine95);selected95.add(id);
-   vals95.forEach((v,i)=>v.value=Number.isFinite(mine95.values[i])?mine95.values[i]:'');
-   slot95.value=Math.max(0,mine95.items.findIndex(q=>!q))
-  }
-  show95()
- };
- E95('end').onclick=()=>{if(leave95())E95('hoyo').open=false};
- slot95.onchange=()=>{E95('subs').value=E95('error').textContent=''};
- function startItem95(lines){
-  if(!mine95)return;
-  entry95=+slot95.value;
-  const old=mine95.items[entry95];
-  editing=true;change(0);
-  fill(lines?{slot:entry95,sub:lines}:old||{slot:entry95},mine95.name+' ・ '+slots[entry95]+' の★5装備。強化レベル・セット・メイン効果も確認してください。');
-  if(lines||!old){el('level').selectedIndex=-1;el('state').textContent+=" 強化レベルを選択してください。";update()}
-  attach95.textContent=mine95.name+'の'+slots[entry95]+'に反映';
-  attach95.hidden=false
- }
- E95('manual').onclick=()=>startItem95(null);
- E95('parse').onclick=()=>{
-  const text=E95('subs').value.normalize('NFKC').replace(/[・•●]/g,' ').replace(/(\d),(?=\d{3}\b)/g,'$1');
-  const lines=[];
-  const rest=text.replace(/(会心率|会心ダメージ|元素チャージ効率|元素熟知|攻撃力|HP|防御力)\s*[:+]?\s*([0-9]+(?:\.[0-9]+)?)\s*(%?)/g,(_,k,n,p)=>{
-   if(['HP','防御力','攻撃力'].includes(k)&&p)k+='%';
-   if(!!p!==pct(k))return _;
-   lines.push(sub(k,+n));return ''
-  });
-  const err=E95('error');err.textContent='';
-  if(rest.trim()||lines.length!==4||problem({sub:lines,level:20})){err.textContent='日本語のサブ効果と数値を4行だけ貼ってください。割合には % が必要です。';return}
-  startItem95(lines)
- };
- attach95.onclick=()=>{
-  if(!mine95||entry95===null)return;
-  const a={...form(),stars:5},err=problem(a);
-  if(a.slot!==entry95||err||el('level').selectedIndex===-1){el('msg').textContent=err||slots[entry95]+' と強化レベルを確認してください。';return}
-  mine95.items[a.slot]=a;entry95=null;attach95.hidden=true;
-  const next=mine95.items.findIndex(q=>!q);
-  slot95.value=next<0?a.slot:next;slot95.onchange();E95('pasteBox').open=false;
-  change(3);show95()
- };
-
- const r97=id=>document.getElementById(id+'97'),who97=r97('who'),begin97=r97('start'),parts97=r97('parts'),note97=r97('note'),strip97=r97('strip'),fix97=r97('replace');
- let active97=null,last97=null,observer97=0,waiting97=false;
- const autoKey98='screen-continual';
- let loaded98='',scan98=null;
- function blank98(id){
-  return {name:id?display95(id):'装備者を確認中',char97:id,record97:crypto.randomUUID(),items:Array(5).fill(null)}
- }
- function pick98(identity){
-  const readerState=active97;
-  if(!readerState?.multi)return;
-  if(!identity?.id){
-   readerState.row=blank98('');
-   header97(null,identity?.reason||'装備者名と★5の詳細を表示してください。');
-   return
-  }
-  const id=identity.id;
-  if(!readerState.rows.has(id))readerState.rows.set(id,blank98(id));
-  readerState.row=readerState.rows.get(id);
-  readerState.via=identity.via;
-  header97(readerState.row,'読取中')
- }
- function startBatch98(){
-  who97.value=autoKey98;who97.onchange();start97()
- }
- function search98(){
-  const filter=document.getElementById('filterBuild98').value.normalize('NFKC').trim().toLowerCase();
-  for(const row of el('sets').children)row.hidden=!row.dataset.name98.normalize('NFKC').toLowerCase().includes(filter)
- }
- document.getElementById('filterBuild98').oninput=search98;
- function recordLabel98(){
-  const auto=who97.value===autoKey98;
-  if(!active97){
-   begin97.textContent=auto?(shared97()?'連続記録を開始':'共有して連続記録'):(shared97()?'記録を開始':'画面共有して開始');
-   if(auto&&!last97)note97.textContent='装備者の顔・名前と★5の詳細を右側に表示します。各部位の保存を確認してから、次の部位・キャラへ。自動で切り替わります。'
-  }
- }
- function meta98(item){
-  if(!item)return false;
-  if(item.sub.some(s=>!s||!tiers[s.key]||s.value<tiers[s.key][0]-.55||!Number.isFinite(s.value)))return false;
-  const max={HP:4780,'攻撃力':311,'攻撃力%':46.6,'HP%':46.6,'防御力%':58.3,'元素熟知':187,'元素チャージ効率':51.8,'会心率':31.1,'会心ダメージ':62.2,'与える治療効果':35.9,'物理ダメージ':58.3}[item.main]||46.6;
-  if(item.mainValue>max+.1||item.level===20&&Math.abs(item.mainValue-max)>.11)return false;
-  return true
- }
- const initial97=note97.textContent;
- const shared97=()=>document.getElementById('castVideo').srcObject?.getVideoTracks?.().some(t=>t.readyState==='live');
- const tally97=row=>row.items.filter(Boolean).length;
- const time97=t=>new Date(t).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
- const title97=row=>row.name+'　'+tally97(row)+'/5　会心 '+num(sum(row.items,0));
- function header97(row,txt){
-  const on=!!active97;
-  r97('screen').classList.toggle('active97',on);
-  who97.disabled=on;begin97.disabled=!on&&!who97.value;
-  begin97.textContent=on?'記録を停止':shared97()?'記録を開始':'画面共有して開始';
-  note97.textContent=(row?title97(row)+'　':'')+txt;
-  parts97.hidden=!row;
-  if(row)parts97.replaceChildren(...row.items.map((a,i)=>node93('span',slots[i]+(a?' ✓':''),a?'done97':'')));
-  strip97.hidden=!on;
-  if(on)r97('peek').textContent=(row?title97(row)+' '+(active97.multi?active97.via||'':''):'自動認識 ・ 全キャラ連続')+'\n'+txt;
-  recordLabel98();
- }
- function finish97(reason='',forget=false){
-  clearInterval(observer97);observer97=0;active97=null;waiting97=false;fix97.hidden=true;
-  if(forget){last97=null;who97.value=autoKey98}
-  header97(last97,reason||initial97)
- }
- function checkScope97(){
-  if(!active97)return false;
-  if(owner!==Journal.scope()||active97.scope!==owner||active97.key!==key()){
-   finish97('',true);resetLive();return false
-  }
-  return true
- }
- function start97(row){
-  if(mobileUI||active97||!who97.value||owner!==Journal.scope())return;
-  const id=who97.value;
-  const fresh=row||blank98(id===autoKey98?'':id);
-  last97=fresh;
-  active97={scope:owner,key:key(),row:fresh,since:performance.now(),multi:id===autoKey98,rows:new Map()};
-  editing=false;fix97.hidden=true;entry95=null;attach95.hidden=true;resetLive();
-  if(!el('auto').checked){el('auto').checked=true;el('auto').dispatchEvent(new Event('change'))}
-  waiting97=!shared97();
-  header97(fresh,waiting97?'原神のウィンドウを選択してください。':'聖遺物の詳細を1〜2秒ずつ表示し、保存を確認してください。');
-  // In video-only mode, the minimap worker does not supply frames.
-  observer97=setInterval(()=>{
-   if(!checkScope97())return;
-   if(!shared97()){
-    if(!waiting97)finish97('共有終了。保存済みの部位は一覧で確認できます。');
-    return
-   }
-   const video=document.getElementById('castVideo'),now=performance.now();
-   if(waiting97){waiting97=false;active97.since=now;header97(active97.row,'各部位を1〜2秒ずつ表示し、保存を確認してください。')}
-   if(now-active97.since>300000){finish97('5分経過したため停止しました。');return}
-   if(now-last>=640&&video.readyState>=2&&!video.paused&&!video.srcObject.getVideoTracks()[0]?.muted)capture(video,null,now)
-  },360);
-  if(waiting97){
-   dlg.close();document.getElementById('castToggle').click();
-   if(!document.getElementById('sharePicker').open)finish97('先に画面共有を開始してください。')
-  }
- }
- function same97(a,b){
-  return a.setId===b.setId&&a.main===b.main&&String(a.mainValue)===String(b.mainValue)&&a.level===b.level&&JSON.stringify(a.sub)===JSON.stringify(b.sub)
- }
- function write97(a,replace=false){
-  if(!checkScope97())return;
-  const row=active97.row;
-  fix97.hidden=true;
-  const mainOK=[
-   ['HP'],['攻撃力'],['HP%','攻撃力%','防御力%','元素熟知','元素チャージ効率'],
-   ['HP%','攻撃力%','防御力%','元素熟知','物理ダメージ',...Array.from('炎水雷氷草風岩',e=>e+'元素ダメージ')],
-   ['HP%','攻撃力%','防御力%','元素熟知','会心率','会心ダメージ','与える治療効果']
-  ][a.slot]?.includes(a.main);
-  if(!a.complete||!mainOK||!a.mainValue||problem(a)||active97.multi&&!meta98(a)){
-   header97(row,'要確認。読み取れない項目があります。');return
-  }
-  const {slot,level,main,mainValue,setId}=a;
-  const item={slot,level,main,mainValue,setId:setId||'',stars:5,sub:a.sub.map(({key,value,pending})=>sub(key,value,!!pending))};
-  if(row.items[slot]){
-   if(same97(row.items[slot],item)){header97(row,slots[slot]+'は保存済みです。');return}
-   if(!replace){
-    fix97.hidden=false;fix97.textContent=slots[slot]+'を最新の読取値に更新';
-    header97(row,slots[slot]+'は保存済み。別の値を検出したため保留しました。');return
-   }
-  }
-  const next={...row,items:row.items.slice(),updated97:Date.now()};
-  next.items[slot]=item;
-  try{
-   const list=JSON.parse(localStorage.getItem(key())||'[]');
-   if(!Array.isArray(list))throw Error();
-   const index=list.findIndex(x=>x.record97===next.record97);
-   if(tally97(row)&& (index<0||list[index].updated97!==row.updated97)){
-    finish97('保存内容が他の操作で変わったため停止しました。');return
-   }
-   if(index>=0)list.splice(index,1);
-   list.unshift(next);localStorage.setItem(key(),JSON.stringify(list))
-  }catch{finish97('保存できません。ブラウザの空き容量と保存設定をご確認ください。');return}
-  active97.row=last97=next;active97.since=performance.now();
-  if(active97.multi)active97.rows.set(next.char97,next);
-  if(dlg.open&&page===3)list97();
-  header97(next,slots[slot]+'を保存　会心 '+num(score(item))+(setId?'':' ・ セット未確認'));
-  if(dlg.open&&page===1)build();
-  if(tally97(next)===5){
-   if(active97.multi){header97(next,'5部位を保存。次のキャラを表示してください。');return}
-   finish97('5部位を保存して記録を終了しました。');
-   live.textContent=title97(next)+'　保存完了 ›';
-   if(!dlg.open)toast(title97(next)+'　保存完了')
-  }
- }
- who97.add(new Option('自動認識 ・ 全キャラ連続',autoKey98));
- who97.value=autoKey98;
- for(const id of ids95)who97.add(new Option(display95(id),id));
- who97.onchange=()=>{last97=null;header97(null,initial97)};
- begin97.onclick=()=>active97?finish97('停止しました。保存一覧から再開できます。'):start97();
- r97('stop').onclick=()=>finish97('停止しました。');
- r97('peek').onclick=()=>show(latest);
- r97('list').onclick=()=>change(1);
- fix97.onclick=()=>{
-  if(!checkScope97()||!latest)return;
-  const a=latest,row=active97.row,prior=row.items[a.slot];
-  if(prior&&confirm(row.name+'の'+slots[a.slot]+'を更新しますか？ 会心 '+num(score(prior))+' → '+num(score(a))))write97(a,true)
- };
- document.getElementById('sharePicker').addEventListener('close',()=>{
-  if(waiting97&&!shared97()&&!document.getElementById('castToggle').disabled)finish97('共有をキャンセルしました。')
- });
- function list97(){
-  const history=saved().filter(x=>x.record97&&chars[x.char97]),sel=r97('history');
-  r97('saved').hidden=!history.length;
-  sel.replaceChildren(...history.map(x=>new Option(title97(x)+'　'+time97(x.updated97),x.record97)))
- }
- function review97(row){
-  if(!row||owner!==Journal.scope())return;
-  const id=row.char97;
-  if(!chars[id])return;
-  if(people95.has(id)&&people95.get(id).items.some(Boolean)&&!confirm('参照中の'+row.name+'の一時入力を保存した内容に切り替えますか？'))return;
-  const prior=people95.get(id);
-  const loaded={id,name:display95(id),icon:chars[id][1],items:structuredClone(row.items),level:prior?.level||0,values:prior?.values.slice()||stat93.map(()=>NaN)};
-  people95.set(id,loaded);selected95.add(id);mine95=null;who95.value=id;change(3);
-  r97('history').value=row.record97;
-  E95('start').click()
- }
- r97('inspect').onclick=()=>review97(saved().find(x=>x.record97===r97('history').value));
- function addActions97(line,row){
-  line.dataset.name98=row.name;
-  if(row.updated97)line.firstChild.textContent+=' ・ '+time97(row.updated97);
-  line.insertBefore(button('ビルドカード',()=>card98(row)),line.lastChild);
-  if(!row.record97||!chars[row.char97])return;
-  line.append(button('キャラ別評価',()=>review97(row)));
-  if(tally97(row)<5){
-   const resume=button('続きから',()=>{
-    if(active97){change(0);begin97.focus();return}
-    who97.value=row.char97;change(0);start97(row)
-   });
-   resume.className='resume97';line.append(resume)
-  }
- }
-
- r97('from95to').onclick=()=>{
-  if(!mine95)return;
-  change(0);
-  if(active97){el('state').textContent='別の記録を開始するには「記録を停止」を押してください。';return}
-  who97.value=mine95.id;who97.onchange();begin97.focus()
- };
- function simulate(init=false){
-  const a=form(),err=problem(a),m=metric();
-  el('modelTitle').textContent=err||((slots[a.slot]||'聖遺物')+' +'+a.level+'　'+profiles[m]+'　現在 '+num(score(a,m)));
-  el('simOptions').hidden=!!err;if(err)return;
-  if(init){
-   const labels=a.sub.map(s=>s.key);
-   opts('targetA',labels);opts('targetB',labels);
-   el('targetA').value=Math.max(0,labels.indexOf('会心率'));el('targetB').value=Math.max(0,labels.indexOf('会心ダメージ'));if(el('targetB').value===el('targetA').value)el('targetB').value=(+el('targetA').value+1)%4;
-   el('method').value=a.level===20?'re':'up';el('init').value=a.level<4&&!a.sub.some(s=>s.pending)?4:3
-  }
-  const re=el('method').value==='re',out=el('forecast');
-  el('targets').hidden=el('initBox').hidden=!re;
-  if(re&&a.level!==20){out.textContent='再構築の試算は +20 の聖遺物で利用できます。';return}
-  const pair=[+el('targetA').value,+el('targetB').value];
-  if(re&&pair[0]===pair[1]){out.textContent='異なる優先効果を選んでください。';return}
-  let dist=new Map([[re?0:Math.round(100*score(a,m,true)),1]]);
-  function roll(indices){
-   const next=new Map();
-   for(const i of indices){
-    const k=a.sub[i].key;
-    for(const t of tiers[k]){const v=Math.round(100*t*factor(k,m));
-     for(const [x,p] of dist){next.set(x+v,(next.get(x+v)||0)+p/(4*indices.length))}
-    }
-   }dist=next
-  }
-  if(re)for(let i=0;i<4;i++)roll([i]);
-  const times=re?+el('init').value+1:5-Math.floor(a.level/4)-Number(a.sub.some(s=>s.pending));
-  for(let i=0;i<times;i++)roll(re&&i<2?pair:[0,1,2,3]);
-  let mean=0,lo=Infinity,hi=0,better=0;
-  for(const [x,p] of dist){mean+=x*p/100;lo=Math.min(lo,x/100);hi=Math.max(hi,x/100);if(Math.round(x/10)>Math.round(score(a,m)*10))better+=p}
-  out.textContent='推定平均　'+num(mean)+'　／　範囲 '+num(lo)+' 〜 '+num(hi)+'\n現在を上回る割合　'+num(better*100)+'%　・　ランダム強化 '+times+' 回'
- }
- el('simOptions').onchange=()=>simulate();update();
- return {capture,resetLive,end97:()=>{if(active97)finish97('共有終了。保存済みの部位は一覧で確認できます。')},get scanning(){return scanning}}
-})();
-
 const mapGate=(()=>{
  const buf=document.createElement('canvas'),g=buf.getContext('2d',{willReadFrequently:true});
  buf.width=96;buf.height=112;
@@ -2035,7 +867,7 @@ const mapGate=(()=>{
   return false
  }
  return {
-  menu70:closeGlyph,get pinned(){return manual},get blocked(){return manual||active||lab91.scanning},
+  menu70:closeGlyph,get pinned(){return manual},get blocked(){return manual||active},
   pin(v){manual=v},
   reset(){manual=active=false;until=probeAt=0},
   check(source,now){
@@ -2291,7 +1123,7 @@ const HistoryPlus=(()=>{
  function dashboard(){
   const all=events(),period=$('hubPeriod').value,days=period==='month'?new Date().getDate():Number(period);
   const rows=all.filter(e=>e.at!=null&&e.at>=dayStart(1-days)&&e.at<dayStart(1));
-  $('hubAccount').textContent='テイワットナビゲーション 0.9.15 β　/　'+scope().account+' ・ '+scope().world;
+  $('hubAccount').textContent='テイワットナビゲーション 0.9.16 β　/　'+scope().account+' ・ '+scope().world;
   $('hubReset').value=String(hist().tz);
   const progress=worldUI.currentTour();
   $('hubPlan').textContent=progress.name+'　'+progress.n+' / '+progress.total+(progress.label?'　次は '+progress.label:'　完了');
@@ -2345,13 +1177,16 @@ const Isles=(()=>{
 const read70=(key,def='')=>{try{return localStorage.getItem('tn70.'+key)??def}catch{return def}};
 function save70(key,value){try{localStorage.setItem('tn70.'+key,value);return true}catch{return false}}
 const quality70=$('quality70'),talk70=$('talk70'),speed70=$('speed70'),regions70=$('region70');
+const standard111=id=>+id===40?1.742:+id===37?1.053:1;
+const scaleKey111=id=>+id===40?'40.metric111':String(id);
+const inScale111=(x,id)=>Number.isFinite(x)&&x>=.8*standard111(id)&&x<=1.2*standard111(id);
 const ratios70=new Map();
 for(const [id,m] of Object.entries(HistoryPlus.maps)){
- const n=Number(read70('scale'+id,1));
- ratios70.set(+id,n>=.8&&n<=1.2?n:1);
+ const n=Number(read70('scale'+scaleKey111(id),standard111(id)));
+ ratios70.set(+id,inScale111(n,id)?n:standard111(id));
  regions70.add(new Option(m.name,id))
 }
-const ratio70=id=>ratios70.get(+id)||1;
+const ratio70=id=>ratios70.get(+id)||standard111(id);
 const display70=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y)*ratio70(p.map);
 for(const el of [quality70,talk70,speed70]){
  const saved=read70(el.id);
@@ -2360,7 +1195,7 @@ for(const el of [quality70,talk70,speed70]){
 }
 function show70(){
  $('before70').value=$('after70').value='';
- $('ratio70').textContent='水平距離の表示・読み上げ　× '+ratio70(regions70.value).toFixed(4)+'　測定 '+sample80(regions70.value).length+' / 5'
+ $('ratio70').textContent='地図の標準倍率 × '+standard111(regions70.value).toFixed(3)+'　適用中 × '+ratio70(regions70.value).toFixed(4)+'　測定 '+sample80(regions70.value).length+' / 5'
 }
 regions70.onchange=show70;
 $('prefs70').ontoggle=()=>{if($('prefs70').open){regions70.value=$('axMap').value;show70()}};
@@ -2369,13 +1204,13 @@ $('use70').onclick=()=>{
  if(!a||a.verifying||a.stale||a.confidence<.75||performance.now()-a.at>1450||!p||a.map_id!==p.map||p.level!==a.layer_id||p.map!==+regions70.value||mapGate.blocked){
   $('ratio70').textContent='現在地と案内先が同じマップ・階層にあることを確認してください。';return
  }
- $('before70').value=Math.hypot(p.x-a.x,p.y-a.y).toFixed(1);
+ $('before70').value=(Math.hypot(p.x-a.x,p.y-a.y)*standard111(p.map)).toFixed(1);
  $('ratio70').textContent=p.name+' #'+p.id+' までの補正前の水平距離を取得しました。'
 };
 function sample80(id){
  try{
-  const a=JSON.parse(read70('samples80.'+id,'[]'));
-  return a.filter(x=>Number.isFinite(x)&&x>=.8&&x<=1.2).slice(-5)
+  const a=JSON.parse(read70('samples80.'+scaleKey111(id),'[]'));
+  return a.filter(x=>inScale111(x,id)).slice(-5)
  }catch{return []}
 }
 function calibrate70(reset){
@@ -2383,10 +1218,10 @@ function calibrate70(reset){
  if(!reset&&(!(a>=100&&b>=100)||!(n>=.8&&n<=1.2))){
   $('ratio70').textContent='両方100 m以上、差は±20%以内で入力してください。ワープ後の距離は使えません。';return
  }
- const a80=reset?[]:[...sample80(m),n].slice(-5),sorted=[...a80].sort((a,b)=>a-b),j=sorted.length>>1;
- const factor=reset?1:sorted.length%2?sorted[j]:(sorted[j]+sorted[j-1])/2;
+ const a80=reset?[]:[...sample80(m),n*standard111(m)].slice(-5),sorted=[...a80].sort((a,b)=>a-b),j=sorted.length>>1;
+ const factor=reset?standard111(m):sorted.length%2?sorted[j]:(sorted[j]+sorted[j-1])/2;
  ratios70.set(m,factor);
- const ok80=save70('scale'+m,factor)&&save70('samples80.'+m,JSON.stringify(a80));show70();
+ const ok80=save70('scale'+scaleKey111(m),factor)&&save70('samples80.'+scaleKey111(m),JSON.stringify(a80));show70();
  if(!ok80)$('ratio70').textContent+='（今回のみ）';
  worldUI.schedule()
 }
@@ -2540,6 +1375,9 @@ function createWorld(restart,pause,isLocked,setFollow){
  // Bearings start at north. Use the exact same point as the Japanese map label.
  const referenceNames=["ノヴォキッチェヴ","スノウバーチ駅","「セントラル」","ベロヴォディ港","翼の峰","テプロオアシス","慈悲深き聖原","星貫の峡谷","旧キッチェヴ","焔翼の谷","古獣の氷原","スレトモロスク","狩人の小屋","ザーリャ駅","霜つく峰","潮騒の洞窟","ヘスペリデスの館","霜の精の村","永結の凍土","スヴェトロレドフカ","モレペソク","哀悼の聖域","グルポフ","スネージナヤ・グラード","スネージナヤパレス","「冬契軍」本部","コロレフスキー劇場","セントラルステーション","白樺の雪葬地","ペールクラウンパレス","聖地巡礼の谷","ドゥナナの深穴","ドゥナナ前哨ステーション","淡靄の渚","風止みの山","ミルハーヴェン","ドーンマンポート","療養所跡地","煙雲の山","キプマキの崖","特別管轄区研究所","クリフサイド・キャンプ","波追いの峠","ケーレスの翼","エンブラの柱","西風の砦","アームスヴァルトニル湖","海を望めぬ峰","厄影の沼地","ピラミダ","レンポ島","カチャカチャ・クルムカケ工房","ナシャタウン","ボーンモス荒原","スターダストビーチ","ケラティの眼","青い琥珀","空寂の回廊","ヒーシ島","霜月の里","浴光の台地","パハ島","夜明かしの墓","クーヴァキ実験設計局","のびのびリゾート","ティティ島","パイン峠","のびのびマーケット","カラフル崖","ひゅうひゅう丘","ざぶざぶ湾","アトクパンの大地","星岩の墜落地","「豊穣の邦」","レムナント遺跡","テスカテペトン山脈","「謎煙の主」","テコロアパン湾","クァワカン断崖","「花翼の集」","オシカ・ナタ","コアテペック山","彩晶の頂","先人の神殿","「懸木の民」","トヤック源泉地","アメヤルコの水域","「流泉の衆」","万火のほとぎ","ウィッツトリの丘","硫晶の支脈","聖火競技場","テケメカンの谷","「こだまの子」","テペアカク坂","ノストイ地区","ペトリコール町","来歆山","赤望台","沈玉の谷・南峰","懸練山","赤璋の石垣","老茶樹の丘","薬蝶の谷","沈玉の谷・上谷","翹英荘","霊濛山","遺瓏埠","暝垣山","宝玦の口","エリニュス山林地区","ウラニア湖","湖中のウィーピングウィロー","霧の幽林道","ルミドゥースハーバー","モルテ地区","カリュブディス砦跡","リフィー地区","イースト・エスス山麓","フォンテーヌ運動エネルギー工学科学研究院地区","新フォンテーヌ科学院","中央実験室跡地","フォンテーヌ廷地区","フォンテーヌ廷","ポート・マルコット","ルキナの泉","エピクレシス歌劇場","ベリル地区","エリナス","ブロー地区","ポワソン町","ウェスト・オトンヌキ","荒石の蒼漠","サムドラ海岸","ドゥル・カルナイン峠","トゥニギの黒淵","鉄和山","ファラクケルトの園","バルソムの丘","アシパトラ・ヴァナの沼","甘露花海","千尋の砂漠","タニット露営地","アル・マジュジ峡谷","亡者狭路","アル・アジフの砂","精鋼の砂丘","「五大オアシス」の遺構","失脚の谷","アル・インキダの行宮","「三運河の地」","ダマーヴァンド山","「神の碁盤」","列柱砂原","秘儀聖殿","キングデシェレトの霊廟","避譲の丘","鑠石の丘","飽飲の丘","ソベクオアシス","上風蝕地","ダーリの谷","下風蝕地","ダールアルシファ","アアル村","捨身の坑","聖顕殿","失われた苗畑","アシュヴァッタ神殿","かつてのヴァナラーナ","アルダラビ河谷","デーヴァーンタカ山","ヴィマラ村","オルモス港","アシャヴァンレルム","アパーム叢林","ダーリ遺跡","キャラバン宿駅","ヴァナラーナ","バイダ港","ヴィシュッダ辺土","パルディスディアイ","ヤスナ幽境","アビディアの森","ヤザダハ池","スメールシティ","チャトラカム洞窟","アルカサルザライパレス","チンワト峡谷","ガンダ丘","ガンダルヴァー村","ローカパーラ密林","マウティーマ稠林","層岩巨淵","採樵の谷","伏鰲の谷","地上鉱区","丹砂崖","天工峡","巨淵洞口","琉璃峰","鶴観","チライ社殿","シリコロ山","アウタケ平原","オイナ海岸","カンナ山","ワクカウ浜","モシリ祭場","セイライ島","平海砦","天雲峠","越石村","「セイライ丸」","浅瀬神社","海祇島","望瀧村","珊瑚宮","水月池","曚雲神社","神無塚","たたら砂","九条陣屋","ヤシオリ島","名椎の浜","無想刃狭間","無明砦","緋木村","蛇神の首","蛇骨鉱坑","藤兜砦","鳴神島","刃連島","鳴神大社・神櫻","稲妻城","甘金島","白狐の野","紺田村","離島","影向山","鎮守の森","神里屋敷","荒海","ドラゴンスパイン","積雪の道","雪葬の都·旧宮","龍眠の谷","寒天の釘","星蛍の洞窟","雪葬の都·近郊","星落ちの谷","モンド城","シードル湖","囁きの森","星落としの湖","星拾いの崖","望風山地","望風海角","千風の神殿","蒼風の高地","清泉町","アカツキワイナリー","奔狼領","風唸りの丘","風立ちの地","ダダウパの谷","誓いの岬","鷹飛びの浜","マスク礁","明冠山地","風龍廃墟","明冠峡谷","碧水の原","石門","荻花洲","望舒旅館","軽策荘","無妄の丘","地中の塩","瓊璣野","帰離原","漉華の池","明蘊町","瑶光の浜","珉林","翠決坡","絶雲の間","慶雲頂","奥蔵山","華光の林","琥牢山","南天門","天穹の谷","璃沙郊","遁玉の丘","霊矩関","青墟浦","雲来の海","璃月港","天衡山","孤雲閣","淵下宮","蛇腸の道","狭間の街","大日御輿","蛇心の地","岐の地","常夜霊廟","層岩巨淵・地下鉱区","蛍光隘路","嶮しき石堂","無名遺跡","地下湿原","巨淵主鉱区","巨蛇岩穴","臨時本坑","往日の海","ヤヌスの門","ホルトゥス・ユーレゲティス","カピトリヌス山","諧律院","アルタ・セミタ","古の聖山","集炎の祭場","知を授ける海","受命の殿","空の神殿","「砂上の楼閣」","大方広","麓陽書院","千柱中央エリア","月の裏側","月の高地","ウージエン生態圏","イビニベルンの目","ヌールの石柱群","旅人の大陥没地","古月の嵐研究所","泡沫の地","黄金の館","遊月の海","幕状黒色物質収容実験室"],waypointRefs={"2/64847":[100,8,4],"2/64831":[109,8,4],"2/64844":[102,8,5],"2/92868":[49,8,6],"2/24906":[233,8,6],"2/88158":[56,8,7],"2/95801":[37,8,7],"2/51":[275,8,8],"2/100661":[13,8,11],"2/12":[254,8,11],"2/79056":[76,8,11],"9/25276":[310,8,14],"37/96378":[327,8,15,2],"2/64849":[98,8,16],"2/100670":[17,8,17],"2/55782":[113,8,20],"2/72434":[90,8,21],"7/21580":[304,8,22],"2/66979":[106,8,23],"7/21575":[303,8,24],"2/100703":[16,8,25],"2/53861":[120,8,26],"40/99286":[339,8,28],"37/96379":[327,8,29,2],"2/72416":[83,8,31],"2/12733":[233,8,31],"2/50048":[125,8,32],"2/16026":[212,8,33],"2/100659":[19,8,36],"2/72451":[91,1,39],"2/15942":[217,6,40],"2/100671":[26,7,40],"2/99223":[33,1,41],"2/50047":[124,1,42],"2/100700":[16,5,42],"2/100691":[29,2,42],"2/12722":[234,6,42],"2/95797":[36,1,42],"2/15949":[218,5,43],"2/92887":[40,5,43],"34/68615":[317,5,44,3],"2/41009":[188,1,44],"2/12726":[240,5,45],"2/100674":[23,6,45],"2/72432":[89,7,46],"9/26463":[311,0,47],"2/88152":[56,1,47],"40/99302":[333,6,48],"2/343":[280,7,48],"37/96377":[327,0,49],"34/68614":[319,0,50,2],"2/13":[264,5,51],"2/46529":[140,4,51,2],"2/55783":[114,6,52],"2/100668":[20,1,52],"2/106214":[8,2,53,3],"2/12738":[241,5,54],"37/96365":[328,4,54],"2/50074":[130,4,55],"37/96370":[329,4,56],"2/106192":[6,1,57],"2/36699":[156,2,57],"2/100695":[27,5,57],"2/28721":[173,6,58,2],"2/24908":[197,2,58],"2/57":[251,3,61],"2/12729":[237,7,61],"2/28715":[177,4,61],"2/95796":[36,6,62],"2/100698":[23,5,62],"2/68341":[96,4,63],"2/28728":[181,2,63],"2/88173":[63,4,65,3],"7/21589":[307,6,66,2],"2/92890":[39,6,67],"2/100676":[22,3,67],"2/100692":[29,0,67,2],"2/69098":[179,4,68],"34/68606":[321,7,68],"2/100690":[22,7,69,2],"2/12731":[238,2,69],"2/16012":[214,1,69],"2/82566":[72,4,69],"2/15940":[216,6,70],"2/53858":[121,6,70],"2/64845":[103,0,70],"2/100654":[16,3,70],"2/12728":[237,3,70],"2/16018":[211,4,70],"2/7116":[286,4,71],"37/96375":[330,0,71],"2/6537":[245,1,71],"2/95795":[35,4,72],"2/72450":[89,5,72],"2/46518":[134,2,73],"2/50059":[123,3,73],"2/85966":[69,5,73,2],"37/96371":[329,2,73,2],"2/47":[291,2,73],"9/25268":[313,7,74],"2/46525":[139,5,74],"2/13429":[222,4,75],"40/99283":[334,2,75],"2/85977":[65,1,75],"2/100702":[16,6,77],"2/28708":[168,6,77],"34/68602":[317,0,77],"2/12717":[224,0,77],"2/92882":[44,6,78],"2/92873":[48,3,78,2],"2/28735":[188,6,78],"2/72427":[84,3,78],"2/106194":[5,0,78,4],"2/12781":[233,0,78],"2/28736":[184,1,78],"9/25264":[314,2,79],"2/106182":[1,6,79],"2/15938":[219,2,80],"2/95798":[36,0,80],"40/99313":[335,2,80],"40/99289":[333,1,81,2],"2/72426":[82,7,81],"2/66768":[108,0,81],"2/55768":[116,5,82,3],"2/41836":[147,6,82],"2/18587":[202,6,82],"2/92884":[43,2,82],"34/68604":[318,6,53],"2/100648":[11,1,83],"2/66769":[107,7,83],"2/12749":[227,2,84],"2/12704":[230,1,84],"2/36693":[157,2,85],"2/88148":[53,3,86],"2/18589":[208,0,86],"2/24911":[198,1,86],"2/79054":[76,4,86,2],"2/92888":[41,0,86],"2/7111":[270,4,87],"2/72761":[93,5,87],"2/64827":[98,6,88],"9/25265":[315,6,88],"2/50039":[128,3,89],"2/41":[287,3,89],"2/118":[288,5,89],"34/68607":[320,7,89],"2/92894":[46,6,89],"2/106181":[5,3,90],"2/85351":[267,4,90],"2/24912":[199,5,90],"2/45":[290,2,90],"2/100675":[23,3,91],"40/99288":[333,7,91,3],"2/40":[287,2,92],"2/6603":[245,4,92],"2/16029":[210,2,92],"2/28732":[197,3,92],"2/24909":[196,2,92],"2/50":[278,4,93],"34/68609":[319,7,93],"2/28749":[191,8,33],"7/21584":[305,5,93,2],"2/72438":[94,4,94],"2/64839":[104,8,35],"2/64837":[107,3,95],"2/41819":[142,4,95],"2/36678":[164,3,96],"36/84106":[324,5,96],"2/28737":[185,3,96],"2/6608":[248,7,97],"2/28745":[186,1,97],"2/12745":[220,8,37],"2/50045":[131,7,97],"2/55":[251,5,97],"36/84110":[325,0,97],"2/88175":[63,2,97],"2/106215":[8,2,97,3],"2/72423":[86,1,97],"2/100651":[12,0,97,2],"2/88127":[59,3,98],"2/12714":[229,1,98],"2/6601":[244,4,98],"40/99292":[335,3,98],"2/72429":[91,4,98],"2/92893":[45,4,99],"2/92860":[40,0,99],"9/25271":[309,7,99],"2/72425":[82,5,99],"2/53856":[121,3,99],"2/24":[270,4,100],"2/18591":[203,4,100],"2/64836":[106,4,100],"2/64843":[105,5,100],"2/92895":[48,3,100,2],"2/109":[292,2,100],"2/28739":[185,6,102],"2/8":[256,4,102],"2/92883":[44,1,102],"40/99301":[333,3,103],"2/7164":[247,7,103],"2/85970":[64,3,44],"2/50050":[123,0,104],"2/100689":[19,6,104],"2/28727":[172,1,105],"2/85965":[68,1,105],"2/12725":[236,3,105],"2/36690":[159,4,106,2],"2/16":[260,1,106],"2/7121":[277,0,107],"2/50054":[123,7,107],"2/88154":[55,6,107],"2/32452":[169,1,107],"2/18593":[206,7,107],"2/24907":[195,6,108],"2/72430":[91,2,108],"2/88151":[56,6,109],"2/79548":[80,0,49,3],"40/99300":[333,5,110],"2/106220":[2,7,110],"2/13652":[238,6,110],"37/96374":[330,3,110,3],"34/68610":[319,4,110],"2/88141":[52,4,110],"2/42":[286,4,111],"2/88174":[63,5,111,2],"2/106202":[7,6,112],"2/79059":[79,7,113],"2/88130":[59,6,113],"2/100655":[16,7,113],"2/88149":[54,2,113],"2/21":[262,0,113],"2/53852":[118,2,113],"2/72440":[83,7,113],"37/96382":[330,3,113,3],"2/28704":[190,2,114],"2/99219":[32,2,99,2],"37/96373":[330,4,114,2],"2/41820":[144,1,114],"2/92866":[41,3,114],"2/16022":[212,2,114],"7/21579":[304,7,115],"40/99309":[331,2,56,5],"40/99282":[334,6,116],"2/31":[276,2,116],"2/30":[273,0,116],"2/99221":[32,6,101],"2/28743":[168,2,116],"2/12794":[229,6,118],"2/92870":[47,5,58],"2/68346":[96,1,118],"2/12746":[232,7,118],"2/33":[274,2,119],"2/6609":[247,7,119],"2/72452":[90,7,120],"40/99285":[333,4,121],"2/99218":[33,5,121],"2/50052":[123,5,121],"2/17":[266,5,121],"2/46530":[135,2,122],"2/88147":[53,5,122],"2/7186":[263,5,63],"2/79058":[79,5,123],"2/25":[270,5,123],"2/80025":[80,3,63],"9/25277":[310,1,123],"7/21592":[306,6,124],"2/6599":[249,0,125],"7/21578":[304,0,125],"2/50051":[122,3,92],"34/68601":[317,5,126,3],"40/99290":[333,1,126,2],"40/99304":[333,0,126,3],"2/92885":[45,6,127],"2/20":[262,2,127],"2/28738":[185,7,127],"34/68612":[319,3,127],"2/95803":[34,5,114],"2/55770":[116,5,128,3],"2/43":[285,7,128],"2/106205":[3,5,129,2],"7/21572":[302,7,129],"2/12791":[228,1,129],"2/92869":[49,1,130],"2/88139":[51,6,85],"2/106212":[8,7,130,2],"2/72424":[82,2,131],"36/84103":[323,7,131,2],"2/55785":[113,2,131],"2/17223":[234,4,131],"2/28734":[188,3,132],"2/72759":[84,5,133],"2/41828":[143,3,133],"2/36696":[155,2,133],"2/46524":[139,7,134],"2/101":[281,2,134],"2/41833":[150,5,134],"36/84119":[325,2,134,3],"2/92865":[48,6,134],"2/36677":[163,7,134],"2/28748":[192,5,135],"2/12711":[229,4,135],"2/36703":[165,2,136],"2/46520":[132,5,77],"2/88156":[57,4,137],"2/41831":[151,7,137],"2/55776":[125,2,137],"2/92892":[38,0,77],"2/12715":[221,4,137],"2/12788":[221,3,137],"2/106":[295,2,137],"2/10":[257,5,138],"2/88132":[59,1,138],"2/100641":[11,6,139],"2/68339":[96,6,140],"2/46526":[139,2,140],"2/64830":[99,5,80],"9/25270":[312,5,140],"2/39":[288,3,141],"40/99281":[334,3,141],"2/106207":[3,3,141,2],"2/82562":[74,0,141],"2/29":[277,1,141],"2/106183":[2,6,141],"2/72414":[81,1,82],"2/9":[255,7,142],"2/88142":[52,7,142,2],"2/88171":[63,7,142],"2/9778":[281,3,142],"2/88121":[58,6,82],"36/84118":[325,4,143],"2/7173":[282,2,143],"2/88131":[60,3,144],"2/41818":[146,4,144],"2/72428":[84,7,144],"2/28707":[168,7,144],"2/85981":[66,7,145],"2/88136":[58,0,86],"7/21576":[303,3,146],"2/100701":[14,1,121],"2/46527":[140,4,146,2],"2/92871":[47,7,86],"34/68613":[319,0,147,2],"2/92879":[48,0,148],"2/20369":[210,6,148],"2/32451":[169,5,149],"2/12735":[242,4,149],"7/21585":[305,1,149],"2/82568":[74,6,150],"2/100678":[21,5,150],"2/64832":[109,3,150],"2/14":[260,3,151],"2/63738":[131,2,151],"2/16024":[209,7,91],"2/79514":[80,6,92,2],"40/99311":[331,2,92,5],"2/36684":[162,4,93],"2/72443":[93,2,153,2],"2/28718":[175,3,153],"2/85967":[69,6,153],"2/6596":[246,5,154],"9/25269":[313,4,154],"2/37":[276,6,154],"2/41840":[146,1,155],"37/96372":[329,2,155,2],"2/16014":[213,0,155],"2/111":[299,3,155],"2/55772":[116,1,155],"2/28753":[186,6,155],"34/68608":[320,1,156],"2/88153":[56,7,156],"9/25266":[315,2,156],"2/106191":[6,6,157],"2/32":[277,5,157],"2/100688":[9,5,97,2],"2/72421":[87,1,157],"2/22":[271,4,157],"2/28720":[173,6,157,2],"2/28729":[181,0,158],"2/35":[282,4,158],"2/100693":[29,1,158],"9/25274":[309,2,158],"2/47990":[242,1,159],"2/72439":[94,7,159],"2/41837":[149,6,159,2],"2/36697":[154,6,159],"2/85971":[70,6,159],"2/92881":[44,4,159],"2/100681":[28,4,99],"2/100667":[20,4,160],"34/68605":[321,5,160],"2/18":[265,7,160],"2/6600":[247,3,160],"2/18048":[290,3,160],"2/85976":[65,7,161],"2/64826":[98,2,161],"2/100683":[9,3,101],"2/36698":[159,1,162],"36/84108":[324,1,162,2],"2/28726":[172,5,162],"2/36687":[160,7,103],"2/12719":[221,1,163],"2/85975":[65,5,163],"37/96383":[330,3,164,3],"2/88172":[63,5,164,2],"2/88177":[56,3,164],"2/88138":[59,0,164],"2/80036":[80,2,105,3],"2/82570":[73,0,166],"2/7190":[280,3,166],"2/36694":[155,5,166],"2/92878":[48,7,166],"7/21591":[307,0,167],"2/55764":[129,2,108],"2/72448":[85,1,108],"2/46521":[132,0,108],"2/88143":[52,7,168,2],"2/106193":[5,5,169],"2/24910":[200,1,169],"2/6540":[246,7,169],"2/107":[294,4,170],"2/28744":[186,7,171],"2/55766":[115,2,111],"2/28709":[169,3,171],"2/95782":[35,7,171],"2/88150":[53,7,171],"2/100694":[29,0,171,2],"2/937":[298,6,172],"2/36683":[165,2,172],"40/99303":[333,7,173,3],"2/12696":[230,6,173],"2/41827":[143,6,173],"2/28702":[180,0,113],"2/18599":[207,6,174],"2/100645":[30,1,174],"2/50040":[127,6,114],"9/25267":[312,0,175],"2/6594":[246,2,175],"2/36674":[164,2,175],"2/46514":[139,4,176],"2/41826":[152,7,177],"2/64824":[101,7,177],"2/85964":[68,5,177],"2/15":[267,7,178],"2/100664":[18,4,118],"2/41838":[149,6,178,2],"2/72441":[90,2,178],"2/28747":[187,3,178],"37/96381":[330,2,179],"2/55761":[124,2,179],"2/28717":[174,4,119],"2/36675":[154,0,180],"2/100653":[15,5,180],"34/68611":[321,3,180],"2/12716":[224,6,180],"2/79544":[79,3,181],"2/95794":[271,7,181],"2/106188":[6,7,181],"2/16030":[210,7,181],"2/100644":[23,5,182],"2/28725":[171,1,182],"7/21588":[307,4,182],"2/53860":[121,7,182],"2/41832":[150,6,182],"2/16027":[210,5,183],"2/36701":[157,0,184],"2/23":[269,0,125],"40/99305":[333,0,185,3],"2/28711":[168,4,186],"2/100680":[30,5,186],"2/54":[300,7,186],"2/6606":[249,4,186],"2/28724":[171,5,186],"2/55779":[112,5,156],"2/64848":[103,4,187],"2/36695":[155,3,187],"2/7092":[262,7,187],"2/55763":[131,2,187],"2/72454":[92,3,128],"2/92877":[42,2,193],"2/28754":[180,5,128],"2/41829":[148,6,190],"2/106204":[3,7,190],"2/88159":[57,5,190],"2/50042":[128,7,190],"2/88163":[63,3,191,2],"2/19":[261,1,192],"2/48":[296,3,192],"2/46519":[132,7,132],"2/6538":[244,1,192],"2/92859":[41,4,193],"2/7220":[293,1,134],"2/85980":[66,1,194,2],"2/50043":[127,3,134,2],"2/41830":[148,1,195],"2/64846":[103,6,195],"2/64840":[106,6,195],"2/55775":[126,3,196],"2/92864":[49,5,196],"2/28701":[178,1,136],"2/55780":[112,3,166],"40/99293":[341,7,196],"2/88157":[57,0,197],"7/21581":[304,2,197],"2/26445":[194,6,198],"2/12718":[221,7,198],"2/12740":[238,1,198],"2/85961":[67,0,198],"2/7201":[255,5,198],"2/100656":[14,0,139],"2/106206":[3,5,199,2],"2/46517":[135,5,199],"2/92880":[46,4,200],"2/41839":[146,6,201],"2/85974":[65,4,201],"2/85978":[66,4,201],"40/99291":[333,7,202,3],"7/21583":[305,7,202],"2/7215":[300,2,202],"2/79050":[91,7,203],"2/68340":[96,6,203],"2/41822":[143,5,205],"2/28757":[176,2,205],"40/99312":[331,2,145,5],"2/92":[299,0,205],"2/100672":[27,0,206],"2/88140":[51,1,161],"2/64834":[109,6,206],"2/72417":[83,5,207],"2/34":[282,7,207],"2/50053":[123,6,207,3],"2/79546":[80,0,147,3],"2/36681":[163,4,207],"2/92889":[41,1,207],"2/41694":[166,2,208],"2/28756":[175,4,208],"7/21577":[303,2,208],"2/73159":[94,4,208],"7/21582":[304,4,209],"2/28699":[171,6,209],"2/55778":[111,5,209],"2/64833":[109,4,210],"2/85968":[69,5,210,2],"2/36676":[160,1,150],"2/12724":[234,7,211],"40/99284":[332,7,264],"2/55774":[113,5,212],"36/84105":[324,3,212],"2/95799":[34,3,153],"2/72413":[94,2,213],"2/36680":[162,1,154],"2/28723":[170,5,154],"2/28733":[189,2,214],"2/106189":[6,0,214],"2/7206":[258,5,215],"2/110":[281,6,215],"2/28752":[189,2,215],"2/116":[261,7,215],"2/7157":[264,7,216],"2/99222":[32,2,202,2],"2/104":[298,4,218],"2/100677":[22,7,219,2],"2/72758":[86,3,219],"2/7114":[288,1,219],"2/88166":[62,4,219,2],"2/82569":[73,5,219],"2/27":[270,7,220],"2/72760":[84,0,220],"2/85973":[70,0,221],"2/50072":[130,6,222],"2/108":[292,4,222],"9/25275":[310,4,222],"2/100673":[22,5,330],"2/106187":[5,4,280],"2/92876":[44,2,225],"2/64829":[101,4,226],"2/50069":[123,2,226],"2/88128":[52,7,226],"2/98500":[35,7,227],"2/50066":[126,5,228],"2/53870":[120,6,228,2],"2/41835":[150,2,228],"2/94":[298,0,229],"2/99220":[32,7,214],"37/96376":[330,1,230],"7/21574":[303,4,230],"2/28714":[175,6,231],"2/41821":[145,4,232],"2/85972":[70,4,233],"2/13669":[222,6,235],"2/92872":[47,1,182],"2/28703":[181,5,235],"2/72455":[92,1,176],"2/15944":[217,0,236],"2/53868":[121,4,237],"2/92875":[48,5,237],"36/84111":[324,0,238],"2/79053":[75,5,202],"2/53859":[121,0,238],"2/88169":[61,5,179],"2/72415":[83,2,239],"2/46528":[140,5,240],"2/88133":[58,4,180],"2/12778":[242,2,240],"2/106190":[0,1,180],"2/41834":[150,0,241],"2/28716":[176,3,241],"2/53865":[117,2,181],"2/28746":[185,1,314],"7/21590":[307,6,242,2],"2/55784":[125,1,242],"2/46513":[136,0,242],"2/15947":[216,2,242],"2/106201":[6,3,283],"2/50031":[138,7,244],"2/15951":[218,3,244],"2/50067":[130,0,244],"37/96384":[328,6,244],"2/105":[293,2,184],"40/99306":[333,0,245,3],"2/7":[258,6,245],"2/64838":[104,7,186],"2/12784":[235,4,246],"2/72419":[85,4,186],"2/18586":[201,2,187],"2/100687":[9,2,187],"2/82563":[74,3,247],"2/82557":[73,2,247],"2/28731":[184,3,247],"2/88161":[63,4,248,3],"2/72431":[89,3,248],"2/79482":[77,7,249],"2/7149":[260,4,249],"40/99297":[340,7,189],"2/13670":[220,2,189],"2/53":[283,2,249],"2/7137":[260,5,250],"34/68603":[317,7,250],"2/50064":[123,4,250],"2/46531":[139,7,250],"2/46516":[136,4,250],"2/28713":[175,7,251],"2/3":[253,4,252],"2/92891":[41,7,385],"2/88146":[54,4,254],"2/44":[286,1,254],"2/50070":[126,6,256],"2/53848":[117,1,196],"2/36689":[159,4,256,2],"2/55769":[116,5,257,3],"2/28700":[192,4,257],"2/36705":[155,2,258],"2/72436":[90,0,259],"2/52":[282,5,259],"2/72420":[82,4,262],"2/28751":[192,1,262],"2/95793":[271,0,263],"2/88167":[63,1,263],"2/100686":[9,0,204],"2/64841":[105,6,265],"2/79055":[76,6,266],"2/88155":[57,3,266],"2/106216":[8,3,267],"2/16020":[211,1,267],"2/53864":[120,3,267],"2/46532":[140,3,268],"2/88170":[63,6,351],"2/100662":[13,2,269],"2/28712":[177,1,270],"2/28750":[192,3,270],"2/50044":[127,2,210,3],"2/100707":[18,2,211],"2/28730":[180,2,212],"2/100679":[17,0,351],"2/79387":[89,6,294],"2/79057":[76,3,272],"2/64825":[102,1,272],"2/72442":[90,6,273],"40/99294":[340,4,214],"2/36691":[158,1,274],"2/100669":[27,6,274],"37/96366":[328,1,274],"2/26":[270,5,275],"2/68345":[96,2,275,3],"2/41825":[158,7,277],"2/106211":[8,6,277],"2/36702":[155,0,279],"2/53851":[120,6,279,2],"2/106209":[7,2,280],"2/7210":[266,5,280],"2/28722":[170,4,221],"2/82564":[74,5,281,2],"40/99310":[331,2,222,5],"2/80035":[80,7,222,6],"2/53857":[121,2,282],"2/85960":[67,1,282],"2/46522":[135,1,282],"2/36679":[166,6,283],"2/98499":[186,0,284],"2/36":[276,5,284],"2/36700":[155,4,285],"2/80033":[80,7,226,6],"2/100684":[15,1,287],"2/95800":[34,7,236],"2/72435":[90,5,289],"2/64842":[102,0,290],"36/84104":[323,7,290,2],"36/84112":[324,1,291,2],"2/79543":[79,4,291],"2/46":[286,5,292],"2/92867":[49,5,293],"7/21571":[302,4,294],"2/55762":[131,3,328],"2/18601":[207,5,295],"2/106184":[2,0,295,2],"2/95792":[252,7,296],"2/105872":[15,3,297],"2/85969":[70,3,330],"2/85979":[66,1,298,2],"2/64828":[101,7,314],"2/106213":[8,5,298],"2/79536":[80,2,238,3],"2/50077":[122,6,343],"2/79542":[76,7,298],"2/79545":[76,3,299],"2/92886":[49,7,299],"2/72422":[86,7,303],"2/72433":[89,2,364],"2/49":[299,4,304],"2/100649":[10,3,245],"2/106208":[3,3,305,2],"2/28719":[173,7,305],"2/100647":[11,5,305],"2/88137":[60,7,306],"2/88122":[51,0,262],"2/41824":[152,5,307],"7/21587":[305,5,307,2],"2/88162":[61,4,327],"2/79540":[80,6,248,2],"2/72445":[94,5,309],"2/55760":[116,7,309],"2/100652":[12,0,310,2],"2/55781":[114,0,312],"2/88168":[61,1,254],"37/96367":[330,4,314,2],"2/68347":[118,3,315],"2/53866":[117,3,255,2],"2/79051":[91,6,316],"2/53869":[118,1,464],"37/96369":[329,6,317],"2/92874":[49,6,317],"2/12720":[221,2,318],"2/50041":[128,2,318],"2/50073":[130,5,318],"2/10009":[261,4,319],"2/72444":[81,2,262],"2/79052":[75,4,272],"2/100658":[19,5,321],"2/50062":[122,5,355],"40/99296":[341,1,326],"2/81381":[76,4,327,2],"2/72449":[85,3,268],"2/73160":[86,6,329],"2/28710":[167,4,269],"2/28755":[175,1,330],"2/50038":[128,3,331],"2/28740":[184,7,339],"2/88144":[50,5,387],"2/88164":[63,3,334,2],"2/72437":[90,3,336],"2/72453":[88,2,276],"2/66770":[289,6,336],"40/99295":[341,0,339],"9/25273":[314,5,339],"2/55773":[130,2,339],"34/68600":[318,5,462],"2/100704":[9,5,280,2],"2/82575":[91,5,341],"2/1748":[272,5,281],"2/36688":[160,5,281],"2/55767":[116,6,342],"7/21586":[304,3,479],"2/36682":[159,2,345],"2/85962":[69,4,369],"2/72446":[90,4,347],"2/64835":[99,0,288],"2/50036":[127,3,288,2],"2/88145":[53,6,461],"36/84117":[325,2,353,3],"2/55777":[111,6,395],"2/85959":[68,3,405],"2/46533":[136,3,356],"2/92426":[62,5,474],"2/46523":[139,6,386],"2/53853":[120,4,361],"2/79523":[80,7,301,6],"2/100657":[15,7,364],"2/50065":[130,0,364,2],"2/79539":[80,4,304],"2/79319":[80,3,306],"36/84109":[325,3,366,3],"2/82561":[71,2,308],"2/53862":[120,7,370,2],"2/106200":[0,3,311],"2/50063":[128,1,372],"2/36704":[158,6,373],"2/100642":[19,5,373],"2/52029":[127,2,314,3],"2/107298":[8,7,374,2],"2/28742":[178,3,317],"2/100697":[17,4,379],"2/50075":[130,0,379,2],"2/28":[269,5,320],"2/100696":[10,1,321],"2/73161":[83,7,381],"2/28741":[178,2,322],"2/100682":[9,1,322],"2/95802":[37,7,383],"2/50046":[131,5,383],"2/96":[298,1,385],"2/50037":[127,2,328,3],"2/56792":[130,1,388],"2/38":[103,2,388],"2/106217":[4,4,460],"2/106195":[5,0,391,4],"2/50068":[124,6,391],"34/68599":[317,5,393,3],"2/106185":[2,0,393,2],"2/28706":[169,0,395],"2/53863":[120,7,396,2],"2/50061":[123,6,397,3],"2/18584":[202,2,397],"2/41817":[150,2,397],"2/53855":[111,7,532],"2/100666":[18,6,441],"2/53849":[120,5,424,2],"2/85957":[67,3,400],"2/81383":[91,6,400],"2/77772":[86,3,410],"2/85963":[67,7,408],"36/84114":[324,2,526,2],"2/106180":[2,7,405],"2/106210":[7,3,426],"2/88134":[58,5,351],"2/105012":[13,6,471],"2/106203":[3,6,412],"2/41823":[152,4,416],"2/50076":[124,5,607],"36/84107":[323,1,419],"2/36686":[161,0,423],"2/68342":[95,2,429],"2/46534":[150,7,428],"2/50060":[129,5,432],"2/28705":[178,6,371],"2/82571":[72,7,431],"36/84120":[325,3,431,3],"2/72447":[85,2,372],"2/79060":[78,7,372],"2/100706":[18,5,374],"2/100660":[18,3,404],"40/99298":[340,6,378],"2/97":[281,3,439],"2/100":[283,5,439],"2/100665":[13,0,440],"2/82560":[71,1,380],"2/7218":[298,4,443],"2/100643":[20,5,443],"2/6604":[245,3,443],"2/82567":[71,5,522],"2/88165":[62,4,444,2],"2/119":[288,2,445],"2/79541":[80,7,387,6],"2/55765":[115,5,506],"2/88160":[63,4,451,3],"40/99308":[331,2,393,5],"2/50057":[123,0,455],"7/21573":[302,1,457],"2/53871":[120,5,459,2],"2/88129":[57,7,460],"2/68344":[96,2,464,3],"2/88123":[63,2,466],"2/72412":[93,2,467,2],"2/82577":[74,5,468],"2/79549":[80,7,408,6],"2/68343":[96,2,471,3],"2/100705":[19,5,471],"2/53850":[117,3,416,2],"36/84113":[324,2,478,2],"2/88176":[58,6,420],"2/50071":[123,1,492],"2/36685":[161,1,493],"2/64850":[276,7,494],"2/50056":[122,0,511],"2/53854":[124,0,495],"2/50058":[123,7,496],"2/36692":[155,7,500],"2/72418":[87,2,735],"2/100663":[18,5,445],"2/82565":[72,5,507],"2/100685":[13,7,731],"40/99287":[338,7,508],"2/51964":[123,6,510,3],"40/99299":[340,0,453],"2/55771":[116,4,545],"2/46515":[148,0,522],"2/82574":[74,1,599],"2/80846":[80,1,465,2],"2/85958":[67,3,527],"2/106196":[5,7,528,2],"36/84121":[325,3,528,3],"2/82558":[73,1,544],"2/82572":[88,5,639],"37/96380":[328,2,708],"2/79538":[80,2,488,3],"2/88135":[60,5,655],"2/50035":[129,6,643],"2/56363":[128,0,567],"9/25272":[309,6,584],"2/106186":[5,6,660],"36/84116":[325,2,572,3],"2/72456":[83,4,573],"2/50032":[138,1,578],"2/53867":[120,5,584],"2/106197":[5,0,586,4],"37/96368":[329,5,614],"2/100650":[15,6,651],"2/82573":[71,0,731],"2/82559":[87,7,788],"36/84115":[323,0,633],"2/106218":[4,3,557],"2/106219":[8,2,622,3],"2/100699":[22,6,650],"40/99307":[341,2,625],"2/79550":[80,1,579,2],"2/79295":[80,0,617,3],"2/79512":[79,1,711],"7/21594":[307,1,734],"2/50034":[96,7,746],"2/106198":[5,0,782,4],"2/50033":[96,7,812],"2/106199":[5,7,844,2],"2/80030":[79,0,1232],"2/18667":[203,0,930],"7/21593":[303,0,939],"2/100646":[12,5,1010],"2/82576":[74,5,1049,2],"2/80040":[80,7,1073,6],"2/85349":[71,6,1986]};
  const waypointDirections=['北','北東','東','南東','南','南西','西','北西','近く'];
+ const landingRadius111=40;
+ const isTravel111=p=>p?.kind==='w'&&(p.label===3||p.label===2||p.label===154);
+ const atTravel111=(here,w)=>isTravel111(w)&&sameLevel(here,w)&&display70(here,w)<=landingRadius111;
  const kindIndex=w=>w.label===154?2:w.label===2?1:0;
  const warpKind=w=>['ワープポイント','七天神像','秘境'][kindIndex(w)];
  function describeWarp(w){
@@ -2641,7 +1479,7 @@ function createWorld(restart,pause,isLocked,setFollow){
   const crossing=from&&!change&&direct<=ride+180?crossing110(from,p):0;
   const extra=from&&!change?detour110(from,p,len(from,p)):0;
   const walk=split&&enabled&&best?.via?Infinity:direct+Math.max(extra,crossing*.85)*scale;
-  const via=ride<walk&&!atGate&&!(sameLevel(from,best.via)&&display70(from,best.via)<=12)?best.via:null;
+  const via=ride<walk&&!atGate&&!atTravel111(from,best.via)?best.via:null;
   const foot=Number.isFinite(walk)?walk/scale:sameShip?len(from,p)+50:atGate?len(from,p):2000;
   return {p,via,change,entry109:!!best&&!best.via&&(!from||change),auto109:enabled,candidate109:!from&&!!via,
    splitFrom110:split?last:null,saved109:via&&!split&&Number.isFinite(direct)?Math.max(0,Math.floor((direct-ride)/speed109)):0,
@@ -2661,7 +1499,7 @@ function createWorld(restart,pause,isLocked,setFollow){
  function activeVia109(p){
   if(!p||!plan)return null;
   const row=plan.manual||nextStop();
-  return row?.p===p&&pending(row)&&row.via!==p?row.via:null
+  return row?.p===p&&pending(row)&&row.via!==p&&!atTravel111(position109(),row.via)?row.via:null
  }
  // Only the destination owns progress. Landing on the intermediate point
  // switches guidance to walking; the pin must never count as a collection.
@@ -4563,7 +3401,7 @@ function createWorld(restart,pause,isLocked,setFollow){
   const root20=ui?ui.dashboard:drive;
   root20.classList.toggle('warp20',!!via);
   root20.querySelector(ui?'#dnWide+label':'.dnHead b').textContent=via?'移動先':ui?'全体':'全体ルート';
-  const distance=same?len(fix,goal):null;
+  const distance=same?display70(fix,goal):null;
   const sector=same?(Math.round(Math.atan2(goal.x-fix.x,fix.y-goal.y)*4/Math.PI)+8)%8:null;
   driveMap(node('dnWide'),false,fix,goal,via);
   driveMap(node('dnNear'),true,fix,goal,via);
@@ -4586,10 +3424,11 @@ function createWorld(restart,pause,isLocked,setFollow){
    node('dnOrient').textContent=warpKind(via)+'周辺';
    node('dnDir').textContent=warpKind(via);
    node('dnArrow').style.visibility='hidden';
-   node('dnDist').textContent=same?metres21(fix,goal):metres21(via,goal);
-   const label=live?'現在地':fix?.estimate||'直前の位置';
+   const end=via===goal,show=end?sameLevel(fix,goal):via.map===goal.map;
+   node('dnDist').textContent=show?metres21(end?fix:via,goal):'';
    node('dnHint').style.whiteSpace='pre-line';
-   node('dnHint').textContent=(same?label+'からの水平距離\nワープ後 '+metres21(via,goal):'ワープ後の水平距離')+(layer20?'\n'+layer20:'');
+   const tag=end?(show?(live?'現在地':'直前の位置')+' → ワープ先':'ワープ先へ移動'):'ワープ先 → 目的地';
+   node('dnHint').textContent=tag+(show?'（水平）':'')+(layer20?'\n'+layer20:'');
    if(!ui)$('dnBasis').textContent=describeWarp(via).text.replace('にある'+warpKind(via),'').replace(/^ワープポイント$/,'移動先')
   }
   if(paused71){
@@ -6223,6 +5062,22 @@ function createWorld(restart,pause,isLocked,setFollow){
   const count20=close20?1+around20(p).length:1;
   if(jumped){legMin20=Infinity;away20=false}
   if(same)legMin20=Math.min(legMin20,d);
+  // Do not demand a stationary character after a teleport. Count tracker
+  // samples, never animation frames. This path only advances a travel stop.
+  if(plan?.kind==='saved80'&&row&&pending(row)&&atTravel111(here,p)){
+   transfer=heldWarp=null;pinWarp.remove();
+   if(lastCheck?.warp111||scopeOwner!==Journal.scope()||document.querySelector('dialog[open]')){
+    nearAt=null;renderTurn(name,lastCheck?.warp111?'次の経由地へ移動してね':'到着の判定を一時停止中');return
+   }
+   const stamp=playerPosition.at;
+   if(nearAt?.warp111!==row||nearAt.scope!==scopeOwner||stamp<nearAt.last||stamp-nearAt.last>1750){
+    nearAt={warp111:row,scope:scopeOwner,last:stamp}
+   }else if(stamp>nearAt.last){
+    lastCheck={here,owner,scope:scopeOwner,warp111:true};
+    pass102(p);schedule();return
+   }
+   renderTurn(name,warpKind(p)+'の近く ・ 到着を確認中');return
+  }
   const radius84=owner?(p.kind==='m'?18:13):10;
   if(same&&meters70<radius84&&!stay){
    transfer=null;
@@ -6264,7 +5119,7 @@ function createWorld(restart,pause,isLocked,setFollow){
   const sector=(Math.round(Math.atan2(p.x-here.x,here.y-p.y)*4/Math.PI)+8)%8;
   const dir=mapWords[sector];
   const approx=distances.reduce((a,b)=>Math.abs(b-meters70)<Math.abs(a-meters70)?b:a);
-  const walkKeys=talk70.value==='short'?['mapDir'+sector]:['mapDir'+sector,'dist'+approx];
+  const walkKeys=talk70.value==='short'||Math.abs(approx-meters70)>Math.max(5,meters70*.08)?['mapDir'+sector]:['mapDir'+sector,'dist'+approx];
   if(jumped&&talk70.value==='full'&&transfer?.via&&sameLevel(transfer.via,here)&&len(transfer.via,here)<60)walkKeys.unshift('warpDone70');
   const direct=dir+'へ　水平距離 '+metres21(here,p);
   let via=row?.via||null;
@@ -6294,7 +5149,7 @@ function createWorld(restart,pause,isLocked,setFollow){
     renderTurn(name,msg);speakTurn(p.key+'/entry','floor',msg,['floor20'],true);return
    }
   }
-  if(heldWarp&&sameLevel(heldWarp,here)&&len(here,heldWarp)<45)via=null;
+  if(atTravel111(here,via)||heldWarp&&sameLevel(heldWarp,here)&&len(here,heldWarp)<45)via=null;
   const warp=via&&(row?.auto109||!same||len(here,via)>42&&d>len(via,p)+50);
   let state,msg,keys;
   if(!same||warp){
@@ -6321,7 +5176,10 @@ function createWorld(restart,pause,isLocked,setFollow){
     if(said===id)nearKey20=p.key
    }
   }
-  if(transfer)msg+='　'+(here.map===p.map?'現在地から '+metres21(here,p)+' ・ ':'')+'ワープ後 '+metres21(via,p);
+  if(transfer){
+   if(via===p){if(same)msg+='　現在地から水平 '+metres21(here,p)}
+   else if(via.map===p.map)msg+='　ワープ先から目的地まで水平 '+metres21(via,p)
+  }
   if(state==='walk'&&!close20&&ground110(p,row))msg+='　'+ground110(p,row);
   if(!close20||state!=='walk')renderTurn(name,msg);
   if(transfer)showPin();else pinWarp.remove();
@@ -6736,7 +5594,7 @@ function battle(n,old,entry,at=Date.now(),via){
  prev.via=via;prev.v=entry.v;prev.actual=entry.actual
 }
 function loadScope(scope,recenter=true){
- lab91.end97();lab91.resetLive();current=scope;Terrain.switchTo();rewards?.restoreMode();catalog.set(id(),current);page=20;
+ current=scope;Terrain.switchTo();rewards?.restoreMode();catalog.set(id(),current);page=20;
  state=structuredClone(scope.artifacts);switchRoute(state.extended);done=new Set(state.ids);cur=P.find(p=>p.id===state.last)||P[0];all=!!state.all||!cur.order;layer=cur.floor||-1;
  options();dayCheck();render();mora?.reloadLog(scope.mobs);
  if(recenter&&!isMora&&!atlasMode)focusPoint(cur);else persist();if(atlasMode)worldUI.sync();
@@ -7304,7 +6162,7 @@ return {canvas:C,schedule,size,align,reference,targets:()=>D.spots,logged:id=>!!
   box.style.top=Math.max(top+2,Math.min(h-box.offsetHeight-6,spot?.[1]??(compact?top+5:rect.top+72)))+'px'
  }
  function end(){
-  lab91.end97();unarm();displayType='';castTitle.textContent='⠿　ゲーム映像';clearTracking(true);++seq;const s=stream;stream=null;drag=spot=null;
+  unarm();displayType='';castTitle.textContent='⠿　ゲーム映像';clearTracking(true);++seq;const s=stream;stream=null;drag=spot=null;
   if(s)s.getTracks().forEach(t=>t.stop());
   video.srcObject=null;box.hidden=true;video.hidden=false;$('castFold').textContent='畳む';
   toggle.setAttribute('aria-pressed','false');toggle.querySelector('span').textContent='画面共有';toggle.setAttribute('aria-label','画面共有');toggle.title='画面共有';toggle.disabled=false;layout()
@@ -11217,7 +10075,7 @@ $('reacquire').onclick=()=>{
  discardFrame=busy;awaitFresh=true;clearPos();miss=0;guess=null;following(true);
  signal('現在地を再探索中…');if(!busy)scheduleSample(0)
 };
-function clearTracking(full=false){lab91.resetLive();
+function clearTracking(full=false){
  correction90.clear();$('open90').hidden=true;if($('panel90').open)$('panel90').close();
  mapGate.reset();
  recentFix=null;
@@ -11361,7 +10219,7 @@ let reader=null,nextRead=0,watch=0,lastArrival=0,videoTime=-1,videoCount=-1;
 let flow='待機中',lastMode='',measured=0;
 function feedLabel(t){
  if(flow===t&&$('feedState').textContent)return;
- flow=t;$('feedState').textContent=t+' ・ v0.9.15'
+ flow=t;$('feedState').textContent=t+' ・ v0.9.16'
 }
 function stopReader(){
  const old=reader;reader=null;
@@ -11386,11 +10244,6 @@ function acceptFrame(source,method){
  if(atlasMode&&survey90.active){
   if(busy)discardFrame=true;
   survey90.read(source,active82,now);scheduleSample(125);return
- }
- if(atlasMode&&!fixPanel.open&&!config.open&&lab91.capture(source,active82,now)){
-  if(busy)discardFrame=true;
-  if(playerPosition||prior||lock){clearPos();awaitFresh=true}
-  signal('聖遺物を評価中 ・ 地図に戻ると追従を再開');scheduleSample(140);return
  }
  if(atlasMode&&!fixPanel.open&&!config.open&&mapGate.check(source,now)){
   correction90.menu();
@@ -11614,7 +10467,7 @@ $('atlasTab').onclick=()=>{
  isMora=false;atlasMode=true;$('app').hidden=$('moraHost').hidden=true;$('atlas').hidden=false;
  $('atlasTab').setAttribute('aria-pressed','true');$('rewardBadge').hidden=true;
  if(!mora)mora=makeMora(selectedChanged,()=>{});
- document.title='テイワットナビゲーション 0.9.15 β ｜ 全域マップ';worldUI.sync();worldUI.size();spot=null;layout();
+ document.title='テイワットナビゲーション 0.9.16 β ｜ 全域マップ';worldUI.sync();worldUI.size();spot=null;layout();
  signal('全域 ・ 回転対応 ・ 追従中は中央固定')
 };
 window.addEventListener('resize',layout);
@@ -11643,11 +10496,11 @@ window.progress98?.(93);
  const app=window.navApp81,el=id=>document.getElementById(id),panel=el('pwa81');
  if(!app){el('add81').hidden=true;return}
  const install=el('install81'),offline=el('offline81'),note=el('note81');
- const base=new URL('./',location.href),files=['./','map98.webmanifest','airu98-192.png','airu98-512.png','airu98-180.png','teyvat-091.js?v=18'].map(f=>new URL(f,base).href);
+ const base=new URL('./',location.href),files=['./','map98.webmanifest','airu98-192.png','airu98-512.png','airu98-180.png','teyvat-091.js?v=19'].map(f=>new URL(f,base).href);
  const cacheName='teyvat-navi-081-offline';
  app.refresh=()=>{
   const installed=app.standalone()||app.installed;
-  el('device81').textContent='v0.9.15 β 軽量版　・　'+(app.standalone()?'アプリで起動中':installed?'追加しました':'ブラウザで使用中');
+  el('device81').textContent='v0.9.16 β 軽量版　・　'+(app.standalone()?'アプリで起動中':installed?'追加しました':'ブラウザで使用中');
   install.hidden=installed||!app.prompt;
   el('how81').textContent=installed?'アイルのアイコンから起動できます。更新はオンラインで開き直すと反映されます。':
    app.prompt?'専用ウィンドウで地図を開けます。Windows用の実行ファイルは不要です。':
@@ -11684,6 +10537,7 @@ window.progress98?.(93);
   const prior89=new URL('teyvat-089.js',base).href;
   const prior90=new URL('teyvat-090.js',base).href;
   const prior91=new URL('teyvat-091.js',base).href;
+  const prior111=new URL('teyvat-091.js?v=18',base).href;
   const prior110=new URL('teyvat-091.js?v=17',base).href;
   const prior109=new URL('teyvat-091.js?v=16',base).href;
   const prior108=new URL('teyvat-091.js?v=15',base).href;
@@ -11700,9 +10554,9 @@ window.progress98?.(93);
   const prior95=new URL('teyvat-091.js?v=4',base).href;
   const prior93=new URL('teyvat-091.js?v=3',base).href;
   const prior92=new URL('teyvat-091.js?v=2',base).href;
-  if(await cache.match(prior110)||await cache.match(prior109)||await cache.match(prior108)||await cache.match(prior107)||await cache.match(prior106)||await cache.match(prior105)||await cache.match(prior104)||await cache.match(prior103)||await cache.match(prior102)||await cache.match(prior99)||await cache.match(prior98)||await cache.match(prior97)||await cache.match(prior96)||await cache.match(prior95)||await cache.match(prior93)||await cache.match(prior92)||await cache.match(prior91)||await cache.match(prior90)||await cache.match(prior89)||await cache.match(prior88)||await cache.match(prior87)||await cache.match(legacy)||await cache.match(prior83)||await cache.match(prior84)||await cache.match(prior86)){
+  if(await cache.match(prior111)||await cache.match(prior110)||await cache.match(prior109)||await cache.match(prior108)||await cache.match(prior107)||await cache.match(prior106)||await cache.match(prior105)||await cache.match(prior104)||await cache.match(prior103)||await cache.match(prior102)||await cache.match(prior99)||await cache.match(prior98)||await cache.match(prior97)||await cache.match(prior96)||await cache.match(prior95)||await cache.match(prior93)||await cache.match(prior92)||await cache.match(prior91)||await cache.match(prior90)||await cache.match(prior89)||await cache.match(prior88)||await cache.match(prior87)||await cache.match(legacy)||await cache.match(prior83)||await cache.match(prior84)||await cache.match(prior86)){
    await cache.addAll(files.map((url,i)=>new Request(url,{cache:'no-cache',referrerPolicy:'no-referrer'})));
-   await cache.delete(legacy);await cache.delete(prior83);await cache.delete(prior84);await cache.delete(prior86);await cache.delete(prior87);await cache.delete(prior88);await cache.delete(prior89);await cache.delete(prior90);await cache.delete(prior91);await cache.delete(prior92);await cache.delete(prior93);await cache.delete(prior95);await cache.delete(prior96);await cache.delete(prior97);await cache.delete(prior98);await cache.delete(prior110);await cache.delete(prior109);await cache.delete(prior108);await cache.delete(prior107);await cache.delete(prior106);await cache.delete(prior105);await cache.delete(prior104);await cache.delete(prior103);await cache.delete(prior102);await cache.delete(prior99);for(const n of ['map93.webmanifest', 'airu93-180.png', 'airu93-192.png', 'airu93-512.png'])await cache.delete(new URL(n,base).href);for(const file of ["manifest.webmanifest", "airu-192.png", "airu-512.png", "apple-touch-icon.png"])await cache.delete(new URL(file,base).href)
+   await cache.delete(legacy);await cache.delete(prior83);await cache.delete(prior84);await cache.delete(prior86);await cache.delete(prior87);await cache.delete(prior88);await cache.delete(prior89);await cache.delete(prior90);await cache.delete(prior91);await cache.delete(prior92);await cache.delete(prior93);await cache.delete(prior95);await cache.delete(prior96);await cache.delete(prior97);await cache.delete(prior98);await cache.delete(prior111);await cache.delete(prior110);await cache.delete(prior109);await cache.delete(prior108);await cache.delete(prior107);await cache.delete(prior106);await cache.delete(prior105);await cache.delete(prior104);await cache.delete(prior103);await cache.delete(prior102);await cache.delete(prior99);for(const n of ['map93.webmanifest', 'airu93-180.png', 'airu93-192.png', 'airu93-512.png'])await cache.delete(new URL(n,base).href);for(const file of ["manifest.webmanifest", "airu-192.png", "airu-512.png", "apple-touch-icon.png"])await cache.delete(new URL(file,base).href)
   }
   return true
  })().catch(()=>false);
