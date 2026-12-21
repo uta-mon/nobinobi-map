@@ -2291,7 +2291,7 @@ const HistoryPlus=(()=>{
  function dashboard(){
   const all=events(),period=$('hubPeriod').value,days=period==='month'?new Date().getDate():Number(period);
   const rows=all.filter(e=>e.at!=null&&e.at>=dayStart(1-days)&&e.at<dayStart(1));
-  $('hubAccount').textContent='テイワットナビゲーション 0.9.9 β　/　'+scope().account+' ・ '+scope().world;
+  $('hubAccount').textContent='テイワットナビゲーション 0.9.10 β　/　'+scope().account+' ・ '+scope().world;
   $('hubReset').value=String(hist().tz);
   const progress=worldUI.currentTour();
   $('hubPlan').textContent=progress.name+'　'+progress.n+' / '+progress.total+(progress.label?'　次は '+progress.label:'　完了');
@@ -2962,11 +2962,29 @@ function createWorld(restart,pause,isLocked,setFollow){
  function write80(kind,value){try{localStorage.setItem('tn80.'+kind+scope80(),JSON.stringify(value));return true}catch{return false}}
  const good80=p=>p&&!p.uncertain&&!singleUse(p)&&!!maps[p.map]?.layers[p.level];
  // The route editor has its own camera. It never changes tracking, pin filters or recovery history.
+ // Keep the full route estimate independent of progress and the player's personal cash history.
+ function cost105(host,points,compact=false){
+  const mobs=points.filter(p=>p.kind==='m'&&!p.trial104&&!singleUse(p));
+  const open=mobs.filter(p=>H.isOpen(p));
+  const value=list=>{
+   const known=list.filter(p=>p.money!=null);
+   if(!known.length)return list.length?'未確認':'0 モラ';
+   return Enemy104.total(known)
+  };
+  host.hidden=!compact&&!mobs.length;
+  host.replaceChildren();
+  const line=document.createElement('strong');
+  line.textContent='参考合計　'+value(mobs);host.append(line);
+  const notes=[],unknown=mobs.filter(p=>p.money==null).length;
+  if(open.length!==mobs.length)notes.push('未討伐 '+value(open));
+  if(unknown)notes.push('未確認 '+unknown+' 地点を除外');
+  if(notes.length){const n=document.createElement('small');n.textContent=notes.join(' ・ ');host.append(n)}
+ }
  const pickEditor102=(()=>{
   const box=$('pickMap102'),world=$('world102'),zone=$('zone102'),floorMenu=$('level102'),query=$('q102'),list=$('results102'),show=$('show102');
   const item=$('kind102'),canvas=$('canvas102'),g=canvas.getContext('2d'),cats=[...box.querySelectorAll('[data-kind]')],add=$('add102');
   let pool;const images=new Map(),symbols=new Map(),pointers=new Map();
-  let current=null,group='l',rows=[],hits=[],cx=0,cy=0,zoom=1,W=0,V=0,frame=0,fitAll=true,lastOwner=null,drag=false,base,oldTap=0;
+  let current=null,rows=[],hits=[],cx=0,cy=0,zoom=1,W=0,V=0,frame=0,fitAll=true,lastOwner=null,drag=false,base,oldTap=0;
   const category=p=>p.kind==='m'?(isLegend(p)?'l':'m'):p.kind==='w'?'w':'i';
   const norm=t=>t.normalize('NFKC').toLowerCase().trim().replace(/^#/,'');
   const label=p=>p.kind==='w'?describeWarp(p).text:p.name;
@@ -3036,10 +3054,10 @@ function createWorld(restart,pause,isLocked,setFollow){
    }
    function text(u,v,t,color='#fff'){g.fillStyle=color;g.font='bold 12px system-ui';g.fillText(t,u,v)}
    const bins=new Map(),inBox=(u,v)=>u>=-16&&u<=W+16&&v>=-16&&v<=V+16;
-   for(const p of rows){
+   for(const p of (contextWarps.length?rows.concat(contextWarps):rows)){
     if(p===current)continue;
     const [u,v]=xy(p);if(!inBox(u,v))continue;
-    const key=Math.floor(u/50)+'/'+Math.floor(v/50);
+    const key=(category(p)==='l'?'l':'o')+Math.floor(u/50)+'/'+Math.floor(v/50);
     if(!bins.has(key))bins.set(key,{a:[],u:0,v:0});
     const b=bins.get(key);b.a.push(p);b.u+=u;b.v+=v
    }
@@ -3047,23 +3065,24 @@ function createWorld(restart,pause,isLocked,setFollow){
    function pin(p,u,v){
     const active=p===current,r=active?20:16;
     if(active){circle(u,v,r+6,'#ffe08b','#133a47');circle(u,v,r+2,'#fff','#fff')}
-    circle(u,v,r,'#def4ee','#113c48');
+    circle(u,v,r,isLegend(p)?'#fff3ce':'#def4ee',isLegend(p)?'#ffca61':'#113c48');
     const im=imageFor('icon'+Enemy104.key(p),Enemy104.image(p));
     if(im?.naturalWidth){g.save();g.beginPath();g.arc(u,v,r,0,Math.PI*2);g.clip();g.drawImage(im,u-r,v-r,r*2,r*2);g.restore()}
     else text(u,v,category(p)==='l'?'伝':kinds[p.kind][0],'#124b50');
     if(order.has(p)){circle(u+12,v-12,12,'#07685e','#fff');text(u+12,v-12,order.get(p))}
     hits.push({a:[p],u,v})
    }
-   for(const b of bins.values()){
+   for(const b of [...bins.values()].sort((a,b)=>Number(isLegend(a.a[0]))-Number(isLegend(b.a[0])))){
     const n=b.a.length,u=b.u/n,v=b.v/n;
     if(n===1){pin(b.a[0],u,v);continue}
-    circle(u,v,17,'#0b4857','#d2f7ed');text(u,v,n>99?'99+':n);hits.push({u,v,a:b.a})
+    circle(u,v,17,isLegend(b.a[0])?'#845619':'#0b4857',isLegend(b.a[0])?'#ffdf8b':'#d2f7ed');text(u,v,n>99?'99+':n);hits.push({u,v,a:b.a})
    }
    for(const [p,n] of order){
     if(p.map!==id||(+floorMenu.value>=0&&p.level!==lev)||p===current)continue;
     const [u,v]=xy(p);if(!inBox(u,v)||hits.some(b=>b.a.length===1&&b.a[0]===p))continue;
     circle(u,v,12,'#0a6b5e','#fff');text(u,v,n);hits.push({u,v,a:[p]})
    }
+   if(pair&&pair.level===current.level&&!rows.includes(pair))pin(pair,...xy(pair));
    if(current)pin(current,...xy(current));
    $('badge102').textContent=notice||(!rows.length?'該当なし ・ 条件を変更してください':fmt(rows.length)+' 地点'+(lev?' ・ '+maps[id].layers[lev].name:'')+(current?'':' ・ 数字で拡大'))
   }
@@ -3071,14 +3090,17 @@ function createWorld(restart,pause,isLocked,setFollow){
    const p=current,idx=items80.indexOf(p);
    $('face102').replaceChildren();if(p)tagImage($('face102'),p);
    $('title102').textContent=p?label(p):'ピンを選んでください';
-   $('meta102').textContent=p?sub(p):'地図や一覧で位置を確認してから追加できます。';
+   $('meta102').textContent=p?sub(p):'種類は複数選べます。地図か一覧でピンを選んでね。';
    $('count102').textContent=items80.length+' 地点';
+   cost105($('budget105'),items80,true);
+   $('undo105').hidden=items80.length<=startLength;
+   nearby=pair||nearby105(p);
+   $('near105').hidden=!nearby;
+   $('near105').textContent=pair?'目標に戻る':approach103(p||{})?'入口のワープを見る':'近くのワープを見る';
+   if(pair)$('meta102').textContent+=' ・ '+pair.name+' への経由候補';
    add.hidden=!p;add.disabled=idx>=0||items80.length>=500;
    add.textContent=idx>=0?'✓ '+(idx+1)+' 番目':items80.length>=500?'上限です':'＋ 追加';
    enqueue()
-  }
-  function setGroup(k){
-   group=k;for(const b of cats)b.setAttribute('aria-pressed',String(b.dataset.kind===group))
   }
   function mapOptions(id){
    world.value=String(id);item.value='';
@@ -3087,24 +3109,74 @@ function createWorld(restart,pause,isLocked,setFollow){
    zone.disabled=zone.length===1;
    floorMenu.replaceChildren(new Option('全階層','-1'),...Object.entries(maps[id].layers).filter(([k,r])=>r).map(([k,r])=>new Option(r.name,k)))
   }
+  const groups=new Set(),catKey=p=>category(p)==='l'?p.key:category(p)+':'+p.label;
+  let pair=null,nearby=null,startLength=0,contextWarps=[];
+  function setGroup(k){
+   groups.clear();groups.add(k);groups.add('w');
+   if(k==='w')groups.add('l');
+   updateButtons()
+  }
+  function updateButtons(){
+   for(const b of cats)b.setAttribute('aria-pressed',String(groups.has(b.dataset.kind)))
+  }
   function filter102(fit=true){
-   current=null;closeList();
-   const q=norm(query.value).replace(/蒼月/g,'霜月'),id=+world.value;
-   const scope=pool.filter(p=>p.map===id&&category(p)===group&&(!zone.value||+zone.value===p.area)&&(+floorMenu.value===-1||+floorMenu.value===p.level));
-   if(item.dataset.key!==[group,id,zone.value,floorMenu.value].join('/')){
-    const labels=new Map();
-    for(const p of scope)labels.set(group==='l'?p.key:p.label,group==='l'?p.name:p.kind==='w'?warpKind(p):WorldData.tags[p.label]||p.name);
-    const options=[...labels].sort((a,b)=>a[1].localeCompare(b[1],'ja'));
-    item.hidden=options.length<2;
-    item.replaceChildren(new Option(group==='l'?'すべての地方伝説':'全種類',''),...options.map(([k,t])=>new Option(t,k)));
-    item.dataset.key=[group,id,zone.value,floorMenu.value].join('/')
+   current=pair=null;closeList();
+   const q=norm(query.value),id=+world.value;
+   const scope=pool.filter(p=>p.map===id&&groups.has(category(p))&&(!zone.value||+zone.value===p.area)&&(+floorMenu.value===-1||+floorMenu.value===p.level));
+   const key=[...groups,id,zone.value,floorMenu.value].join('/');
+   if(item.dataset.key!==key){
+    const previous=item.value,labels=new Map();
+    for(const p of scope)labels.set(catKey(p),category(p)==='l'?p.name:p.kind==='w'?warpKind(p):WorldData.tags[p.label]||p.name);
+    item.hidden=labels.size<2;
+    item.replaceChildren(new Option('全種類',''));
+    for(const b of cats){
+     const kind=b.dataset.kind,section=document.createElement('optgroup');
+     section.label=b.textContent;
+     for(const [k,t] of [...labels].filter(([k])=>kind==='l'?k.includes('/'):k.startsWith(kind+':')).sort((a,b)=>a[1].localeCompare(b[1],'ja')))section.append(new Option(t,k));
+     if(section.childElementCount)item.append(section)
+    }
+    if(labels.has(previous))item.value=previous;
+    item.dataset.key=key;
    }
-   rows=scope.filter(p=>(!item.value||(group==='l'?p.key===item.value:p.label===+item.value))&&Enemy104.match(p,q,[label(p),H.area(p),nameAt(p),kinds[p.kind],maps[id].layers[p.level].name].join(' ')));
+   rows=scope.filter(p=>(!item.value||catKey(p)===item.value)&&Enemy104.match(p,q,[label(p),H.area(p),nameAt(p),kinds[p.kind],category(p)==='l'?'地方伝説':'',maps[id].layers[p.level].name].join(' ')));
+   if(groups.has('l')&&groups.size>1)rows=rows.filter(isLegend).concat(rows.filter(p=>!isLegend(p)));
+   // Match the search literally in the list. Keep nearby travel pins selectable on the map.
+   const withWarps=groups.has('w')&&(q||item.value)&&rows.some(p=>p.kind!=='w');
+   const included=withWarps?new Set(rows):null;
+   contextWarps=withWarps?scope.filter(p=>p.kind==='w'&&!included.has(p)):[];
    if(fit)fitView();card102()
   }
-  function preview(p){
+  function nearby105(p){
+   if(!p||p.kind==='w'||items80.includes(p)||!groups.has('w')||!groups.has(category(p)))return null;
+   let best=null,distance=Infinity;
+   for(const w of warps103(p)){
+    if(!good80(w)||w.map!==p.map)continue;
+    const d=len(w,p);
+    if(d<distance){best=w;distance=d}
+   }
+   return best
+  }
+  $('near105').onclick=()=>{
+   if(!current||!nearby)return;
    hideKeyboard();closeList();
-   if(!rows.includes(p)){setGroup(category(p));query.value='';mapOptions(p.map);filter102(false)}
+   const dest=pair||current;
+   if(pair){current=pair;pair=null}
+   else{pair=current;current=nearby}
+   cx=current.x;cy=current.y;zoom=1.5;fitAll=false;
+   if(pair&&dest.level===current.level){
+    cx=(current.x+dest.x)/2;cy=(current.y+dest.y)/2;
+    zoom=clampZoom(Math.min(2,(W-136)/Math.max(1,Math.abs(current.x-dest.x)),(V-110)/Math.max(1,Math.abs(current.y-dest.y))))
+   }
+   card102()
+  };
+  $('undo105').onclick=()=>{
+   if(items80.length<=startLength||owner80!==Journal.scope())return;
+   items80.pop();render80();tell80('直前の追加を取り消しました');card102()
+  };
+  function preview(p){
+   hideKeyboard();closeList();pair=null;
+   if(contextWarps.includes(p)){if(current&&current.kind!=='w'&&!items80.includes(current))pair=current}
+   else if(!rows.includes(p)){setGroup(category(p));query.value='';mapOptions(p.map);filter102(false)}
    current=p;fitAll=false;cx=p.x;cy=p.y;zoom=Math.min(2,Math.max(zoom,.88));card102()
   }
   function results(a){
@@ -3114,7 +3186,7 @@ function createWorld(restart,pause,isLocked,setFollow){
    function more(){
     for(const p of a.slice(index,index+45)){
      const b=document.createElement('button'),name=document.createElement('span'),desc=document.createElement('small');
-     b.dataset.key=p.key;name.textContent=label(p);desc.textContent=sub(p);name.append(desc);tagImage(b,p);b.append(name,items80.includes(p)?'追加済み ›':'地図 ›');
+     b.dataset.key=p.key;b.classList.toggle('legend105',isLegend(p));name.textContent=label(p);desc.textContent=sub(p);name.append(desc);tagImage(b,p);b.append(name,items80.includes(p)?'追加済み ›':'地図 ›');
      b.onclick=()=>preview(p);list.append(b)
     }
     index+=45;
@@ -3128,7 +3200,17 @@ function createWorld(restart,pause,isLocked,setFollow){
   world.onchange=()=>{mapOptions(+world.value);query.value='';filter102()};
   item.onchange=()=>{query.value='';filter102()};
   zone.onchange=floorMenu.onchange=()=>filter102();
-  for(const b of cats)b.onclick=()=>{hideKeyboard();setGroup(b.dataset.kind);query.value='';filter102(false);if(!rows.some(p=>Math.abs(p.x-cx)*zoom<W/2-25&&Math.abs(p.y-cy)*zoom<V/2-25))fitView()};
+  for(const b of cats)b.onclick=()=>{
+   hideKeyboard();
+   const k=b.dataset.kind;
+   if(groups.has(k)&&groups.size===1){$('meta102').textContent='ほかの種類を選んでから、この種類を外せます。';return}
+   if(groups.has(k))groups.delete(k);else groups.add(k);
+   updateButtons();const keep=current,wasList=!list.hidden;
+   filter102(false);
+   if(keep&&rows.includes(keep)){current=keep;card102()}
+   if(fitAll||!rows.some(p=>Math.abs(p.x-cx)*zoom<W/2-25&&Math.abs(p.y-cy)*zoom<V/2-25))fitView();
+   if(wasList)results(rows)
+  };
   show.onclick=()=>{hideKeyboard();if(list.hidden)results(rows);else closeList()};
   query.oninput=()=>{filter102();if(query.value)results(rows)};
   query.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();hideKeyboard();if(rows.length===1)preview(rows[0]);else results(rows)}};
@@ -3153,6 +3235,7 @@ function createWorld(restart,pause,isLocked,setFollow){
    }
    const h=found[0],ps=[...new Set(found.filter(t=>t.d<h.d+11).flatMap(t=>t.a))];
    if(ps.length===1)return preview(ps[0]);
+   if(ps.length<=4&&ps.some(p=>p.kind==='w')&&ps.some(p=>p.kind!=='w'))return results(ps);
    if(zoom>=9||ps.every(p=>len(p,ps[0])<2))return results(ps);
    cx+=(h.u-W/2)/zoom;cy+=(h.v-V/2)/zoom;scale(3)
   }
@@ -3179,11 +3262,11 @@ function createWorld(restart,pause,isLocked,setFollow){
    if(!lib80.open||owner80!==Journal.scope())return;
    pool??=points.filter(good80);
    const resume=lastOwner===items80&&!p;
-   lastOwner=items80;closeList();box.showModal();resize();
+   startLength=items80.length;lastOwner=items80;closeList();box.showModal();resize();
    if(resume)return card102();
    const seed=p||items80.at(-1)||(good80(selected)?selected:null);
    mapOptions(seed?.map??map);query.value='';
-   setGroup(seed?category(seed):pool.some(q=>q.map===map&&category(q)==='l')?'l':'w');
+   setGroup(seed?category(seed):'l');
    filter102();if(seed)preview(seed)
   }
  })();
@@ -3299,6 +3382,7 @@ function createWorld(restart,pause,isLocked,setFollow){
   $('link102').hidden=true;$('share102').disabled=$('copyLink102').disabled=!items80.length;const rows=$('rows80');rows.replaceChildren();items80.forEach((p,i)=>row80(p,i,rows));
   const alive=items80.filter(p=>p.kind==='w'||H.isOpen(p));$('picked102').textContent=items80.length?items80.length+' 地点　›':'›';
   summary80.textContent=items80.length?items80.length+' 地点　・　経由地 '+items80.filter(p=>p.kind==='w').length+' 件　・　'+new Set(items80.map(p=>p.map)).size+' マップ':'ピンの位置と詳細を確認して、訪問順に追加できます。';
+  cost105($('cost105'),items80);
   $('play80').disabled=!alive.length;$('delete80').disabled=active80<0;
   $('point80').disabled=!good80(selected)||items80.includes(selected);$('copy80').disabled=!plan&&!(mixed&&routeOn);search80()
  }
@@ -3569,7 +3653,7 @@ function createWorld(restart,pause,isLocked,setFollow){
  $('nvList').onclick=()=>{
   if(!plan)return;
   $('planTitle').textContent=plan.title+(['mora','legend'].includes(plan.kind)?' ・ '+orders[plan.order]:'')+'　'+plan.rows.length+' 地点';
-  const host=$('navSteps');host.replaceChildren();
+  const host=$('navSteps');host.replaceChildren();cost105($('trip105'),plan.rows.map(r=>r.p));
   if(plan.kind==='pot')for(const r of stops()){
    const key=groupKey(r.group),at=H.hist().bottles?.[key];if(!at)continue;
    const undo=document.createElement('button');undo.textContent=r.group+' 組目 ・ '+new Date(at).toLocaleString('ja-JP')+' 自動記録を取り消す';
@@ -11029,7 +11113,7 @@ let reader=null,nextRead=0,watch=0,lastArrival=0,videoTime=-1,videoCount=-1;
 let flow='待機中',lastMode='',measured=0;
 function feedLabel(t){
  if(flow===t&&$('feedState').textContent)return;
- flow=t;$('feedState').textContent=t+' ・ v0.9.9'
+ flow=t;$('feedState').textContent=t+' ・ v0.9.10'
 }
 function stopReader(){
  const old=reader;reader=null;
@@ -11282,7 +11366,7 @@ $('atlasTab').onclick=()=>{
  isMora=false;atlasMode=true;$('app').hidden=$('moraHost').hidden=true;$('atlas').hidden=false;
  $('atlasTab').setAttribute('aria-pressed','true');$('rewardBadge').hidden=true;
  if(!mora)mora=makeMora(selectedChanged,()=>{});
- document.title='テイワットナビゲーション 0.9.9 β ｜ 全域マップ';worldUI.sync();worldUI.size();spot=null;layout();
+ document.title='テイワットナビゲーション 0.9.10 β ｜ 全域マップ';worldUI.sync();worldUI.size();spot=null;layout();
  signal('全域 ・ 回転対応 ・ 追従中は中央固定')
 };
 window.addEventListener('resize',layout);
@@ -11311,11 +11395,11 @@ window.progress98?.(93);
  const app=window.navApp81,el=id=>document.getElementById(id),panel=el('pwa81');
  if(!app){el('add81').hidden=true;return}
  const install=el('install81'),offline=el('offline81'),note=el('note81');
- const base=new URL('./',location.href),files=['./','map98.webmanifest','airu98-192.png','airu98-512.png','airu98-180.png','teyvat-091.js?v=12'].map(f=>new URL(f,base).href);
+ const base=new URL('./',location.href),files=['./','map98.webmanifest','airu98-192.png','airu98-512.png','airu98-180.png','teyvat-091.js?v=13'].map(f=>new URL(f,base).href);
  const cacheName='teyvat-navi-081-offline';
  app.refresh=()=>{
   const installed=app.standalone()||app.installed;
-  el('device81').textContent='v0.9.9 β　・　'+(app.standalone()?'アプリで起動中':installed?'追加しました':'ブラウザで使用中');
+  el('device81').textContent='v0.9.10 β　・　'+(app.standalone()?'アプリで起動中':installed?'追加しました':'ブラウザで使用中');
   install.hidden=installed||!app.prompt;
   el('how81').textContent=installed?'アイルのアイコンから起動できます。更新はオンラインで開き直すと反映されます。':
    app.prompt?'専用ウィンドウで地図を開けます。Windows用の実行ファイルは不要です。':
@@ -11352,6 +11436,7 @@ window.progress98?.(93);
   const prior89=new URL('teyvat-089.js',base).href;
   const prior90=new URL('teyvat-090.js',base).href;
   const prior91=new URL('teyvat-091.js',base).href;
+  const prior105=new URL('teyvat-091.js?v=12',base).href;
   const prior104=new URL('teyvat-091.js?v=11',base).href;
   const prior103=new URL('teyvat-091.js?v=10',base).href;
   const prior102=new URL('teyvat-091.js?v=9',base).href;
@@ -11362,9 +11447,9 @@ window.progress98?.(93);
   const prior95=new URL('teyvat-091.js?v=4',base).href;
   const prior93=new URL('teyvat-091.js?v=3',base).href;
   const prior92=new URL('teyvat-091.js?v=2',base).href;
-  if(await cache.match(prior104)||await cache.match(prior103)||await cache.match(prior102)||await cache.match(prior99)||await cache.match(prior98)||await cache.match(prior97)||await cache.match(prior96)||await cache.match(prior95)||await cache.match(prior93)||await cache.match(prior92)||await cache.match(prior91)||await cache.match(prior90)||await cache.match(prior89)||await cache.match(prior88)||await cache.match(prior87)||await cache.match(legacy)||await cache.match(prior83)||await cache.match(prior84)||await cache.match(prior86)){
+  if(await cache.match(prior105)||await cache.match(prior104)||await cache.match(prior103)||await cache.match(prior102)||await cache.match(prior99)||await cache.match(prior98)||await cache.match(prior97)||await cache.match(prior96)||await cache.match(prior95)||await cache.match(prior93)||await cache.match(prior92)||await cache.match(prior91)||await cache.match(prior90)||await cache.match(prior89)||await cache.match(prior88)||await cache.match(prior87)||await cache.match(legacy)||await cache.match(prior83)||await cache.match(prior84)||await cache.match(prior86)){
    await cache.addAll(files.map((url,i)=>new Request(url,{cache:'no-cache',referrerPolicy:'no-referrer'})));
-   await cache.delete(legacy);await cache.delete(prior83);await cache.delete(prior84);await cache.delete(prior86);await cache.delete(prior87);await cache.delete(prior88);await cache.delete(prior89);await cache.delete(prior90);await cache.delete(prior91);await cache.delete(prior92);await cache.delete(prior93);await cache.delete(prior95);await cache.delete(prior96);await cache.delete(prior97);await cache.delete(prior98);await cache.delete(prior104);await cache.delete(prior103);await cache.delete(prior102);await cache.delete(prior99);for(const n of ['map93.webmanifest', 'airu93-180.png', 'airu93-192.png', 'airu93-512.png'])await cache.delete(new URL(n,base).href);for(const file of ["manifest.webmanifest", "airu-192.png", "airu-512.png", "apple-touch-icon.png"])await cache.delete(new URL(file,base).href)
+   await cache.delete(legacy);await cache.delete(prior83);await cache.delete(prior84);await cache.delete(prior86);await cache.delete(prior87);await cache.delete(prior88);await cache.delete(prior89);await cache.delete(prior90);await cache.delete(prior91);await cache.delete(prior92);await cache.delete(prior93);await cache.delete(prior95);await cache.delete(prior96);await cache.delete(prior97);await cache.delete(prior98);await cache.delete(prior105);await cache.delete(prior104);await cache.delete(prior103);await cache.delete(prior102);await cache.delete(prior99);for(const n of ['map93.webmanifest', 'airu93-180.png', 'airu93-192.png', 'airu93-512.png'])await cache.delete(new URL(n,base).href);for(const file of ["manifest.webmanifest", "airu-192.png", "airu-512.png", "apple-touch-icon.png"])await cache.delete(new URL(file,base).href)
   }
   return true
  })().catch(()=>false);

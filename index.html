@@ -20,11 +20,11 @@ window.addEventListener('hashchange',cleanLegacyLink83);
   window.addEventListener('appinstalled',()=>{app.installed=true;app.prompt=null;app.refresh?.()})
  };
  app.listen();
- app.ready='serviceWorker' in navigator?navigator.serviceWorker.register('./sw.js?v=104',{scope:'./',updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).catch(()=>null):Promise.resolve(null);
+ app.ready='serviceWorker' in navigator?navigator.serviceWorker.register('./sw.js?v=105',{scope:'./',updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).catch(()=>null):Promise.resolve(null);
 })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b3943"><title>テイワットナビゲーション 0.9.9 β ｜ 全域マップ</title>
+<meta name="theme-color" content="#0b3943"><title>テイワットナビゲーション 0.9.10 β ｜ 全域マップ</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0b3943;color:#143b43;font:14px/1.55 system-ui,"Hiragino Sans","Yu Gothic",sans-serif;overflow:hidden;--gold:#efc775;--paper:#fffdf6;--teal:#00695e;--line:#d9e1d9;--ink:#103942}
 button,select,a,input{font:inherit;color:inherit;touch-action:manipulation}button,select{cursor:pointer;font-weight:650;background:white;border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 14px}button:hover{filter:brightness(.96)}button:active{transform:scale(.98)}button:disabled{opacity:.42}button:focus-visible,select:focus-visible{outline:3px solid #eb9952}svg{height:22px;width:22px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.row{display:flex;align-items:center;gap:8px}.grow{flex:1;min-width:0}h1,h2,p{margin:0}h1{font-size:19px;letter-spacing:.045em}h2{font-size:17px}small,.small{font-size:12px;color:#537173}#app{display:flex;height:100vh;height:100dvh;padding-top:env(safe-area-inset-top)}aside{display:flex;flex-direction:column;width:354px;background:var(--paper);z-index:4;box-shadow:0 0 18px #002b3830}
@@ -1701,8 +1701,39 @@ html.mobileUI.land93 #atlas.wideNav #axPane #axButtons{max-height:calc(100% - va
  #pickMap102 .pCard strong{font-size:14px}
 }
 </style>
+<style>
+#pickMap102 .pHead{flex-wrap:wrap;row-gap:4px}
+#pickMap102 .pHead>strong{font-size:14px}
+#pickMap102 #count102{font-size:13px;padding:4px 9px}
+#pickMap102 #budget105{flex:1 0 100%;border-radius:10px;background:#fff0c8;padding:6px 11px;line-height:1.35;color:#684613;font-size:14px;font-variant-numeric:tabular-nums}
+#pickMap102 #budget105 strong{font-size:14px}
+#budget105 small,#cost105 small,#trip105 small{color:#5e553f;display:block;font-size:12px}
+#lib80 #cost105,#itinerary #trip105{padding:9px 12px;font-size:14px;border-radius:12px;background:#fff0c8;color:#684613;margin:6px 0}
+#pickMap102 .pKinds button:before{content:'＋';margin-right:2px;font-size:.88em}
+#pickMap102 .pKinds button[aria-pressed=true]:before{content:'✓'}
+#pickMap102 .pKinds button{border-radius:8px}
+#pickMap102 .pKinds{background:transparent;padding:0}
+#pickMap102 .pKinds button[aria-pressed=false]{background:#e6efec}
+#pickMap102 .pQuick105{position:absolute;left:9px;top:9px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 75px);pointer-events:none}
+#pickMap102 .pQuick105 button{pointer-events:auto;background:#fffbef;box-shadow:0 2px 9px #061f2950;padding:5px 10px;min-height:38px;font-size:13px}
+#pickMap102 #near105{background:#ffdf94;color:#41300c}
+#pickMap102 #results102 button.legend105{border-left:3px solid #ddb254}
+#pickMap102 #results102 .legend105 img{background:#fff1cc}
+@media(max-width:370px),(max-height:560px) and (orientation:landscape){
+ #pickMap102 .pKinds button{font-size:12px;letter-spacing:-.03em;padding-inline:0}
+ #pickMap102 .pKinds button:before{margin-right:1px}
+ #pickMap102 .pQuick105 button{font-size:12px;padding:3px 7px;min-height:34px}
+ #pickMap102 #budget105{padding:4px 8px}
+ #pickMap102 #budget105 strong{font-size:13px}
+ #pickMap102 .pHead>strong{font-size:13px}
+}
+@media(min-width:800px) and (min-height:561px) and (max-height:680px){
+ #pickMap102 .pTools{padding-block:5px;gap:4px}
+ #pickMap102 .pKinds button,#pickMap102 .pTools :is(select,input,button){min-height:36px}
+}
+</style>
 <dialog id="pickMap102" aria-label="マイルートの地点を地図で選ぶ">
- <div class="pHead"><button id="back102" autofocus>〈 戻る</button><strong>地図で選ぶ</strong><span id="count102" aria-live="polite"></span></div>
+ <div class="pHead"><button id="back102" autofocus>〈 戻る</button><strong>地図で選ぶ</strong><span id="count102" aria-live="polite"></span><div id="budget105" aria-live="polite" aria-atomic="true"></div></div>
  <div class="pTools">
   <div class="pKinds" role="group" aria-label="地点の種類"><button data-kind="l">地方伝説</button><button data-kind="m">敵キャラ</button><button data-kind="i">素材</button><button data-kind="w">ワープ</button></div>
   <select id="world102" aria-label="マップ"></select><select id="zone102" aria-label="地域"></select><select id="level102" aria-label="階層"></select>
@@ -1711,7 +1742,7 @@ html.mobileUI.land93 #atlas.wideNav #axPane #axButtons{max-height:calc(100% - va
  <div class="pWorld">
   <canvas id="canvas102" aria-label="選択用の地図。ピンをタップ、または一覧から選んでください"></canvas>
   <div class="pZoom"><button id="in102" aria-label="拡大">＋</button><button id="out102" aria-label="縮小">−</button><button id="fit102">全体</button></div>
-  <span id="badge102"></span>
+  <div class="pQuick105"><button id="near105" hidden></button><button id="undo105" hidden>↶ 追加を取消</button></div><span id="badge102"></span>
   <div id="results102" hidden></div>
  </div>
  <div class="pCard"><span id="face102"></span><div aria-live="polite"><strong id="title102"></strong><small id="meta102"></small></div><button id="add102">＋ 追加</button></div>
@@ -1738,7 +1769,7 @@ html.mobileUI.land93 #atlas.wideNav #axPane #axButtons{max-height:calc(100% - va
 <div class="line80"><button id="copy80">案内中の順番をコピー</button><button id="point80">選択ピンを確認</button></div>
 <div class="line80"><input type="search" id="find80" aria-label="登録地点を検索" placeholder="地名・種類・地点番号で検索"></div>
 <div id="hits80"></div>
-<div id="summary80"></div>
+<div id="summary80"></div><div id="cost105" role="status" hidden></div>
 <div id="rows80"></div>
 <div class="line80"><button id="share102">ルートをシェア</button><button id="copyLink102">リンクをコピー</button></div>
 <input id="link102" hidden readonly aria-label="共有リンク">
@@ -1823,7 +1854,7 @@ html.mobileUI.land93 #atlas.wideNav #axPane #axButtons{max-height:calc(100% - va
 <p id="planExplain"></p></div>
 <footer><button id="viewOnly">地点のみ表示</button><button id="startPlan">案内を開始</button></footer>
 </dialog>
-<dialog class="nvPanel" id="itinerary"><header><h2 id="planTitle">訪問順</h2><button data-exit aria-label="閉じる">×</button></header><div id="navSteps"></div><footer><button id="savePlan80">マイルートにコピー</button><button id="finishPlan">案内を終了</button><button id="editPlan">組み直す</button></footer></dialog>
+<dialog class="nvPanel" id="itinerary"><header><h2 id="planTitle">訪問順</h2><button data-exit aria-label="閉じる">×</button></header><div id="trip105" hidden></div><div id="navSteps"></div><footer><button id="savePlan80">マイルートにコピー</button><button id="finishPlan">案内を終了</button><button id="editPlan">組み直す</button></footer></dialog>
 <dialog id="learning" class="nvPanel" aria-labelledby="learnTitle">
 <header><h2 id="learnTitle">地形学習と共有</h2><button data-exit aria-label="閉じる">×</button></header>
 <div class="studyStats"><b id="learnCounts"></b><div id="learnDetails"></div></div>
@@ -1842,7 +1873,7 @@ html.mobileUI.land93 #atlas.wideNav #axPane #axButtons{max-height:calc(100% - va
 </dialog>
 <dialog class="nvPanel" id="terrainTerms" aria-labelledby="termsTitle">
 <header><h2 id="termsTitle">利用規約・データの扱い</h2><button data-exit aria-label="閉じる">×</button></header>
-<small>テイワットナビゲーション 0.9.9 β ｜ 地形学習・共有に関する規約</small>
+<small>テイワットナビゲーション 0.9.10 β ｜ 地形学習・共有に関する規約</small>
 <h3>非公式の探索補助ツール</h3><p>この地図はどなたでも開けます。回収履歴やマイルートはブラウザ内に保存され、公開URLを共有しても相手には送られません。原神の地図・画像の権利は各権利者に帰属します。© HoYoverse</p>
 <p>ゲームの画面共有はご本人が開始してください。アプリは端末内で映像を解析し、ゲームを操作しません。判定には誤りがあります。ゲームの規約への適合を保証するものではありません。ゲームの地図、画像などの権利は各権利者に帰属します。</p>
 <h3>自動記録（試験）</h3>
@@ -2040,7 +2071,7 @@ SOFTWARE.
 </style>
 <dialog id="pwa81" class="nvPanel">
 <header><h2 class="grow">アプリとオフライン</h2><button data-exit aria-label="閉じる">×</button></header>
-<div class="badge81"><img src="./airu98-192.png" alt="アイル"><div><b>テイワットナビゲーション</b><small id="device81">v0.9.9 β</small></div></div>
+<div class="badge81"><img src="./airu98-192.png" alt="アイル"><div><b>テイワットナビゲーション</b><small id="device81">v0.9.10 β</small></div></div>
 <section>
 <p id="how81"></p>
 <button id="install81" hidden>アプリをインストール</button>
@@ -2082,7 +2113,7 @@ SOFTWARE.
 <button class="menuItem" id="rewardOpen">獲得認識 β <svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="m8 6 6 6-6 6"/></svg></button>
 <h3>討伐記録</h3><small id="huntTotal"></small>
 <div class="nvChoice"><button id="mExport">全マップのモラ一覧をCSVで保存</button><button id="mReset">テイワットの討伐チェックをリセット（従来の109地点）</button></div>
-<button id="termsMenu" class="menuItem" data-terms>利用規約・データの扱い　›</button><div class="version">テイワットナビゲーション　0.9.9 β</div></dialog>
+<button id="termsMenu" class="menuItem" data-terms>利用規約・データの扱い　›</button><div class="version">テイワットナビゲーション　0.9.10 β</div></dialog>
 <dialog id="treasure99" class="nvPanel hunt99" aria-labelledby="title99">
 <header><h2 id="title99">宝箱と探索アイテム</h2><button data-exit aria-label="閉じる">×</button></header>
 <div id="kinds99"></div>
@@ -2233,7 +2264,7 @@ SOFTWARE.
 </details>
 </dialog>
 <dialog id="journal" aria-labelledby="jtitle">
-<div class="jhead"><div><div class="cap">テイワットナビゲーション　/　開発版 0.9.9 β</div><h2 id="jtitle">アカウント・バックアップ</h2></div><button id="jclose" aria-label="記録を閉じる">×</button></div>
+<div class="jhead"><div><div class="cap">テイワットナビゲーション　/　開発版 0.9.10 β</div><h2 id="jtitle">アカウント・バックアップ</h2></div><button id="jclose" aria-label="記録を閉じる">×</button></div>
 <div class="jbody">
 <div class="pair">
 <label>アカウント<span><select id="accountPick"></select><button id="accountNew" aria-label="アカウント追加">＋</button></span></label>
@@ -2280,7 +2311,7 @@ function progress98(value){
  if(bar&&label&&value>bar.value){bar.value=value;label.textContent=value+'%'}
 }
 (async()=>{
- const desktop='./teyvat-091.js?v=12',liteFile='./mobile-098a.js?v=4';
+ const desktop='./teyvat-091.js?v=13',liteFile='./mobile-098a.js?v=5';
  const options101=new URLSearchParams(location.search);
  const mobile101=document.documentElement.classList.contains('mobileUI');
  const full101=options101.get('load')==='full';
@@ -2313,7 +2344,7 @@ function progress98(value){
    document.getElementById('pwa81').querySelector('#note81').before(Object.assign(document.createElement('small'),{textContent:'オフライン用には標準版をダウンロードします（約54 MB）。次回から保存済みの地図を優先します。'}))
   }
  }
- const src=lite101?liteFile:desktop,integrity=lite101?'sha384-wIVfLSroY390CzSy6KRd5VpWbs5zKs+IZ9LkVbULBfw9QU5BLTK4ILeOM1VFnJ4h':'sha384-cd47hzRA08uIvklqfMEp/6Ru+QnwPnxCvEkeruq0od68979MdYOwkbe3eKuZ2a/N',bytes=lite101?10079574:73610267;
+ const src=lite101?liteFile:desktop,integrity=lite101?'sha384-sH5CoBu7Rd+cmqIJRnGuyDMFB0zQCl2EnYyNv5qSNl6A05eoj3cYyyWpPPBBoUE5':'sha384-NMICURnWP6eqqwN7ffRAZ+8LkJ7APhHN74sDyHchcb3kQvxeyjDZir90adGw1+fX',bytes=lite101?10083870:73614563;
 
  function script(url,local=false){
   const app=document.createElement('script');
