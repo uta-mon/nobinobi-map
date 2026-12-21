@@ -20,11 +20,11 @@ window.addEventListener('hashchange',cleanLegacyLink83);
   window.addEventListener('appinstalled',()=>{app.installed=true;app.prompt=null;app.refresh?.()})
  };
  app.listen();
- app.ready='serviceWorker' in navigator?navigator.serviceWorker.register('./sw.js?v=111',{scope:'./',updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).catch(()=>null):Promise.resolve(null);
+ app.ready='serviceWorker' in navigator?navigator.serviceWorker.register('./sw.js?v=112',{scope:'./',updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).catch(()=>null):Promise.resolve(null);
 })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b3943"><title>テイワットナビゲーション 0.9.16 β ｜ 全域マップ</title>
+<meta name="theme-color" content="#0b3943"><title>テイワットナビゲーション 0.9.17 β ｜ 全域マップ</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0b3943;color:#143b43;font:14px/1.55 system-ui,"Hiragino Sans","Yu Gothic",sans-serif;overflow:hidden;--gold:#efc775;--paper:#fffdf6;--teal:#00695e;--line:#d9e1d9;--ink:#103942}
 button,select,a,input{font:inherit;color:inherit;touch-action:manipulation}button,select{cursor:pointer;font-weight:650;background:white;border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 14px}button:hover{filter:brightness(.96)}button:active{transform:scale(.98)}button:disabled{opacity:.42}button:focus-visible,select:focus-visible{outline:3px solid #eb9952}svg{height:22px;width:22px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.row{display:flex;align-items:center;gap:8px}.grow{flex:1;min-width:0}h1,h2,p{margin:0}h1{font-size:19px;letter-spacing:.045em}h2{font-size:17px}small,.small{font-size:12px;color:#537173}#app{display:flex;height:100vh;height:100dvh;padding-top:env(safe-area-inset-top)}aside{display:flex;flex-direction:column;width:354px;background:var(--paper);z-index:4;box-shadow:0 0 18px #002b3830}
@@ -1561,7 +1561,7 @@ html.mobileUI.land93 #atlas.wideNav #axPane #axButtons{max-height:calc(100% - va
 <div class="line80"><button id="share102">ルートをシェア</button><button id="copyLink102">リンクをコピー</button></div>
 <input id="link102" hidden readonly aria-label="共有リンク">
 <div class="line80"><button id="store80">保存</button><button id="export80">JSON出力</button><button id="import80">読込</button><button id="delete80">削除</button></div>
-<input type="file" id="file80" accept=".json,application/json" hidden>
+<details id="phone112"><summary>スマホ単体ナビ用（試作版）</summary><small>専用アプリ向け。選んだ順に最大96地点の照合データをこの端末に保存します。ワープは地点として追加してください。個人用です。</small><div class="line80"><button type="button" id="pack112">端末用ファイルを作成</button></div></details><input type="file" id="file80" accept=".json,application/json" hidden>
 <small>リンクとJSONにはルート名と訪問順だけを含みます。保存先はこの端末のアカウント・ワールド別です。案内時は記録済みの地点を飛ばします。ワープは周回ごとの経由地です。</small>
 <p id="info80" role="status"></p><footer><button id="play80">この順番で案内</button></footer>
 </dialog>
@@ -1660,7 +1660,7 @@ html.mobileUI.land93 #atlas.wideNav #axPane #axButtons{max-height:calc(100% - va
 </dialog>
 <dialog class="nvPanel" id="terrainTerms" aria-labelledby="termsTitle">
 <header><h2 id="termsTitle">利用規約・データの扱い</h2><button data-exit aria-label="閉じる">×</button></header>
-<small>テイワットナビゲーション 0.9.16 β ｜ 地形学習・共有に関する規約</small>
+<small>テイワットナビゲーション 0.9.17 β ｜ 地形学習・共有に関する規約</small>
 <h3>非公式の探索補助ツール</h3><p>この地図はどなたでも開けます。回収履歴やマイルートはブラウザ内に保存され、公開URLを共有しても相手には送られません。原神の地図・画像の権利は各権利者に帰属します。© HoYoverse</p>
 <p>ゲームの画面共有はご本人が開始してください。アプリは端末内で映像を解析し、ゲームを操作しません。判定には誤りがあります。ゲームの規約への適合を保証するものではありません。ゲームの地図、画像などの権利は各権利者に帰属します。</p>
 <h3>自動記録（試験）</h3>
@@ -1751,7 +1751,7 @@ SOFTWARE.
 </style>
 <dialog id="pwa81" class="nvPanel">
 <header><h2 class="grow">アプリとオフライン</h2><button data-exit aria-label="閉じる">×</button></header>
-<div class="badge81"><img src="./airu98-192.png" alt="アイル"><div><b>テイワットナビゲーション</b><small id="device81">v0.9.16 β</small></div></div>
+<div class="badge81"><img src="./airu98-192.png" alt="アイル"><div><b>テイワットナビゲーション</b><small id="device81">v0.9.17 β</small></div></div>
 <section>
 <p id="how81"></p>
 <button id="install81" hidden>アプリをインストール</button>
@@ -1786,14 +1786,14 @@ SOFTWARE.
 <label>距離を補正するマップ<select id="region70"></select></label>
 <small>同じ目標を同じ高さから測った水平距離で補正します。100 m 以上離れた地点を使ってください。直近5回までの補正倍率の中央値を表示・音声・到着判定に使います。</small>
 <label>補正前の距離（m）<input type="number" id="before70" min="100" step="any"></label>
-<button id="use70" type="button">案内先までの距離を取得</button>
+<button id="use70" type="button">案内中の目標までの距離を取得</button>
 <label>ゲームの表示（m）<input type="number" id="after70" min="100" step="any"></label>
 <div class="nvChoice"><button id="apply70" type="button">補正を保存</button><button id="reset70" type="button">標準に戻す</button></div><output id="ratio70" aria-live="polite"></output>
 </details>
 <button class="menuItem" id="rewardOpen">獲得認識 β <svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="m8 6 6 6-6 6"/></svg></button>
 <h3>討伐記録</h3><small id="huntTotal"></small>
 <div class="nvChoice"><button id="mExport">全マップのモラ一覧をCSVで保存</button><button id="mReset">テイワットの討伐チェックをリセット（従来の109地点）</button></div>
-<button id="termsMenu" class="menuItem" data-terms>利用規約・データの扱い　›</button><div class="version">テイワットナビゲーション　0.9.16 β</div></dialog>
+<button id="termsMenu" class="menuItem" data-terms>利用規約・データの扱い　›</button><div class="version">テイワットナビゲーション　0.9.17 β</div></dialog>
 <dialog id="treasure99" class="nvPanel hunt99" aria-labelledby="title99">
 <header><h2 id="title99">宝箱と探索アイテム</h2><button data-exit aria-label="閉じる">×</button></header>
 <div id="kinds99"></div>
@@ -1936,7 +1936,10 @@ SOFTWARE.
 <div class="audStats"><div>位置照合<b id="ausPct">—</b></div><div>要確認<b id="ausErr">—</b></div><div>ワープ候補<b id="ausWarp">—</b></div><div>獲得候補<b id="ausLoot">—</b></div></div>
 <small>位置照合は信頼度0.75以上の割合です。メニューは除外します。ワープと獲得は推定で、短い通知は見落とすことがあります。</small>
 <div class="audBar"><strong>時刻を選んで映像を確認</strong><select id="ausFilter" aria-label="結果を絞る"><option value="">すべて</option><option value="err">要確認</option><option value="jump">ワープ候補</option><option value="loot">獲得候補</option></select></div>
-<div id="ausList"></div><button id="ausMore" hidden>さらに表示</button>
+<details id="measure112"><summary>ゲームの距離と比較</summary>
+ <small>解析後、下の時刻を選んでください。同じ目標・同じ高さの映像で、画面に出た距離を入力します。ワープ直後や位置未確定時は比較しません。補正は変わりません。</small>
+ <div class="audBar"><button id="goal112">案内先を選択</button><label>地点番号 <input type="number" min="1" inputmode="numeric" id="pin112" style="width:7em"></label><label>ゲーム内 <input id="meters112" type="number" min="0" inputmode="decimal" style="width:6em"> m</label><button id="compare112">比較を記録</button><button id="erase112">この時刻を解除</button></div>
+ <p id="delta112" role="status">同じマップ内の地点番号で比較します。結果はCSVに含まれます。</p></details><div id="ausList"></div><button id="ausMore" hidden>さらに表示</button>
 </div></dialog>
 <dialog id="rewardPanel" aria-labelledby="rewardTitle">
 <div class="row"><div class="grow"><small>端末内で解析　/　試験機能</small><h2 id="rewardTitle">獲得通知の認識</h2></div><button id="rewardClose" class="icon" aria-label="閉じる">×</button></div>
@@ -1954,7 +1957,7 @@ SOFTWARE.
 </details>
 </dialog>
 <dialog id="journal" aria-labelledby="jtitle">
-<div class="jhead"><div><div class="cap">テイワットナビゲーション　/　開発版 0.9.16 β</div><h2 id="jtitle">アカウント・バックアップ</h2></div><button id="jclose" aria-label="記録を閉じる">×</button></div>
+<div class="jhead"><div><div class="cap">テイワットナビゲーション　/　開発版 0.9.17 β</div><h2 id="jtitle">アカウント・バックアップ</h2></div><button id="jclose" aria-label="記録を閉じる">×</button></div>
 <div class="jbody">
 <div class="pair">
 <label>アカウント<span><select id="accountPick"></select><button id="accountNew" aria-label="アカウント追加">＋</button></span></label>
@@ -2001,7 +2004,7 @@ function progress98(value){
  if(bar&&label&&value>bar.value){bar.value=value;label.textContent=value+'%'}
 }
 (async()=>{
- const desktop='./teyvat-091.js?v=19',liteFile='./mobile-098a.js?v=11';
+ const desktop='./teyvat-091.js?v=20',liteFile='./mobile-098a.js?v=12';
  const options101=new URLSearchParams(location.search);
  const mobile101=document.documentElement.classList.contains('mobileUI');
  const full101=options101.get('load')==='full';
@@ -2034,7 +2037,7 @@ function progress98(value){
    document.getElementById('pwa81').querySelector('#note81').before(Object.assign(document.createElement('small'),{textContent:'オフライン用には標準版をダウンロードします（約54 MB）。次回から保存済みの地図を優先します。'}))
   }
  }
- const src=lite101?liteFile:desktop,integrity=lite101?'sha384-RT1QXqyNgvHxUPsFT7y48x2AUgXYgXeCkM7VKZP7nHJkiVTY0ylIAj53cc7A1eP4':'sha384-LR3NeWWWxpLUAkPUKJUivg7QB3OjRmwhdG90wSBQJWM/0BvMQCxdcBEyyHkiw+88',bytes=lite101?10021636:73568212;
+ const src=lite101?liteFile:desktop,integrity=lite101?'sha384-uFNiFmh8VENQc617dgFkl/SYHDvp1wCALTMTOHHx0ksWTbms+a1+jxdQFG+XVkV+':'sha384-Ufo49u+UNPYk+SXQIn8wjkTpwfn7Tu19gkYsY8WZV0LReXkN2MuH43UTC89DQTPs',bytes=lite101?10045111:73591687;
 
  function script(url,local=false){
   const app=document.createElement('script');

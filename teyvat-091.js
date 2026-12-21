@@ -1123,7 +1123,7 @@ const HistoryPlus=(()=>{
  function dashboard(){
   const all=events(),period=$('hubPeriod').value,days=period==='month'?new Date().getDate():Number(period);
   const rows=all.filter(e=>e.at!=null&&e.at>=dayStart(1-days)&&e.at<dayStart(1));
-  $('hubAccount').textContent='テイワットナビゲーション 0.9.16 β　/　'+scope().account+' ・ '+scope().world;
+  $('hubAccount').textContent='テイワットナビゲーション 0.9.17 β　/　'+scope().account+' ・ '+scope().world;
   $('hubReset').value=String(hist().tz);
   const progress=worldUI.currentTour();
   $('hubPlan').textContent=progress.name+'　'+progress.n+' / '+progress.total+(progress.label?'　次は '+progress.label:'　完了');
@@ -1187,6 +1187,12 @@ for(const [id,m] of Object.entries(HistoryPlus.maps)){
  regions70.add(new Option(m.name,id))
 }
 const ratio70=id=>ratios70.get(+id)||standard111(id);
+const offsets112={"2/16":[-6.99,0.86],"2/9":[5.26,-3.0],"2/57":[-8.42,-3.89],"2/15":[5.21,-2.98],"2/17":[-3.99,4.48],"2/18":[-4.19,-4.29],"2/14":[1.6,-5.8],"2/24":[-1.38,-1.45],"2/23":[-4.92,3.43],"2/27":[2.48,5.46],"2/26":[3.71,-1.49],"2/20":[-2.99,-3.28],"2/8":[1.94,0.46],"2/116":[-3.17,1.38],"2/22":[4.42,0.83],"2/30":[-4.51,-3.91],"2/43":[-3.31,0.8],"2/51":[0.77,4.59],"2/343":[-2.43,-6.2],"2/101":[-2.71,3.13],"2/108":[-3.15,-1.18],"2/42":[1.39,-4.39],"2/45":[3.38,-3.25],"2/118":[-0.76,4.49],"2/54":[-8.58,0.13],"2/34":[1.33,-5.62],"2/96":[0.07,-3.62],"2/47":[-1.24,2.46],"2/39":[-4.87,-0.93],"2/46":[2.68,-1.35],"2/36":[1.58,-3.52],"2/49":[2.68,2.56],"2/48":[-5.67,-5.18],"2/106":[-7.35,-2.61],"2/52":[1.47,1.08],"2/50":[4.23,-0.19],"2/1748":[-4.26,0.23],"2/55":[2.04,-2.19],"2/937":[6.08,-4.55],"2/104":[2.19,-0.73],"2/40":[1.53,-5.84],"2/38":[2.67,-2.29],"2/31":[-3.38,0.58],"2/94":[-2.15,3.28],"2/111":[17.61,7.34],"2/32":[-8.3,11.1],"2/53":[-3.23,-1.37],"2/105":[0.33,-1.9],"2/92":[-2.63,3.81],"2/100":[0.11,-2.71],"2/29":[8.42,-0.15],"2/110":[-1.52,7.79],"2/109":[-2.32,-2.45],"2/6608":[0.04,-2.05],"2/6594":[-0.4,2.17],"2/6600":[-1.0,-1.7],"2/6538":[-2.87,-1.89],"2/6599":[1.87,-0.77],"2/6540":[-2.08,0.63],"2/6601":[-1.09,1.25],"2/6603":[-0.33,-1.79],"2/6606":[-1.42,-1.55],"2/6596":[0.95,1.6],"2/6604":[-1.69,1.13],"2/6609":[-0.23,2.02],"2/13652":[6.68,-5.09],"2/12724":[2.24,2.67],"2/12733":[-3.51,-3.88],"2/12735":[-3.66,-2.5],"2/12738":[-5.27,-3.26],"2/13429":[-0.63,5.36],"2/13669":[0.69,-4.23],"2/13670":[-4.28,1.02],"2/12715":[0.42,-4.2],"2/12719":[-4.32,-1.85],"2/12716":[-5.92,-1.98],"2/12711":[1.85,-5.31],"2/12718":[-3.97,1.95],"2/12696":[1.25,4.76],"2/12704":[-3.48,-0.55],"2/12714":[2.33,-10.07],"2/12717":[-2.68,4.44],"2/12728":[1.53,6.11],"2/12726":[-0.77,-3.08],"2/12725":[10.34,-2.76],"2/47990":[-7.04,10.56],"2/12729":[9.06,-1.65],"2/12722":[-3.03,-10.6],"2/12720":[-4.63,2.08],"2/15947":[-1.18,-2.73],"2/15940":[-1.88,-2.28],"2/15944":[-0.64,-3.74],"2/15942":[-4.61,18.29],"2/16030":[-5.47,-3.08],"2/16012":[3.85,5.47],"2/16014":[4.89,-4.35],"2/16026":[-0.17,-4.96],"2/16027":[-4.3,-4.48],"2/16029":[-1.54,4.17],"2/16020":[-5.93,0.2],"2/12731":[4.23,-2.82],"2/15951":[-1.62,3.42],"2/16024":[2.82,0.73],"2/16018":[-1.17,-7.81],"2/18586":[-0.51,-4.49],"2/18587":[2.92,4.47],"2/18593":[-5.84,1.62],"2/18591":[5.35,4.35],"2/18599":[1.11,6.83],"2/18589":[-3.81,-1.14],"2/18601":[-1.47,-3.17],"2/24910":[-3.59,2.06],"2/24909":[4.33,-0.28],"2/24912":[-3.51,-2.46],"2/24911":[-0.13,6.12],"2/26445":[2.57,-2.25],"2/28708":[-16.22,-7.71],"2/32452":[-1.94,5.98],"2/28739":[5.86,2.91],"2/28745":[-0.05,7.72],"2/28747":[-4.19,0.97],"2/28748":[3.62,4.89],"2/28705":[7.26,3.1],"2/28729":[-5.73,-1.63],"2/28707":[0.57,-8.97],"2/28741":[-12.33,-4.91],"2/28743":[-8.93,-12.67],"2/28710":[11.19,-5.03],"2/28717":[-8.2,-0.38],"2/28712":[7.63,-4.13],"2/28716":[6.57,-3.78],"2/28713":[-3.67,9.06],"2/28714":[-5.12,7.58],"2/28726":[0.25,-6.48],"2/28727":[-6.31,-2.77],"2/28719":[-8.05,-0.64],"2/28720":[5.1,-7.82],"2/28721":[19.92,4.97],"2/28725":[-13.16,-13.12],"2/28723":[-5.03,-3.67],"2/28724":[-3.41,-6.55],"2/28722":[-6.9,-6.88],"2/36677":[-1.04,-5.79],"2/36681":[3.22,-7.26],"2/36698":[0.08,-6.83],"2/36682":[-0.57,-8.07],"2/36691":[-5.84,-0.02],"2/36679":[-0.21,-6.57],"2/36684":[-7.81,4.71],"2/36697":[0.28,6.39],"2/36699":[-6.97,9.71],"2/36700":[-8.17,0.0],"2/36694":[-7.62,-4.77],"2/36702":[-4.89,-0.35],"2/36695":[6.83,-11.09],"2/36693":[-3.3,-12.15],"2/36692":[4.59,-2.44],"2/36696":[-8.1,12.02],"2/36689":[2.69,-3.22],"2/36686":[-6.59,0.28],"2/36687":[4.34,0.33],"2/36683":[-3.06,4.31],"2/28737":[-3.59,-0.89],"2/28709":[-4.92,-6.92],"2/28734":[-9.22,-2.02],"2/28750":[-8.86,6.85],"2/28733":[-4.44,-3.82],"2/28731":[-2.43,-4.34],"2/28736":[3.75,22.81],"2/28715":[-8.75,6.4],"2/28740":[5.82,0.31],"2/28711":[-4.07,-5.06],"2/28730":[5.86,-3.59],"2/28746":[14.15,5.86],"2/28749":[4.26,1.11],"2/28728":[-8.51,-3.0],"2/28735":[-4.97,6.72],"2/28738":[-5.41,8.06],"2/28742":[2.97,-2.32],"2/36678":[-2.7,1.05],"2/41822":[-9.6,1.45],"2/41827":[-2.4,-10.02],"2/41826":[2.94,4.82],"2/41821":[7.41,-5.09],"2/41820":[1.81,-7.49],"2/41835":[7.89,0.17],"2/41839":[-3.5,-6.96],"2/41840":[-6.03,6.43],"2/41828":[4.06,-3.54],"2/41836":[-3.24,4.8],"2/41830":[-5.27,0.8],"2/41834":[3.93,-7.75],"2/41832":[-12.22,-4.03],"2/41838":[2.22,4.47],"2/41831":[0.05,11.53],"2/28706":[3.84,-3.32],"2/28718":[5.44,1.91],"2/28744":[-1.09,-2.07],"2/41837":[-6.68,-4.56],"2/41833":[-7.28,-7.55],"2/41829":[-10.59,1.02],"2/28732":[-0.21,5.29],"2/36685":[1.51,-5.08],"2/36690":[0.05,-3.18],"2/36680":[11.34,0.11],"2/36688":[7.03,-3.94],"2/46520":[0.48,-3.48],"2/46517":[-3.78,0.24],"2/46519":[0.39,6.33],"2/46522":[0.39,4.8],"2/46521":[-2.32,-3.72],"2/46527":[-3.34,0.19],"2/46524":[-3.0,-10.99],"2/46525":[-2.87,0.13],"2/46523":[-4.13,-0.99],"2/46526":[5.57,-0.63],"2/46516":[6.43,-3.89],"2/41825":[5.79,7.8],"2/41824":[-5.71,5.22],"2/41823":[30.06,-6.55],"2/46518":[-0.36,-4.79],"2/46529":[2.86,6.32],"2/53853":[5.69,-0.52],"2/53852":[2.09,3.71],"2/53854":[5.51,-1.31],"2/53855":[-4.53,-5.86],"2/53858":[1.5,-3.51],"2/53857":[-12.29,-3.34],"2/53856":[0.74,-6.72],"2/53859":[2.95,0.98],"2/53861":[8.49,-6.52],"2/53862":[-7.02,6.74],"2/53863":[3.57,2.0],"2/53870":[8.45,-2.57],"2/53848":[-6.69,6.59],"2/53865":[-13.86,4.82],"2/53871":[-3.33,-2.53],"2/53851":[-0.36,-3.8],"2/50069":[10.28,10.12],"2/50065":[-2.96,6.77],"2/46528":[4.3,5.17],"2/50077":[2.6,1.43],"2/50058":[-6.15,0.2],"2/50061":[9.11,0.18],"2/50071":[-6.66,5.69],"2/50068":[0.61,4.79],"2/50063":[6.21,-13.11],"2/50045":[-1.07,-4.84],"2/50064":[5.47,-5.25],"2/50066":[1.34,-11.35],"2/53860":[2.47,2.4],"2/50047":[12.42,4.38],"2/50048":[-5.66,-2.73],"2/50044":[3.8,-12.07],"2/50043":[-7.41,-3.4],"2/50041":[-8.0,4.4],"2/50042":[0.72,-3.89],"2/50040":[-5.48,3.04],"2/50037":[-2.22,-3.65],"2/50036":[-6.0,-5.37],"2/50072":[8.94,1.55],"2/50070":[-4.57,6.74],"2/50073":[19.59,8.79],"2/46515":[-11.36,11.43],"2/50074":[10.55,-4.71],"2/50050":[5.74,0.13],"2/50052":[4.45,-1.31],"2/50059":[7.04,-2.96],"2/50053":[5.15,-0.53],"2/51964":[8.02,-1.49],"2/50032":[-0.61,-6.67],"2/50051":[2.22,-2.81],"2/50075":[-6.99,4.01],"2/55767":[-10.64,-14.44],"2/50060":[-0.48,6.86],"2/53850":[6.96,-4.14],"2/53849":[-6.16,12.01],"2/53869":[4.06,-5.64],"2/64841":[2.47,2.54],"2/64843":[3.5,-0.68],"2/64838":[0.45,2.72],"2/64837":[0.75,2.72],"2/64836":[-1.65,-2.0],"2/64844":[-2.65,2.13],"2/64845":[0.75,-2.78],"2/64847":[2.1,0.77],"2/64829":[4.47,-4.92],"2/64830":[-0.22,-3.17],"2/64826":[4.45,1.28],"2/64827":[6.54,-6.28],"2/64834":[4.91,-0.99],"2/66979":[-4.79,-2.3],"2/64840":[1.66,-6.46],"2/64833":[2.11,-0.78],"2/64849":[6.54,-1.55],"2/53864":[-7.88,-6.28],"2/50046":[25.32,-2.53],"2/50039":[3.34,6.08],"2/50056":[1.05,-2.1],"2/64846":[3.24,0.32],"2/64850":[-6.2,-1.37],"2/55775":[-2.92,2.17],"2/64828":[10.2,2.15],"2/55779":[-2.4,-3.94],"2/55778":[-3.82,-4.68],"2/55781":[-3.32,-1.78],"2/55782":[-2.81,3.64],"2/55780":[0.26,-5.03],"2/50031":[-1.14,3.59],"2/55784":[4.72,-8.35],"2/55771":[-10.28,3.66],"2/55770":[-8.81,7.68],"2/55762":[-3.93,-3.42],"2/55765":[-7.89,11.11],"2/55783":[-3.02,11.54],"2/50035":[4.38,-0.48],"2/55777":[4.78,-2.43],"2/55785":[-1.23,15.26],"2/52029":[4.78,-2.51],"2/53866":[4.07,-4.1],"2/55769":[2.95,-0.5],"2/55772":[0.64,-5.41],"2/55766":[12.6,-34.6],"2/55774":[7.9,-4.85],"2/55773":[0.73,8.62],"2/55776":[0.92,-8.67],"2/55763":[0.41,-5.88],"2/56363":[18.77,-7.85],"2/55768":[6.31,-3.81],"2/68340":[0.04,10.68],"2/68341":[1.72,-4.25],"2/68345":[-3.24,-4.77],"2/68342":[3.13,-9.48],"2/68343":[1.47,1.71],"2/68344":[9.05,-4.81],"2/64835":[6.74,1.74],"2/64839":[-2.7,2.4],"2/66768":[1.69,4.47],"2/64831":[2.47,-2.11],"2/66769":[-4.66,2.23],"2/72412":[-6.13,-8.67],"2/72439":[1.66,-8.58],"2/72441":[-6.8,-10.39],"2/72435":[1.66,-6.08],"2/72433":[1.53,3.9],"2/72434":[-8.62,-9.53],"2/72437":[-16.11,8.68],"2/72422":[6.0,4.67],"2/72425":[3.62,-3.33],"2/72414":[2.82,-0.56],"2/72438":[-2.31,1.83],"2/72415":[-7.17,-3.87],"2/72428":[-5.77,0.53],"2/72450":[4.36,-3.06],"2/64848":[-10.09,0.73],"2/66770":[-3.03,-4.01],"2/72426":[-5.47,2.81],"2/72446":[-3.28,-2.36],"2/72416":[2.51,-1.76],"2/72448":[-3.69,2.64],"2/72454":[1.86,37.03],"2/72447":[-2.2,-3.1],"2/72455":[1.48,4.39],"2/69098":[4.14,0.55],"2/79059":[-5.01,3.18],"2/79060":[-3.71,5.16],"2/80025":[-6.99,5.26],"2/72453":[-4.88,0.46],"2/72451":[-10.1,-0.29],"2/72430":[-4.26,-6.79],"2/72429":[6.06,-4.79],"2/72443":[-1.4,-5.4],"2/72427":[10.94,2.53],"2/72421":[-5.28,-3.28],"2/80036":[1.66,-7.79],"2/79536":[6.77,6.4],"2/72423":[3.33,4.44],"2/72417":[5.99,2.56],"2/72419":[-0.02,-4.67],"2/72436":[-4.23,2.6],"2/72431":[-2.2,6.8],"2/79058":[1.61,-7.9],"2/72449":[-1.89,-8.02],"2/79050":[0.85,-5.18],"2/79544":[6.42,8.69],"2/79056":[4.92,-7.84],"2/79054":[5.95,-3.29],"2/79055":[-19.51,2.39],"2/79514":[-9.53,-0.82],"2/72445":[21.64,2.54],"2/79523":[6.38,6.37],"2/72442":[-6.4,20.4],"2/79548":[-6.13,0.73],"2/80033":[4.66,0.66],"2/79053":[-0.11,-4.64],"2/79057":[-1.59,4.46],"2/79540":[-2.31,-4.55],"2/72456":[3.57,-0.68],"2/79482":[3.37,-1.97],"2/72444":[9.58,5.25],"2/79387":[-5.0,1.34],"2/79550":[3.44,-5.01],"2/79512":[-10.3,-3.84],"2/79539":[3.25,4.35],"2/72440":[6.18,1.86],"2/72452":[-10.04,2.87],"2/72424":[-9.59,3.18],"2/79549":[3.79,-5.25],"2/79543":[-4.25,-8.16],"2/80040":[6.99,-19.9],"2/72432":[19.24,-8.56],"2/82562":[-15.27,-5.12],"2/82566":[0.07,-14.21],"2/82567":[3.57,7.28],"2/82568":[-4.19,-1.18],"2/82572":[-6.35,10.31],"2/82560":[12.77,-2.96],"2/82559":[-4.34,3.83],"2/82558":[-3.79,7.04],"2/82573":[0.51,6.99],"2/72420":[5.38,-0.09],"2/77772":[0.21,3.28],"2/79546":[-5.19,3.45],"2/72413":[-4.88,1.9],"2/79295":[-1.78,5.03],"2/80846":[-14.13,-20.86],"2/79051":[-3.2,4.51],"2/82570":[0.62,11.21],"2/79052":[5.25,-3.83],"2/82563":[-6.48,1.95],"2/82565":[-4.64,7.63],"2/82561":[-5.73,4.2],"2/82571":[4.36,-4.56],"2/79538":[4.39,0.21],"2/82575":[-1.48,5.49],"2/79541":[2.58,-12.11],"2/81381":[10.33,5.76],"2/80030":[-3.98,-2.27],"2/85349":[4.63,2.07],"2/82569":[-6.12,-7.96],"2/82574":[5.18,-7.18],"2/82564":[4.33,-5.23],"2/88132":[-6.05,0.44],"2/88131":[1.2,-12.78],"2/88136":[2.04,-6.58],"2/88134":[-13.1,9.65],"2/88130":[-0.9,-11.2],"2/88164":[1.0,-14.65],"2/88163":[2.69,-14.16],"2/88161":[-3.28,-7.5],"2/88160":[-0.2,-4.68],"2/88162":[4.42,-2.38],"2/88170":[9.5,10.77],"2/88169":[15.59,6.31],"2/88167":[4.85,-1.69],"2/88168":[-1.15,5.67],"2/88176":[-4.99,-3.71],"2/88166":[-5.69,0.21],"2/88138":[-2.07,3.13],"2/88137":[3.44,-0.48],"2/88175":[-3.32,0.37],"2/88147":[-12.03,-9.23],"2/88159":[-2.77,0.68],"2/88151":[4.85,-7.89],"2/88157":[-3.88,-5.73],"2/88153":[3.51,-1.15],"2/88156":[4.56,-4.71],"2/88154":[4.03,4.05],"2/88177":[-8.41,0.51],"2/88172":[6.89,0.25],"2/88173":[-1.33,-3.02],"2/88174":[2.3,1.49],"2/88171":[-7.09,3.16],"2/85960":[1.87,6.65],"2/85962":[-4.17,-4.59],"2/85961":[10.02,-4.74],"2/85963":[-3.5,3.57],"2/85966":[2.59,-2.49],"2/85964":[-5.18,9.89],"2/85965":[2.03,6.71],"2/85959":[-15.1,0.48],"2/85967":[3.48,-4.88],"2/85968":[-2.5,2.44],"2/85970":[-4.31,-7.82],"2/85973":[4.46,-3.91],"2/85972":[-2.49,-3.07],"2/85981":[-0.23,-3.13],"2/85980":[2.56,2.39],"2/85979":[-1.18,6.13],"2/85978":[3.59,9.11],"2/85969":[-2.65,-6.38],"2/85958":[3.51,-0.76],"2/85971":[-1.87,3.24],"2/85974":[-7.97,-0.53],"2/85975":[2.74,1.83],"2/85977":[-0.42,-3.96],"2/85976":[3.26,4.11],"2/92867":[0.87,-2.72],"2/92869":[0.69,-2.52],"2/92870":[2.52,-1.28],"2/92871":[3.82,3.67],"2/92873":[3.81,-4.58],"2/92875":[-3.5,3.81],"2/92882":[-12.26,1.32],"2/92884":[9.56,6.03],"2/92880":[-0.55,-5.16],"2/92887":[3.23,1.74],"2/92893":[1.8,-6.41],"2/92891":[2.75,-4.5],"2/92888":[3.1,-3.2],"2/92890":[0.03,-2.44],"2/92879":[-2.74,4.73],"2/92885":[6.8,-7.2],"2/88141":[-2.75,-10.06],"2/88143":[-8.6,-9.01],"2/92886":[0.41,3.82],"2/92878":[-5.06,3.68],"2/88158":[0.06,10.36],"2/88139":[2.96,-0.79],"2/88135":[1.64,-3.36],"2/88133":[2.28,1.46],"2/88145":[16.68,4.7],"2/88140":[-11.53,-1.55],"2/88146":[-0.88,-4.29],"2/88149":[-3.94,-1.99],"2/88142":[-5.93,0.83],"2/88150":[2.8,4.81],"2/88152":[-3.95,1.93],"2/88155":[8.46,5.45],"2/88165":[-1.56,3.25],"2/88148":[-1.67,3.46],"2/88144":[0.71,4.6],"2/92892":[2.27,-0.95],"2/99219":[13.43,-13.02],"2/99220":[-8.29,23.16],"2/99221":[14.87,-8.28],"2/100680":[2.7,1.32],"2/92872":[1.29,-2.61],"2/92874":[-3.92,0.64],"2/92881":[2.33,-1.24],"2/92868":[-1.73,2.94],"2/100692":[0.18,-4.5],"2/100693":[-2.37,-0.69],"2/100691":[-7.81,1.57],"2/100646":[-0.41,-4.13],"2/95801":[-3.21,0.03],"2/92426":[-7.91,5.03],"2/92877":[-4.86,3.2],"2/99218":[-16.22,7.69],"2/100685":[-4.39,-0.99],"2/100682":[0.68,3.69],"2/100683":[4.63,-0.2],"2/100688":[0.69,4.02],"2/100704":[2.01,-4.83],"2/95795":[2.57,-6.93],"2/95796":[-2.9,6.7],"2/95797":[1.75,4.53],"2/95798":[-6.32,-1.09],"2/100659":[3.8,4.67],"2/100657":[-1.53,-2.57],"2/100656":[4.66,-4.87],"2/100702":[8.37,3.73],"2/100654":[6.26,0.68],"2/100684":[-5.88,-2.33],"2/100681":[4.57,-0.08],"2/92889":[2.08,2.11],"2/92895":[-3.23,-1.57],"2/92876":[-2.48,8.57],"2/92883":[6.38,-9.18],"2/92894":[4.4,2.84],"2/100695":[6.45,-7.82],"2/100678":[-6.8,-7.57],"2/100686":[3.97,3.83],"2/106211":[-4.32,5.62],"2/106212":[-24.36,2.6],"2/106215":[-8.79,5.2],"2/106217":[-1.8,6.67],"2/100690":[-8.67,-5.27],"2/100679":[2.71,1.07],"2/95792":[5.0,-7.03],"2/100672":[1.95,4.71],"2/100671":[3.31,3.54],"2/106204":[3.44,-3.91],"2/106205":[-4.55,0.55],"2/106206":[13.32,-16.91],"2/106207":[13.95,0.28],"2/95793":[-8.8,0.68],"2/95803":[-3.32,4.89],"2/106218":[-3.28,-8.92],"2/95799":[-5.54,2.84],"2/106191":[-2.88,-11.84],"2/100667":[11.24,-11.84],"2/100652":[-5.5,1.01],"2/100670":[-2.36,-2.56],"2/100666":[-1.29,-3.27],"2/100651":[6.85,0.1],"2/100653":[-0.29,-4.23],"2/100699":[-0.06,-3.54],"2/100661":[3.01,5.55],"2/100669":[-7.38,3.65],"2/100650":[2.43,0.24],"2/100649":[-5.03,-2.73],"2/100662":[-5.84,4.65],"2/100658":[2.38,-0.68],"2/100700":[3.12,3.68],"2/100701":[5.87,-1.68],"2/100703":[-12.88,7.55],"2/100655":[1.44,4.25],"2/100674":[4.09,-0.83],"2/100676":[-10.85,4.82],"2/100698":[-7.51,-0.13],"2/100673":[-3.83,9.82],"2/100675":[-10.44,-9.16],"2/100687":[-4.82,-0.31],"2/106210":[-21.73,-27.92],"2/100660":[0.52,-3.88],"2/99222":[3.36,2.25],"2/106216":[4.35,2.97],"2/100664":[-3.32,-2.36],"2/100663":[0.57,2.47],"2/106195":[2.01,-5.21],"2/106182":[4.6,5.5],"2/100647":[7.39,-0.2],"2/105012":[-2.47,0.46],"2/100677":[4.52,1.03],"2/106220":[8.93,2.96],"2/100648":[-9.23,-5.27],"2/106202":[3.97,-7.59],"2/106209":[5.81,0.48],"2/100668":[-6.18,-4.5],"2/100665":[-4.24,-0.03],"2/106219":[-14.22,-3.69],"2/106184":[3.14,-1.61],"2/106187":[-2.6,-2.25],"2/106188":[4.32,0.54],"2/100697":[4.86,-4.89],"2/100689":[4.67,-2.28],"2/100694":[1.1,4.33],"2/100696":[7.18,-4.57],"2/106183":[10.41,-3.26],"2/106194":[10.4,-2.18],"2/106193":[4.29,7.34],"2/106186":[6.17,5.55],"2/106185":[2.47,-0.06],"2/106197":[0.43,-7.92],"2/106196":[13.67,0.29],"2/106198":[0.31,-2.98],"2/106199":[-3.38,1.17],"2/106214":[2.01,8.02],"2/105872":[-2.68,-1.8],"2/106189":[-6.4,8.5],"2/106190":[6.25,-8.8],"2/106192":[8.23,2.15],"2/106208":[-1.72,-7.99],"2/106203":[0.22,-4.53],"2/106200":[-16.31,-6.15],"2/106201":[-2.51,-3.57],"2/107298":[0.83,6.92],"7/21571":[-4.49,-0.95],"7/21572":[-2.51,-1.6],"7/21573":[-5.41,-7.59],"7/21574":[-4.43,-2.29],"7/21575":[2.77,13.69],"7/21576":[2.59,-3.39],"7/21577":[6.97,3.62],"7/21578":[0.21,5.44],"7/21590":[5.21,-7.06],"7/21588":[-6.98,-4.08],"7/21589":[2.26,-2.92],"7/21591":[6.61,6.54],"7/21586":[-1.73,2.68],"7/21585":[-2.73,-5.98],"7/21584":[0.92,-4.08],"7/21587":[-2.94,0.07],"7/21583":[3.42,4.26],"7/21582":[-2.13,-2.53],"7/21579":[3.12,1.21],"7/21580":[6.05,0.37],"7/21581":[35.07,2.72],"7/21593":[3.38,-1.06],"7/21592":[-1.51,3.45],"9/25265":[4.54,-3.17],"9/25266":[-2.39,-3.2],"9/25264":[5.97,3.15],"9/25268":[-7.62,1.28],"9/25269":[-0.33,-8.64],"9/25267":[-7.22,1.11],"9/25277":[-2.65,-5.66],"9/25275":[-3.24,2.03],"9/25270":[-4.89,-6.5],"9/25274":[-4.32,0.28],"9/25276":[-2.77,-4.14],"9/25271":[-5.3,-0.63],"9/25273":[-6.32,0.99],"9/26463":[-2.87,5.76],"9/25272":[-3.88,-2.37],"34/68615":[-6.43,-1.84],"34/68599":[-10.19,5.78],"34/68601":[5.9,2.5],"34/68604":[-3.05,6.92],"34/68602":[4.62,-2.9],"34/68600":[5.68,5.31],"34/68603":[4.91,3.28],"34/68609":[-2.26,-9.31],"34/68607":[3.57,-2.43],"34/68613":[6.55,-0.25],"34/68614":[8.65,2.78],"34/68610":[-3.52,-4.36],"34/68606":[8.91,7.1],"34/68608":[6.19,12.73],"34/68611":[-10.29,0.5],"36/84110":[4.04,-4.81],"36/84109":[-2.99,2.42],"36/84108":[-6.33,-2.38],"36/84105":[8.29,0.59],"36/84106":[-4.5,1.72],"36/84104":[-9.96,1.78],"36/84103":[-4.79,-1.72],"36/84107":[1.44,-2.82],"36/84114":[-7.04,-7.52],"36/84113":[8.23,-4.33],"36/84112":[6.07,-7.43],"36/84111":[-5.76,-1.06],"36/84118":[-12.22,4.02],"36/84119":[-4.52,-5.32],"36/84120":[14.46,-3.51],"36/84117":[6.1,7.06],"36/84116":[4.22,5.18],"36/84115":[8.6,-1.42],"36/84121":[-9.78,-22.88],"40/99285":[2.38,-3.34],"40/99304":[0.36,9.78],"40/99303":[1.13,4.01],"40/99289":[-0.28,-2.35],"40/99281":[12.52,-0.87],"40/99283":[-6.08,-2.39],"40/99282":[1.43,0.22],"40/99287":[0.75,0.77],"40/99286":[-1.36,-3.67],"40/99306":[4.21,1.92],"40/99305":[-5.98,-4.32],"40/99295":[-0.91,3.38],"40/99298":[0.25,-2.5],"40/99291":[9.48,-5.34],"40/99308":[-15.62,5.49],"40/99310":[-1.88,-2.21],"40/99312":[1.41,-1.89],"40/99311":[-0.77,-3.31],"40/99294":[-1.15,3.03],"40/99302":[6.15,-5.56],"40/99301":[-0.05,-1.04],"40/99297":[0.77,2.84],"40/99293":[-0.25,-4.65],"40/99288":[-2.42,-3.6],"40/99300":[2.59,-3.91],"40/99284":[-0.95,-3.63],"40/99292":[-1.37,1.67],"40/99313":[3.77,-0.45],"40/99299":[0.9,-2.51],"40/99309":[-1.21,-3.92],"40/99307":[0.82,2.6],"40/99290":[-4.28,1.26],"40/99296":[1.3,-3.87],"37/96367":[6.3,1.44],"37/96378":[2.35,3.18],"37/96383":[-1.37,-5.03],"37/96365":[-1.25,-2.25],"37/96377":[0.79,-6.53],"37/96369":[25.64,3.77],"37/96381":[-0.41,-9.98],"37/96376":[7.78,1.61],"37/96373":[-3.22,2.92],"37/96366":[1.02,4.04],"37/96379":[3.82,1.22],"37/96370":[-1.82,0.62],"37/96371":[-0.37,-2.81],"37/96368":[0.15,4.18],"37/96375":[2.09,10.34],"37/96372":[7.97,-3.84],"37/96384":[1.79,-8.88]};
+const landing112=q=>{
+ const d=q?.kind==='w'&&q.label===3&&offsets112[q.key];
+ return d?{...q,x:q.x+d[0],y:q.y+d[1]}:q
+};
+const legName112=q=>landing112(q)===q?'ワープ先':'着地予測';
 const display70=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y)*ratio70(p.map);
 for(const el of [quality70,talk70,speed70]){
  const saved=read70(el.id);
@@ -1200,8 +1206,10 @@ function show70(){
 regions70.onchange=show70;
 $('prefs70').ontoggle=()=>{if($('prefs70').open){regions70.value=$('axMap').value;show70()}};
 $('use70').onclick=()=>{
- const p=worldUI.selected(),a=playerPosition;
- if(!a||a.verifying||a.stale||a.confidence<.75||performance.now()-a.at>1450||!p||a.map_id!==p.map||p.level!==a.layer_id||p.map!==+regions70.value||mapGate.blocked){
+ const {p,relay}=worldUI.target112(),a=playerPosition;
+ $('before70').value=$('after70').value='';
+ if(relay){$('ratio70').textContent='ワープ経由中です。着地して現在地が確定してから測定してください。';return}
+ if(!a||a.verifying||a.stale||!(a.confidence>=.75)||!(performance.now()-a.at<=1450)||!p||p.uncertain||a.map_id!==p.map||p.level!==a.layer_id||p.map!==+regions70.value||mapGate.blocked){
   $('ratio70').textContent='現在地と案内先が同じマップ・階層にあることを確認してください。';return
  }
  $('before70').value=(Math.hypot(p.x-a.x,p.y-a.y)*standard111(p.map)).toFixed(1);
@@ -1461,7 +1469,7 @@ function createWorld(restart,pause,isLocked,setFollow){
   let via=null,d=Infinity,crossing=0;
   for(const q of warps103(p)){
    if(!q||q.kind!=='w'||q.uncertain||q.map!==p.map||(!sameLevel(p,q)&&q!==approach103(p)&&q!==gate110(p)))continue;
-   const direct=len(q,p);if(direct>=d)continue;
+   const direct=len(landing112(q),p);if(direct>=d)continue;
    const water=crossing110(q,p),dist=direct+.85*water;
    if(dist<d){via=q;d=dist;crossing=water}
   }
@@ -1490,7 +1498,7 @@ function createWorld(restart,pause,isLocked,setFollow){
   if(!r?.via||r.p===r.via)return '';
   const start=r.candidate109?'出発候補':'経由';
   const gain=r.saved109>0?' ・ 約'+r.saved109+'秒短縮':'';
-  return start+'　'+etaLabel(r.via)+' → 水平 約'+Math.round(display70(r.via,r.p))+' m'+gain
+  return start+'　'+etaLabel(r.via)+(sameLevel(r.via,r.p)?' → '+legName112(r.via)+'から水平 約'+Math.round(display70(landing112(r.via),r.p))+' m'+gain:' → 階層移動')
  }
  function preview109(host,row){
   if(!row||!row.via&&!row.entry109&&!ground110(row.p,row))return;
@@ -2421,6 +2429,51 @@ function createWorld(restart,pause,isLocked,setFollow){
   const next=bank80.filter((_,i)=>i!==active80);
   if(!write80('library',next))return tell80('削除できませんでした。');bank80=next;load80(-1)
  };
+ $('pack112').onclick=async()=>{
+  const list=items80.slice(),btn=$('pack112'),scope=Journal.scope();
+  if(scope!==owner80||!list.length||list.length>96||list.some(p=>!good80(p)))return tell80('照合できる地点を1〜96件選択してください。');
+  const c=document.createElement('canvas');c.width=c.height=256;
+  const g=c.getContext('2d',{willReadFrequently:true}),stops=[];
+  let keep=null,cacheKey='';
+  btn.disabled=true;
+  try{
+   for(const p of list){
+    if(!lib80.open||scope!==Journal.scope())return;
+    btn.textContent='地形を準備中　'+(stops.length+1)+' / '+list.length;
+    g.clearRect(0,0,256,256);
+    const layers=p.level?[0,p.level]:[0];
+    for(const l of layers){
+     const key=p.map+'/'+l,r=maps[p.map].layers[l],src=textures[key];
+     if(!r||!src)throw Error();
+     let im=cache.get(key);
+     if(!im&&cacheKey===key)im=keep;
+     if(!im){
+      im=new Image();im.src=/^(data:|light98\/)/.test(src)?src:'data:image/webp;base64,'+src;
+      if(l===0){keep=im;cacheKey=key}
+     }
+     if(!im.complete||!im.naturalWidth)await im.decode();
+     g.drawImage(im,128+(r.x-p.x)/4,128+(r.y-p.y)/4,r.w/4,r.h/4)
+    }
+    const rgba=g.getImageData(0,0,256,256).data,y=new Uint8Array(65536);
+    let valid=0;
+    for(let j=0;j<65536;j++){
+     const i=4*j;
+     if(rgba[i+3]>127){y[j]=Math.max(1,(77*rgba[i]+150*rgba[i+1]+29*rgba[i+2])>>8);valid++}
+    }
+    if(valid<512)throw Error();
+    let raw='';for(let i=0;i<65536;i+=4096)raw+=String.fromCharCode(...y.subarray(i,i+4096));
+    stops.push({key:p.key,name:p.name,map:p.map,level:p.level,area:maps[p.map].name+'・'+maps[p.map].layers[p.level].name,
+     x:p.x,y:p.y,scale:ratio70(p.map),warp:isTravel111(p),tile:btoa(raw)});
+    if(stops.length%4===0)await new Promise(r=>setTimeout(r,0))
+   }
+   if(scope!==Journal.scope()||!lib80.open)return;
+   const a=document.createElement('a');a.download='Teyvat-Phone.json';
+   a.href=URL.createObjectURL(new Blob([JSON.stringify({format:'TeyvatPhone/1',stops})],{type:'application/json'}));
+   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);tell80('端末用ファイルを作成しました。スマホの試作アプリで開いてください。')
+  }catch{tell80('地点 '+(stops.length+1)+' の地形を用意できませんでした。通信と地図を確認してください。')}
+  finally{btn.disabled=false;btn.textContent='端末用ファイルを作成'}
+ };
+
  $('export80').onclick=()=>{
   const r=save80();if(!r)return;
   const a=document.createElement('a');a.download='Teyvat-Route.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(r)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
@@ -3424,10 +3477,10 @@ function createWorld(restart,pause,isLocked,setFollow){
    node('dnOrient').textContent=warpKind(via)+'周辺';
    node('dnDir').textContent=warpKind(via);
    node('dnArrow').style.visibility='hidden';
-   const end=via===goal,show=end?sameLevel(fix,goal):via.map===goal.map;
-   node('dnDist').textContent=show?metres21(end?fix:via,goal):'';
+   const end=via===goal,show=end?sameLevel(fix,goal):sameLevel(via,goal);
+   node('dnDist').textContent=show?metres21(end?fix:landing112(via),goal):'';
    node('dnHint').style.whiteSpace='pre-line';
-   const tag=end?(show?(live?'現在地':'直前の位置')+' → ワープ先':'ワープ先へ移動'):'ワープ先 → 目的地';
+   const tag=end?(show?(live?'現在地':'直前の位置')+' → ワープ先':'ワープ先へ移動'):show?legName112(via)+' → 目的地':'ワープ後に階層移動';
    node('dnHint').textContent=tag+(show?'（水平）':'')+(layer20?'\n'+layer20:'');
    if(!ui)$('dnBasis').textContent=describeWarp(via).text.replace('にある'+warpKind(via),'').replace(/^ワープポイント$/,'移動先')
   }
@@ -4642,7 +4695,7 @@ function createWorld(restart,pause,isLocked,setFollow){
     const dt=(stamp-prev?.stamp)/1000;
     if(prev&&sameLevel(prev,pos)&&dt>0&&dt<=1.5&&len(pos,prev)<Math.max(9,dt*60)){
      m.vx=.6*(pos.x-prev.x)/dt+.4*m.vx;m.vy=.6*(pos.y-prev.y)/dt+.4*m.vy;
-     m.speed=Math.hypot(m.vx,m.vy);
+     m.speed=Math.hypot(m.vx,m.vy)*ratio70(pos.map);
      if(m.speed>12)m.fastUntil=now+1100
     }else Object.assign(m,{vx:0,vy:0,speed:0,fastUntil:0});
     m.last={...pos,stamp}
@@ -5047,7 +5100,7 @@ function createWorld(restart,pause,isLocked,setFollow){
   lastHere=here;
   if(jumped){resumeCamera();walkingKey="";closeOverview();nearAt=null;said='';heldWarp=null;stay=null;arrival=null}
   revise109(row,here);
-  const d=len(here,p),same=sameLevel(here,p),meters70=display70(here,p),dist=Math.round(meters70);
+  const same=sameLevel(here,p),meters70=display70(here,p),d=meters70,dist=Math.round(meters70);
   if(stay&&(!sameLevel(here,stay)||len(here,stay)>3))stay=null;
   if(arrival){
    if(!arrival.next){renderTurn(name,'目的地に到着しました');return}
@@ -5120,7 +5173,7 @@ function createWorld(restart,pause,isLocked,setFollow){
   const dir=mapWords[sector];
   const approx=distances.reduce((a,b)=>Math.abs(b-meters70)<Math.abs(a-meters70)?b:a);
   const walkKeys=talk70.value==='short'||Math.abs(approx-meters70)>Math.max(5,meters70*.08)?['mapDir'+sector]:['mapDir'+sector,'dist'+approx];
-  if(jumped&&talk70.value==='full'&&transfer?.via&&sameLevel(transfer.via,here)&&len(transfer.via,here)<60)walkKeys.unshift('warpDone70');
+  if(jumped&&talk70.value==='full'&&transfer?.via&&sameLevel(transfer.via,here)&&display70(transfer.via,here)<60)walkKeys.unshift('warpDone70');
   const direct=dir+'へ　水平距離 '+metres21(here,p);
   let via=row?.via||null;
   if(owner&&!row?.auto109&&!row?.fromWaypoint&&plan?.allowWarp!==false&&!via&&p.kind!=='w'){
@@ -5149,8 +5202,8 @@ function createWorld(restart,pause,isLocked,setFollow){
     renderTurn(name,msg);speakTurn(p.key+'/entry','floor',msg,['floor20'],true);return
    }
   }
-  if(atTravel111(here,via)||heldWarp&&sameLevel(heldWarp,here)&&len(here,heldWarp)<45)via=null;
-  const warp=via&&(row?.auto109||!same||len(here,via)>42&&d>len(via,p)+50);
+  if(atTravel111(here,via)||heldWarp&&sameLevel(heldWarp,here)&&display70(here,heldWarp)<45)via=null;
+  const warp=via&&(row?.auto109||!same||display70(here,via)>42&&d>display70(landing112(via),p)+50);
   let state,msg,keys;
   if(!same||warp){
    state=here.map!==p.map?'map':!same?'floor':'warp';
@@ -5178,7 +5231,7 @@ function createWorld(restart,pause,isLocked,setFollow){
   }
   if(transfer){
    if(via===p){if(same)msg+='　現在地から水平 '+metres21(here,p)}
-   else if(via.map===p.map)msg+='　ワープ先から目的地まで水平 '+metres21(via,p)
+   else if(sameLevel(via,p))msg+='　'+legName112(via)+'から目的地まで水平 '+metres21(landing112(via),p)
   }
   if(state==='walk'&&!close20&&ground110(p,row))msg+='　'+ground110(p,row);
   if(!close20||state!=='walk')renderTurn(name,msg);
@@ -5429,6 +5482,9 @@ function createWorld(restart,pause,isLocked,setFollow){
    closeOverview();resumeCamera();motion20.last=null;
    locate({map_id:p.map,layer_id:p.layer,x:p.x,y:p.y},true,true,true);
    x=p.x;y=p.y;z=bound(z,1.2,3);schedule()
+  },target112(){
+   const p=plan?(plan.manual||nextStop())?.p:selected;
+   return {p,relay:!!p&&((transfer?.p===p&&transfer.via!==p)||!!activeVia109(p))}
   },selected:()=>selected,project:pt,schedule,locate,config:()=>({map,layer,mode:scan.value,target:selected?.id||0,prefer:selected?.kind==="m"}),get position(){return playerPosition&&!playerPosition.stale?located:null}}
 }
 
@@ -10003,7 +10059,39 @@ const advanced=()=>atlasMode||isMora;
 let cachePromise,awaitFresh=false,discardFrame=false;
 (function auditVideo(){
  const dialog=$('audit70'),file=$('ausFile'),video=$('ausVideo'),run=$('ausRun'),cancel=$('ausCancel'),save=$('ausSave'),filter=$('ausFilter'),rate=$('ausRate'),note=$('ausNote'),progress=$('ausProgress'),list=$('ausList');
- let url='',session=null,rows=[],limit=40,loaded=false;
+ let url='',session=null,rows=[],limit=40,loaded=false,reading=null;
+ const result112=$('delta112');
+ function chosen112(r){
+  reading=r;
+  $('meters112').value=r?.game??'';
+  if(r?.target)$('pin112').value=r.target;
+  result112.textContent=!r?'下の解析結果から時刻を選択してください。':stamp(r.t)+'　'+r.position+(r.result?'　'+r.result:'')
+ }
+ $('goal112').onclick=()=>{
+  const {p,relay}=worldUI.target112();
+  $('pin112').value='';
+  if(!p||relay||p.uncertain||reading&&reading.map!==p.map)return result112.textContent='この時刻と同じマップの目標を選択するか、地点番号を入力してください。';
+  $('pin112').value=p.id;result112.textContent=p.name+' #'+p.id+' を選択しました。録画の目標と一致するか確認してください。'
+ };
+ $('erase112').onclick=()=>{
+  if(session||!reading)return;
+  for(const k of ['target','game','nav','delta','result'])delete reading[k];
+  chosen112(reading);render()
+ };
+ $('compare112').onclick=()=>{
+  const r=reading,g=$('meters112').valueAsNumber;
+  if(session||!r||!video.paused||Math.abs(video.currentTime-r.t)>.2)return result112.textContent='下の時刻を選んで映像を止めてください。';
+  if(r.err||r.jump||!(+r.confidence>=.75))return result112.textContent='ワープや位置未確定の場面は比較できません。';
+  const pin=HistoryPlus.byKey.get(r.map+'/'+$('pin112').valueAsNumber);
+  if(!pin||pin.uncertain||pin.level!==r.layer)return result112.textContent='同じマップ・階層の地点番号を入力してください。';
+  if(!(g>=0&&g<100000))return result112.textContent='ゲーム内の距離を入力してください。';
+  const n=Math.round(display70(r,pin));
+  if(!Number.isFinite(n))return;
+  if(!confirm(stamp(r.t)+'　'+pin.name+' #'+pin.id+' が録画の目標で、高さも同じですか？'))return;
+  r.target=pin.id;r.game=g;r.nav=n;r.delta=+(n-g).toFixed(1);
+  r.result=pin.name+' #'+pin.id+'　ゲーム '+g+' m ・ ナビ '+n+' m ・ 差 '+(r.delta>0?'+':'')+r.delta+' m';
+  chosen112(r);render()
+ };
  const canvas=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
  const stamp=t=>[Math.floor(t/3600),Math.floor(t/60)%60,Math.floor(t)%60].map(n=>String(n).padStart(2,'0')).join(':')+(t%1?'.5':'');
  function update(){
@@ -10016,8 +10104,8 @@ let cachePromise,awaitFresh=false,discardFrame=false;
   const shown=rows.filter(r=>!filter.value||r[filter.value]);
   for(const r of shown.slice(0,limit)){
    const b=document.createElement('button');
-   b.textContent=[stamp(r.t),r.position,r.jump?'ワープ候補':'',r.loot,r.pin].filter(Boolean).join('　');
-   b.className=r.err?'warn':'';b.onclick=()=>{if(!session){video.pause();video.currentTime=r.t;video.scrollIntoView({block:'nearest'})}};list.append(b)
+   b.textContent=[stamp(r.t),r.position,r.jump?'ワープ候補':'',r.loot,r.pin,r.result].filter(Boolean).join('　');
+   b.className=r.err?'warn':'';b.onclick=()=>{if(!session){video.pause();video.currentTime=r.t;chosen112(r);video.scrollIntoView({block:'nearest'})}};list.append(b)
   }
   if(!shown.length&&rows.length)list.textContent='該当する場面はありません';
   $('ausMore').hidden=shown.length<=limit
@@ -10028,7 +10116,7 @@ let cachePromise,awaitFresh=false,discardFrame=false;
   $('ausErr').textContent=total-ok;$('ausWarp').textContent=jumps;$('ausLoot').textContent=hits
  }
  function clear(){
-  rows=[];limit=40;filter.value='';progress.value=0;stats(0,0,0,0);render()
+  rows=[];chosen112(null);limit=40;filter.value='';progress.value=0;stats(0,0,0,0);render()
  }
  function stop(){
   if(!session)return;
@@ -10136,7 +10224,7 @@ let cachePromise,awaitFresh=false,discardFrame=false;
   finally{if(session===s)stop()}
  };
  save.onclick=()=>{
-  const data=[['秒','判定','map_id','layer_id','推定X','推定Y','信頼度','要確認','ワープ候補','獲得候補','関連地点'],...rows.map(r=>[r.t,r.position,r.map,r.layer,r.x,r.y,r.confidence,+r.err,+r.jump,r.loot,r.pin])];
+  const data=[['秒','判定','map_id','layer_id','推定X','推定Y','信頼度','要確認','ワープ候補','獲得候補','関連地点','比較地点ID','ゲーム内距離(m)','ナビ水平距離(m)','ナビ−ゲーム(m)'],...rows.map(r=>[r.t,r.position,r.map,r.layer,r.x,r.y,r.confidence,+r.err,+r.jump,r.loot,r.pin,r.target,r.game,r.nav,r.delta])];
   const csv=data.map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n');
   const link=document.createElement('a');link.href=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}));link.download='Teyvat-replay.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),15000)
  }
@@ -10556,7 +10644,7 @@ let reader=null,nextRead=0,watch=0,lastArrival=0,videoTime=-1,videoCount=-1;
 let flow='待機中',lastMode='',measured=0;
 function feedLabel(t){
  if(flow===t&&$('feedState').textContent)return;
- flow=t;$('feedState').textContent=t+' ・ v0.9.16'
+ flow=t;$('feedState').textContent=t+' ・ v0.9.17'
 }
 function stopReader(){
  const old=reader;reader=null;
@@ -10804,7 +10892,7 @@ $('atlasTab').onclick=()=>{
  isMora=false;atlasMode=true;$('app').hidden=$('moraHost').hidden=true;$('atlas').hidden=false;
  $('atlasTab').setAttribute('aria-pressed','true');$('rewardBadge').hidden=true;
  if(!mora)mora=makeMora(selectedChanged,()=>{});
- document.title='テイワットナビゲーション 0.9.16 β ｜ 全域マップ';worldUI.sync();worldUI.size();spot=null;layout();
+ document.title='テイワットナビゲーション 0.9.17 β ｜ 全域マップ';worldUI.sync();worldUI.size();spot=null;layout();
  signal('全域 ・ 回転対応 ・ 追従中は中央固定')
 };
 window.addEventListener('resize',layout);
@@ -10833,11 +10921,11 @@ window.progress98?.(93);
  const app=window.navApp81,el=id=>document.getElementById(id),panel=el('pwa81');
  if(!app){el('add81').hidden=true;return}
  const install=el('install81'),offline=el('offline81'),note=el('note81');
- const base=new URL('./',location.href),files=['./','map98.webmanifest','airu98-192.png','airu98-512.png','airu98-180.png','teyvat-091.js?v=19'].map(f=>new URL(f,base).href);
+ const base=new URL('./',location.href),files=['./','map98.webmanifest','airu98-192.png','airu98-512.png','airu98-180.png','teyvat-091.js?v=20'].map(f=>new URL(f,base).href);
  const cacheName='teyvat-navi-081-offline';
  app.refresh=()=>{
   const installed=app.standalone()||app.installed;
-  el('device81').textContent='v0.9.16 β　・　'+(app.standalone()?'アプリで起動中':installed?'追加しました':'ブラウザで使用中');
+  el('device81').textContent='v0.9.17 β　・　'+(app.standalone()?'アプリで起動中':installed?'追加しました':'ブラウザで使用中');
   install.hidden=installed||!app.prompt;
   el('how81').textContent=installed?'アイルのアイコンから起動できます。更新はオンラインで開き直すと反映されます。':
    app.prompt?'専用ウィンドウで地図を開けます。Windows用の実行ファイルは不要です。':
@@ -10874,6 +10962,7 @@ window.progress98?.(93);
   const prior89=new URL('teyvat-089.js',base).href;
   const prior90=new URL('teyvat-090.js',base).href;
   const prior91=new URL('teyvat-091.js',base).href;
+  const prior112=new URL('teyvat-091.js?v=19',base).href;
   const prior111=new URL('teyvat-091.js?v=18',base).href;
   const prior110=new URL('teyvat-091.js?v=17',base).href;
   const prior109=new URL('teyvat-091.js?v=16',base).href;
@@ -10891,9 +10980,9 @@ window.progress98?.(93);
   const prior95=new URL('teyvat-091.js?v=4',base).href;
   const prior93=new URL('teyvat-091.js?v=3',base).href;
   const prior92=new URL('teyvat-091.js?v=2',base).href;
-  if(await cache.match(prior111)||await cache.match(prior110)||await cache.match(prior109)||await cache.match(prior108)||await cache.match(prior107)||await cache.match(prior106)||await cache.match(prior105)||await cache.match(prior104)||await cache.match(prior103)||await cache.match(prior102)||await cache.match(prior99)||await cache.match(prior98)||await cache.match(prior97)||await cache.match(prior96)||await cache.match(prior95)||await cache.match(prior93)||await cache.match(prior92)||await cache.match(prior91)||await cache.match(prior90)||await cache.match(prior89)||await cache.match(prior88)||await cache.match(prior87)||await cache.match(legacy)||await cache.match(prior83)||await cache.match(prior84)||await cache.match(prior86)){
+  if(await cache.match(prior112)||await cache.match(prior111)||await cache.match(prior110)||await cache.match(prior109)||await cache.match(prior108)||await cache.match(prior107)||await cache.match(prior106)||await cache.match(prior105)||await cache.match(prior104)||await cache.match(prior103)||await cache.match(prior102)||await cache.match(prior99)||await cache.match(prior98)||await cache.match(prior97)||await cache.match(prior96)||await cache.match(prior95)||await cache.match(prior93)||await cache.match(prior92)||await cache.match(prior91)||await cache.match(prior90)||await cache.match(prior89)||await cache.match(prior88)||await cache.match(prior87)||await cache.match(legacy)||await cache.match(prior83)||await cache.match(prior84)||await cache.match(prior86)){
    await cache.addAll(files.map((url,i)=>new Request(url,{cache:'no-cache',referrerPolicy:'no-referrer'})));
-   await cache.delete(legacy);await cache.delete(prior83);await cache.delete(prior84);await cache.delete(prior86);await cache.delete(prior87);await cache.delete(prior88);await cache.delete(prior89);await cache.delete(prior90);await cache.delete(prior91);await cache.delete(prior92);await cache.delete(prior93);await cache.delete(prior95);await cache.delete(prior96);await cache.delete(prior97);await cache.delete(prior98);await cache.delete(prior111);await cache.delete(prior110);await cache.delete(prior109);await cache.delete(prior108);await cache.delete(prior107);await cache.delete(prior106);await cache.delete(prior105);await cache.delete(prior104);await cache.delete(prior103);await cache.delete(prior102);await cache.delete(prior99);for(const n of ['map93.webmanifest', 'airu93-180.png', 'airu93-192.png', 'airu93-512.png'])await cache.delete(new URL(n,base).href);for(const file of ["manifest.webmanifest", "airu-192.png", "airu-512.png", "apple-touch-icon.png"])await cache.delete(new URL(file,base).href)
+   await cache.delete(legacy);await cache.delete(prior83);await cache.delete(prior84);await cache.delete(prior86);await cache.delete(prior87);await cache.delete(prior88);await cache.delete(prior89);await cache.delete(prior90);await cache.delete(prior91);await cache.delete(prior92);await cache.delete(prior93);await cache.delete(prior95);await cache.delete(prior96);await cache.delete(prior97);await cache.delete(prior98);await cache.delete(prior112);await cache.delete(prior111);await cache.delete(prior110);await cache.delete(prior109);await cache.delete(prior108);await cache.delete(prior107);await cache.delete(prior106);await cache.delete(prior105);await cache.delete(prior104);await cache.delete(prior103);await cache.delete(prior102);await cache.delete(prior99);for(const n of ['map93.webmanifest', 'airu93-180.png', 'airu93-192.png', 'airu93-512.png'])await cache.delete(new URL(n,base).href);for(const file of ["manifest.webmanifest", "airu-192.png", "airu-512.png", "apple-touch-icon.png"])await cache.delete(new URL(file,base).href)
   }
   return true
  })().catch(()=>false);
