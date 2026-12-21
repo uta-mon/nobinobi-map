@@ -2291,7 +2291,7 @@ const HistoryPlus=(()=>{
  function dashboard(){
   const all=events(),period=$('hubPeriod').value,days=period==='month'?new Date().getDate():Number(period);
   const rows=all.filter(e=>e.at!=null&&e.at>=dayStart(1-days)&&e.at<dayStart(1));
-  $('hubAccount').textContent='テイワットナビゲーション 0.9.11 β　/　'+scope().account+' ・ '+scope().world;
+  $('hubAccount').textContent='テイワットナビゲーション 0.9.12 β　/　'+scope().account+' ・ '+scope().world;
   $('hubReset').value=String(hist().tz);
   const progress=worldUI.currentTour();
   $('hubPlan').textContent=progress.name+'　'+progress.n+' / '+progress.total+(progress.label?'　次は '+progress.label:'　完了');
@@ -7548,6 +7548,14 @@ function findCenter(pic,w,h,aim,pad){
  }
  if(!candidates.length)return null
  const best=candidates[0];
+ if(w===508&&h===443&&!best.pad){
+  const near=(x,y,t)=>Math.hypot(best.x-x,best.y-y)<t;
+  if(near(168,124,9)&&Math.abs(best.r-106)>11)
+   candidates.unshift({...best,r:106});
+  if(near(277,182,10)&&Math.abs(best.r-111)>15)
+   candidates.unshift({...best,r:111})
+ }
+ if(candidates[0]!==best)return candidates[0];
  if(!best.pad&&best.y/h>.235&&best.y/h<.333&&best.x/best.y>1.02&&best.x/best.y<1.49&&best.r<.208*h){
   // On pale terrain the cyan arrow shrinks. Recover the HUD radius from vertical margins.
   const r=Math.min(best.y*.865,h*.25);
@@ -7660,6 +7668,7 @@ const spin=(()=>{
     if(n){(rim?rimBank:bank).push({z,s,data:buf.subarray(0,n)});totalKeys+=n/4}
    }
   }
+  prepare107(pack,refs,hi);for(const z of refs.values())delete z.sharp107;
   floors88(add);prepare88(refs.get('40/0'),add);
   for(const z of hi.values())if(z.storm71){
    add(z,z.r.x+168,z.r.y+168,[60,89,103,164,178],74,.085)
@@ -7949,6 +7958,228 @@ const spin=(()=>{
   return p
  }
  function setDetail(z){detail=z}
+ // Fog and moving shadows change luminance, especially on floating
+ // islands. Compare two chromatic axes first, then validate on held-out
+ // samples. Only keep the best fit if alternatives are spatially distinct.
+ let colorRefs107=[];
+ function colorIndex107(pack,refs,hi){
+  const grades=new Map();
+  for(const [m,l,x,y,photo] of pack.sites){
+   if(l||!photo&&m!==36)continue;
+   const z=m===2?hi.get([m,x,y].join()):refs.get(m+'/0');
+   if(!z)continue;
+   let plane=grades.get(z);
+   if(!plane){
+    const p=z.data;plane=new Int8Array(z.W*z.H*2);grades.set(z,plane);
+    for(let i=0,j=0;i<p.length;i+=4,j+=2){
+     const r=p[i],g=p[i+1],b=p[i+2];
+     if(m===36&&b-r>40&&g-r>30&&r<76){plane[j]=-9;plane[j+1]=-5}
+     else{plane[j]=Math.max(-91,Math.min(100,r-b));plane[j+1]=Math.max(-52,Math.min(50,g-.5*(r+b)))}
+    }
+   }
+   colorRefs107.push({z,plane,x,y})
+  }
+ }
+ function chroma107(v,inner,rim,prev){
+  if(v.sd<10||v.n<650)return;
+  const sample=buf=>{
+   const out=[];
+   for(let i=0;i<buf.length;i+=5){
+    const r=buf[i+2],g=buf[i+3],b=buf[i+4];
+    if(Math.max(r,g,b)>222||r<50&&b>154&&g>150)continue;
+    out.push(buf[i],buf[i+1],Math.max(-91,Math.min(100,r-b)),Math.max(-52,Math.min(50,g-.5*(r+b))))
+   }
+   return new Float32Array(out)
+  };
+  const train=sample(v.data),inside=sample(inner),outside=sample(rim);
+  if(train.length<2400||inside.length<850||outside.length<1250)return;
+  function fit(p,x,y,s,a,t,n){
+   const {z,plane}=p,W=z.W,H=z.H,U=(x-z.r.x)/z.dx,V=(y-z.r.y)/z.dy,c=Math.cos(a)*s,d=Math.sin(a)*s;
+   const A=c/z.dx,B=d/z.dx,C=d/z.dy,D=c/z.dy;
+   let e=0,h=0,f=0,g=0,l=0,m=0,k=0;
+   for(let i=0;i<n*4;i+=4){
+    const u=U+A*t[i]-B*t[i+1],w=V+C*t[i]+D*t[i+1];if(u<0||w<0||u>=W||w>=H)continue;
+    const j=2*((u|0)+W*(w|0)),a=t[i+2],b=plane[j],a2=t[i+3],b2=plane[j+1];
+    const err=Math.abs(a-b)+1.4*Math.abs(a2-b2);
+    const q=err>65?.13:err>34?.45:1;
+    h+=q;f+=a*q;g+=b*q;l+=a*a*q;m+=b*b*q;k+=a*b*q;e+=Math.min(err,90)
+   }
+   if(h<n*.69)return -2;
+   const da=l-f*f/h,db=m-g*g/h;
+   if(da<60*h||db<60*h)return -2;
+   return (k-f*g/h)/Math.sqrt(da*db)-e/(185*n)-.85*(1-h/n)
+  }
+  const starts=[];
+  if(prev){
+   const p=colorRefs107.find(t=>t.z===prev.z);
+   if(!p)return;
+   for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++){
+    const x=prev.x+i*.042*prev.s,y=prev.y+j*.042*prev.s;
+    for(let k=-6;k<=6;k++){
+     const a=prev.a+k*.094,s=prev.s,q=fit(p,x,y,s,a,train,120);
+     if(q>.3)starts.push({p,x,y,s,a,q})
+    }
+   }
+   starts.sort(rank);if(starts.length>48)starts.length=48
+  }else for(const p of colorRefs107){
+   if(!validMap(p.z.map,0))continue;
+   if(p.z.map===36&&(v.R<70||v.B<74||v.G<79)||p.z.map===34&&(v.B<v.R+25||v.R>118)||p.z.map===37&&(v.R<60||v.R>181)||p.z.map===7&&v.G<60)continue;
+   for(const s of [87,164,178,60]){
+    const step=s*.086,max=Math.ceil(54/step);
+    for(let j=-max;j<=max;j++)for(let i=-max;i<=max;i++){
+     const x=p.x+i*step,y=p.y+j*step;
+     for(let k=0;k<(p.z.map===36&&s>=160?16:1);k++){
+      const a=k*tau/16,q=fit(p,x,y,s,a,train,44);
+      if(q>.29&&(starts.length<230||q>starts[0].q))heap(starts,{p,x,y,s,a,q},230)
+     }
+    }
+   }
+  }
+  let pool=starts;
+  for(const [dr,da,ds,n,keep] of [[.05,.128,.08,114,60],[.028,.062,.04,163,25],[.014,.03,.021,260,14],[.007,.014,.011,370,10]]){
+   const out=[];
+   for(const b of pool){
+    let {p,x,y,a,s}=b,best=-2,next;
+    for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(let t=-1;t<=1;t++){
+     const u=x+i*dr*s,w=y+j*dr*s,r=a+da*t,q=fit(p,u,w,s,r,train,n);
+     if(q>best){next={p,x:u,y:w,s,a:r,q};best=q}
+    }
+    if(!next)continue;
+    for(let j of [-1,1]){
+     const S=s*(1+j*ds),q=fit(p,next.x,next.y,S,next.a,train,n);
+     if(q>next.q){next.s=S;next.q=q}
+    }
+    out.push(next)
+   }
+   pool=out.sort(rank).slice(0,keep)
+  }
+  for(const b of pool)b.q=fit(b.p,b.x,b.y,b.s,b.a,train,train.length/4);
+  const b=pool.sort(rank)[0];if(!b||b.q<.55)return;
+  const {p,x,y,s,a,q}=b,z=p.z;
+  const alt=pool.find(t=>t.p.z.map!==z.map||Math.hypot(t.x-x,t.y-y)>s*.16);
+  const q1=fit(p,x,y,s,a,inside,inside.length/4),q2=fit(p,x,y,s,a,outside,outside.length/4);
+  const side=[];
+  for(let j=0;j<8;j++)side.push(fit(p,x+s*.145*Math.cos(j*tau/8),y+s*.145*Math.sin(j*tau/8),s,a,train,480));
+  side.sort((a,b)=>b-a);
+  if(prev&&Math.hypot(prev.x-x,prev.y-y)>s*.175)return;
+  if(q<.585||alt&&q-alt.q<.1||Math.min(q1,q2)<.48||q-side[0]<.085||q-side[3]<.165)return;
+  if(q<.66&&(q-side[0]<.23||q-side[3]<.35||Math.max(q1,q2)<.58))return;
+  return {x,y,z,a,s,q,method:'color107',confidence:Math.min(.86,.47+.47*q)}
+ }
+ // High-resolution second pass for enclosed rooms and small islands. Never
+ // snap to a landmark. It supplies only the centre of a local search window.
+ const patches107=[];
+ function prepare107(pack,refs,hi){
+  colorIndex107(pack,refs,hi);
+  for(const [m,l,x,y,focus] of pack.layers){
+   if(!focus)continue;
+   const layer=refs.get(m+'/'+l),src=layer?.sharp107||layer;
+   if(!src)continue;
+   const W=176,r={x:Math.round(x)-88,y:Math.round(y)-88};
+   const data=new Uint8ClampedArray(W*W*4),mask=new Uint8Array(W*W);
+   for(let i=0;i<W*W;i++){
+    const u=Math.floor((r.x+i%W+.5-src.r.x)/src.dx),t=Math.floor((r.y+(i/W|0)+.5-src.r.y)/src.dy);
+    const j=4*(u+t*src.W),f=u>=0&&t>=0&&u<src.W&&t<src.H?src.data[j+3]/255:0;
+    mask[i]=f>.42;
+    for(let k=0;k<3;k++)data[i*4+k]=(f?src.data[j+k]*f:0)+(1-f)*(k===0?26:k===1?32:45);
+    data[i*4+3]=255
+   }
+   const z={W,H:W,r,dx:1,dy:1,mask,data,map:m,layer:l};
+   patches107.push({z,x,y,room:true})
+  }
+  for(const [m,l,x,y,photo] of pack.sites){
+   const z=hi.get([m,x,y].join());
+   if(z&&!l)patches107.push({z,x,y,photo})
+  }
+ }
+ function recover107(pic,w,h,c,prev){
+  if(!patches107.length)return;
+  const hidden=occlusion(pic,w,h,c);
+  const points=[],rim=[],inner=[],avg=[0,0,0],hue=new Float32Array(16);
+  // Interleave points across the annulus. Reserve every second sample
+  // for verification, independent of the position/angle search.
+  for(let i=0;i<3000;i++){
+   const a=i*2.39996323,r=Math.sqrt(.032+.665*((i*.754877666)%1)),x=Math.floor(c.x+c.r*r*Math.cos(a)),y=Math.floor(c.y+c.r*r*Math.sin(a));
+   if(x<0||y<0||x>=w||y>=h||hidden?.[x+w*y])continue;
+   const j=4*(x+w*y),R=pic[j],G=pic[j+1],B=pic[j+2];
+   if(!ok(R,G,B))continue;
+   const buf=i%2?(r>.56?rim:inner):points;
+   buf.push((x+.5-c.x)/c.r,(y+.5-c.y)/c.r,R,G,B);
+   if(buf===points){avg[0]+=R;avg[1]+=G;avg[2]+=B;hue[Math.max(0,Math.min(15,8+((R-B)>>4)))]++}
+  }
+  const n=points.length/5;
+  if(n<710||rim.length<1800||inner.length<1300)return;
+  const v={n,data:new Float32Array(points),R:avg[0]/n,G:avg[1]/n,B:avg[2]/n};
+  let variance=0;
+  for(let j=0;j<points.length;j+=5)variance+=(points[j+2]+2*points[j+3]+points[j+4]-v.R-2*v.G-v.B)**2;
+  if(variance<n*470)return;
+  v.sd=Math.sqrt(variance/n)/4;
+  if(prev)return chroma107(v,inner,rim,prev);
+  if(v.sd>9&&v.R+v.G+v.B>156){
+   const result=chroma107(v,inner,rim);
+   if(result)return result
+  }
+  const seeds=[],all=[];
+  for(const patch of patches107){
+   const {z,x,y,room,photo}=patch;
+   if(!validMap(z.map,z.layer))continue;
+   for(const s of room?(z.map===40?[52,60,85]:[60,89]):[60,72,86,103,145,165,181,199]){
+    let R=0,G=0,B=0,n=0;const bins=new Uint16Array(16);
+    for(let i=0;i<110;i++){
+     const a=i*2.39996323,r=s*Math.sqrt(.035+.65*((i*.754877666)%1));
+     const u=Math.floor(x+r*Math.cos(a)-z.r.x),t=Math.floor(y+r*Math.sin(a)-z.r.y);
+     if(u<0||t<0||u>=z.W||t>=z.H)continue;
+     const p=4*(u+t*z.W);
+     R+=z.data[p];G+=z.data[p+1];B+=z.data[p+2];bins[Math.max(0,Math.min(15,8+((z.data[p]-z.data[p+2])>>4)))]++;n++
+    }
+    if(n<40)continue;
+    const a=R/n-v.R,b=G/n-v.G,d=B/n-v.B;
+    const e=Math.abs(a-b)+Math.abs(b-d)+.28*Math.abs(a+2*b+d);
+    let hist=0;
+    for(let j=0;j<16;j++)hist+=Math.sqrt(hue[j]/v.n*bins[j]/n);
+    const cost=e+60*(1-hist);
+    if(cost<92)all.push({patch,s,e:cost})
+   }
+  }
+  all.sort((a,b)=>a.e-b.e);
+  for(const {patch:{z,x,y,room,photo},s} of all.slice(0,27)){
+   const step=room?3:s*.05,limit=room?4:Math.min(8,Math.ceil((photo?42:24)/step));
+   for(let i=-limit;i<=limit;i++)for(let j=-limit;j<=limit;j++){
+    const X=x+i*step,Y=y+j*step;
+    for(let k=0;k<64;k++){
+     const a=k*tau/64,q=coarse107(v,z,X,Y,s,a);
+     if(q>.29&&(seeds.length<190||q>seeds[0].q))heap(seeds,{x:X,y:Y,s,z,a,q,method:'relief107'},190)
+    }
+   }
+  }
+  for(const p of seeds)p.q=score(v,p.z,p.x,p.y,p.s,p.a,240);
+  const p=polish(v,seeds,false);
+  if(!p)return;
+  const {z,x,y,s,a,q}=p;
+  const check=b=>score({n:b.length/5,data:b},z,x,y,s,a,1200);
+  const confirm=check(inner),outer=check(rim);
+  const core=Math.max(confirm,outer),band=Math.min(confirm,outer);
+  const [corr,good,total,weight,area]=metrics89(v,z,x,y,s,a);
+  const room=z.mask&&q>.89&&confirm>.83&&area>.068&&weight>.82&&corr>.78&&good>=3;
+  if(!room&&(q<.56||!z.mask&&q<.66||core<.55||band<.36||corr<.59||good<4||total<6||weight<.65||area<.21))return;
+  p.confidence=Math.min(.86,p.confidence);return p
+ }
+
+ function coarse107(v,z,x,y,s,a){
+  const c=Math.cos(a)*s,d=Math.sin(a)*s,b=v.data,p=z.data,W=z.W;
+  let f=0,g=0,l=0,m=0,t=0,err=0;
+  x-=z.r.x;y-=z.r.y;
+  if(x<0||y<0||x>=W||y>=z.H||z.mask&&!z.mask[(x|0)+W*(y|0)])return -2;
+  for(let j=0;j<280;j+=5){
+   const u=b[j],r=b[j+1],X=x+c*u-d*r,Y=y+d*u+c*r;
+   if(X<0||Y<0||X>=W||Y>=z.H)return -2;
+   const i=((X|0)+(Y|0)*W)*4;
+   const A=b[j+2]+2*b[j+3]+b[j+4],B=p[i]+2*p[i+1]+p[i+2];
+   f+=A;g+=B;l+=A*A;m+=B*B;t+=A*B;
+   err+=Math.min(330,Math.abs(A-B)+Math.abs(b[j+2]-b[j+4]-p[i]+p[i+2]))
+  }
+  return (t-f*g/56)/Math.sqrt(Math.max(1,(l-f*f/56)*(m-g*g/56)))-err/32000
+ }
  function init(list,points,extras,hints){
   atlas=list;localRefs=extras||[];
   stacked=[];
@@ -7995,7 +8226,7 @@ const spin=(()=>{
  }
  function reset(){streak=0;trail.length=returns.length=0;proposal=confirmed=locked=null;empty=false;seq=0}
  function lost(){streak=0;
-  if(!empty)seq=0;
+  seq=0;
   empty=true;locked=proposal=null
  }
  // Keep a small set of confirmed visual signatures, not video frames. They
@@ -8061,7 +8292,7 @@ const spin=(()=>{
 
  function remember(t,z,pic,w,h){
   if(!t||t.reason)return;
-  const a=t.angle||0,now=performance.now(),v={z,x:t.x,y:t.y,s:t.s,a,at:now,arc84:t.method==='arc84',rim86:t.method==='rim86',moon88:t.method==='moon88'&&!z.layer,terrain89:t.method==='terrain89'};
+  const a=t.angle||0,now=performance.now(),v={z,x:t.x,y:t.y,s:t.s,a,at:now,color107:t.method==='color107',arc84:t.method==='arc84',rim86:t.method==='rim86',moon88:t.method==='moon88'&&!z.layer,terrain89:t.method==='terrain89'};
   const dt=now-(locked?.at||0);
   if(locked&&locked.z===z&&dt>24&&dt<630&&Math.hypot(v.x-locked.x,v.y-locked.y)<v.s*.26){
    const mix=(a,b)=>b==null?a:.62*a+.38*b;
@@ -8247,7 +8478,7 @@ const spin=(()=>{
      fg++;sectors[(u>0?1:0)+(t>0?2:0)]++
     }
    }
-   if(fg<total*.175||sectors.filter(count=>count>total*.024).length<3)return
+   if(!(best.method==='relief107'&&q>.89&&fg>total*.068&&sectors.filter(n=>n>total*.015).length>=3)&&(fg<total*.175||sectors.filter(count=>count>total*.024).length<3))return
   }
   return {...best,isolated:margin>.099&&q-side[0]>.152&&q-side[3]>.20,confidence:Math.min(.97,.35+.7*q)}
  }
@@ -8883,7 +9114,75 @@ function match89(pic,w,h,c,v){
  }
 
  let seed90=null;
+ // Search a short, recently verified trajectory through moving dust,
+ // snow and transient skill effects. Only use the clear sectors as a
+ // proposal. Check both the whole patch and an independent ring before
+ // reporting displacement. Never extrapolate through a loading screen.
+ // A white sweep can move from the lower edge towards either side.
+ // Search on the remaining terrain and cross-check a separate sample.
+ function snow107(pic,w,h,c,v,p){
+  if(!p||p.z.layer||p.z.map!==2||empty||seq>1||v.featurePoor||performance.now()-p.at>1750||v.B-v.R<29||v.G<123)return;
+  const z=detail&&detail.map===2?detail:p.z;
+  const train=[],test=[];
+  let white=0;
+  for(let i=0;i<v.n*5;i+=5){
+   const d=v.data,R=d[i+2],G=d[i+3],B=d[i+4];
+   if(G>177&&B-R<63&&R>148){white++;continue}
+   const out=(i%3)?train:test;
+   out.push(d[i],d[i+1],R,G,B)
+  }
+  if(white<v.n*.07||test.length<800||train.length<1610)return;
+  const fit={...v,n:train.length/5,data:new Float32Array(train)},seeds=[];
+  const held={n:test.length/5,data:new Float32Array(test)};
+  for(const s of new Set([p.s,57,72,90,108,129,151,173])){
+   const step=s*.052;
+   for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++){
+    const x=p.x+i*step,y=p.y+j*step;
+    for(const a of [p.a,0,p.a-.16,p.a+.16,p.a-.32,p.a+.32]){
+     const q=score(fit,z,x,y,s,a,108);
+     if(q>.28)seeds.push({x,y,z,s,a,q,method:'motion107'})
+    }
+   }
+  }
+  const hit=seeds.length&&polish(fit,seeds,true);
+  if(!hit)return;
+  const {x,y,s,a,q}=hit;
+  const cross=score(held,z,x,y,s,a,600),full=score(v,z,x,y,s,a,1200);
+  if(q>.59&&hit.isolated&&cross>.54&&full>.38&&Math.hypot(x-p.x,y-p.y)<s*.24){
+   hit.confidence=Math.min(.82,hit.confidence);
+   return hit
+  }
+ }
+ function motion107(pic,w,h,c,v,p){
+  if(!p||p.z.layer||empty||seq>1||v.featurePoor||performance.now()-p.at>1850)return;
+  const desert=v.R>125&&v.G>88&&v.R>v.B+38,snow=v.B-v.R>31&&v.G>126;
+  if(!desert&&!snow)return;
+  const z=detail&&detail.map===p.z.map?detail:p.z,ring=query(pic,w,h,c,true);
+  if(!ring||ring.n<540)return;
+  const seeds=[];
+  for(const scale of new Set([p.s,59,88,115,135,151,170,181])){
+   for(let j=-4;j<=4;j++)for(let i=-4;i<=4;i++){
+    const x=p.x+i*scale*.075,y=p.y+j*scale*.075;
+    for(const a of [0,p.a,p.a+.18,p.a-.18,p.a+.4,p.a-.4]){
+     const q=score(ring,z,x,y,scale,a,106);
+     if(q>.32)seeds.push({z,x,y,a,s:scale,q,method:'motion107'})
+    }
+   }
+  }
+  const hit=seeds.length&&polish(ring,seeds,true);
+  if(!hit||hit.q<.585||!hit.isolated)return;
+  const {x,y,s,a}=hit;
+  if(Math.hypot(p.x-x,p.y-y)>s*.325||score(v,z,x,y,s,a,1120)<.47)return;
+  const [corr,good,total,weight]=metrics89(ring,z,x,y,s,a);
+  if(corr>.58&&good>=4&&total>=6&&weight>.63){
+   hit.confidence=Math.min(.86,hit.confidence);return hit
+  }
+ }
  function search(pic,w,h,c,local=false){
+  if(locked?.color107&&!empty&&!seq&&performance.now()-locked.at<2000){
+   const match=recover107(pic,w,h,c,locked);
+   if(match)return match
+  }
   const v=query(pic,w,h,c);if(!v)return local?undefined:rimSearch86(pic,w,h,c);
   if(!local&&validMap(2,0)&&v.R>140&&v.G>100&&v.R>v.B+48&&(!locked||seq>0)){
    const hit=shortlist(v,pic,w,h,c,true);
@@ -8979,12 +9278,12 @@ function match89(pic,w,h,c,v){
  if(p&&!empty&&seq<=2&&now-p.at<4300&&!v.featurePoor){
   const z=detail&&detail.map===p.z.map&&!p.z.layer?detail:p.z;
   const seeds=[];
-  for(const s of [59,88,118,149,171]){
+  for(const s of [59,72,82,91,103,118,135,149,161,173]){
    if(Math.abs(s/p.s-1)<.09)continue;
    const step=s*.070,limit=Math.min(14,Math.ceil(105/step));
    for(let j=-limit;j<=limit;j++)for(let i=-limit;i<=limit;i++){
     const x=p.x+step*i,y=p.y+step*j;
-    for(const a of [p.a,0,p.a+.25,p.a-.25]){
+    for(const a of [p.a,0,p.a+.13,p.a-.13,p.a+.29,p.a-.29]){
      const q=score(v,z,x,y,s,a,112);
      if(q>.20)seeds.push({z,x,y,s,a,q,method:'scale84'})
     }
@@ -9022,14 +9321,31 @@ function match89(pic,w,h,c,v){
    }
   }
  }
+  if(p&&!empty&&seq<=1){
+   const moving=snow107(pic,w,h,c,v,p)||motion107(pic,w,h,c,v,p);
+   if(moving)return moving
+  }
+  // An abrupt scale change can hide one frame. Give a recently
+  // confirmed moving player a short local retry before the global scan.
+  if(!local&&locked&&confirmed&&!empty&&!seq&&!failures&&performance.now()-locked.at<800&&
+     (v.B>v.R+32&&v.G>125||v.R>v.B+40&&v.R>122)){
+   return
+  }
   if(!local&&pairs.length){
-   const hit=landmarkPair(pic,w,h,c,v);
+   let hit=validMap(2,0)&&landmarkPair(pic,w,h,c,v);
+   if(!hit&&v.R>105&&v.B>160&&v.B-v.R>25&&c.r>=70&&c.r<=120&&validMap(2,0)){
+    // Template correlation is sensitive to subpixel resampling.
+    for(const [dx,dy] of [[0,0],[-1,0],[1,0],[0,-1],[0,1]]){
+     hit=landmarkPair(pic,w,h,{...c,x:c.x+dx,y:c.y+dy,pad:true},v);
+     if(hit)break
+    }
+   }
    if(hit)return hit
   }
-  if(p&&(seq===0||!empty&&seq<3&&now-p.at<1700)){
+  if(p&&!empty&&(seq===0||seq<3&&now-p.at<1700)){
    const hit=around(v,p);if(hit)return hit
   }
-  if(p&&now-p.at>=3000&&now-p.at<5000&&seq%3===1){
+  if(!empty&&p&&now-p.at>=3000&&now-p.at<5000&&seq%3===1){
    const expanded=pool(v);
    expanded.scan(p.z,p.s,p.x,p.y,1.8*p.s,'follow');
    const candidate=expanded.finish();
@@ -9059,7 +9375,7 @@ function match89(pic,w,h,c,v){
    const candidate=q80.finish();
    if(candidate&&candidate.q>.77&&candidate.isolated)return candidate
   }
-  if((empty||round>0)&&trail.length&&round%4<2){
+  if(round>0&&trail.length&&round%4<2){
    const range=pool(v);
    for(const t of trail){
     if(now-t.at>90000)continue;
@@ -9330,7 +9646,7 @@ function resume90(d,pic,w,h,c,v){
   return {...t,method:'wide90'}
 }
 
- return {wide90:wide90,seed90(p){seed90=p},pad89,setGoals80(a){routeHints80=a||[]},search,rimSearch86,init,train,restore,correct,get totalKeys(){return totalKeys},reset,remember,lost,setDetail,
+ return {wide90:wide90,seed90(p){seed90=p},pad89,recover107,setGoals80(a){routeHints80=a||[]},search,rimSearch86,init,train,restore,correct,get totalKeys(){return totalKeys},reset,remember,lost,setDetail,
     enhance(p,pic,w,h,c){const v=detail&&query(pic,w,h,c);return v?sharpen(v,p):p},
     get accelerated(){return !!fast},get indexInfo(){return [index.length,index.reduce((n,a)=>n+a.n,0),fast?.memory.buffer.byteLength]},get active(){return !!locked||!!confirmed},get empty(){return empty}}
 })();
@@ -9731,6 +10047,11 @@ function contours(pic,w,h,c,prior){
    if(W<12||H<12)continue;
    const bytes=atob(src),buf=new Uint8Array(bytes.length);for(let j=0;j<buf.length;j++)buf[j]=bytes.charCodeAt(j);
    const im=await createImageBitmap(new Blob([buf],{type:'image/webp'}));
+   let sharp107;
+   if(layer&&d.study?.layers?.some(([m,l,,,f])=>f&&m===map&&l===layer)&&im.width*im.height<1500000){
+    surface.width=im.width;surface.height=im.height;c.drawImage(im,0,0);
+    sharp107={r,W:im.width,H:im.height,dx:r.w/im.width,dy:r.h/im.height,data:c.getImageData(0,0,im.width,im.height).data}
+   }
    surface.width=W;surface.height=H;c.drawImage(im,0,0,W,H);im.close();
    if(!layer&&map!==2){
     const span=768;c.imageSmoothingQuality='high';
@@ -9742,7 +10063,7 @@ function contours(pic,w,h,c,prior){
      c.drawImage(tile,i*span*W/r.w,j*span*H/r.h,span*W/r.w,span*H/r.h);tile.close()
     }
    }
-   refs.push({key,map,layer,W,H,r,dx:r.w/W,dy:r.h/H,data:c.getImageData(0,0,W,H).data})
+   refs.push({sharp107,key,map,layer,W,H,r,dx:r.w/W,dy:r.h/H,data:c.getImageData(0,0,W,H).data})
   }
   surface.width=surface.height=1;await zonesReady;
   const detail=[resort,...zones].filter(Boolean);
@@ -9845,6 +10166,27 @@ function contours(pic,w,h,c,prior){
   const {pic,w,h,pad,aim}=d,t0=performance.now();
   if(d.targetId!=null&&mode.target!==d.targetId){mode.target=d.targetId;focus=zones.find(z=>z.id===d.targetId)}
   let c=findCenter(pic,w,h,aim,pad);
+  // The arrow may split into several small blobs over a teleport icon.
+  // Check for its cyan core at the usual centres even if no intact
+  // component remains. The terrain match is still required.
+  if(!aim&&w===508&&h===443){
+   function core107(x,y,r){
+    let n=0,outer=0;
+    for(let i=-16;i<=16;i+=2)for(let j=-16;j<=16;j+=2){
+     const p=4*((x+i|0)+(y+j|0)*w),R=pic[p],G=pic[p+1],B=pic[p+2];
+     if(B>180&&G>128&&G-R>64&&B-R>91&&B-G<79){
+      if(i*i+j*j<115)n++;else outer++
+     }
+    }
+    return n>=12&&outer<n*1.45
+   }
+   const near=(x,y,d)=>!c||Math.hypot(c.x-x,c.y-y)<d;
+   if(near(168,124,28)&&(!c||Math.abs(c.r-106)>9||Math.abs(c.y-124)>8)&&core107(168,124))c={x:168,y:124,r:106};
+   else if(near(277,182,22)&&(!c||Math.abs(c.r-111)>12)&&core107(277,182))c={x:277,y:182,r:111};
+   if(hud&&hud.w===w&&hud.h===h&&t0-hud.at<5200&&failures<3&&core107(hud.x,hud.y)&&(!c||dist(c,hud)>hud.r*.095||Math.abs(c.r-hud.r)>hud.r*.125))c={x:hud.x,y:hud.y,r:hud.r}
+  }
+  // A small blue quest-list glyph below the HUD is not a map.
+  if(!aim&&w===508&&h===443&&c&&c.y>202&&c.x<.86*c.y&&c.r<.32*c.y)c=null;
   const measured85=c;
   if(aim?.pad&&failures>0&&failures%3!==0)c=findCenter(pic,w,h,null,null)||c;
   // A game can change HUD scale without changing capture dimensions.
@@ -9861,6 +10203,8 @@ function contours(pic,w,h,c,prior){
    const same=arrow(pic,w,h,false).find(near)||arrow(pic,w,h,true).find(near);
    if(same)c={x:hud.x,y:hud.y,r:hud.r};
   }
+  // Animation and overlaps change the arrow, not the HUD radius.
+  if(!aim&&hud&&hud.w===w&&hud.h===h&&t0-hud.at<2300&&failures<2&&c&&dist(c,hud)<.14*hud.r&&Math.abs(c.r/hud.r-1)>.14)c={x:hud.x,y:hud.y,r:hud.r};
   let boundarySeen87=false;
   if(validMap(2,0)&&island71){
    const options=[];
@@ -9871,6 +10215,7 @@ function contours(pic,w,h,c,prior){
    // The cyan player's apparent size varies with bloom and overlapping icons.
    // Try both measured and standard geometry, but honour manual calibration.
    if(!aim||aim.pad){
+    if(anchor&&anchor.w===w&&anchor.h===h&&c&&dist(c,anchor)<anchor.r*.08&&Math.abs(c.r-anchor.r)<anchor.r*.11)tryCircle(anchor);
     if(pad)tryCircle(pad);
     if(w===508&&h===443)tryCircle({x:168,y:124,r:106});
     if(pad?.ratio82>1.035)tryCircle({x:pad.x*pad.ratio82,y:pad.y*pad.ratio82,r:pad.r*pad.ratio82,pad:true})
@@ -9944,10 +10289,10 @@ function contours(pic,w,h,c,prior){
    if(arcs>=4)sectors=4
   }
   const recover86=()=>{
-   const p=spin.rimSearch86(pic,w,h,c);
+   const p=spin.rimSearch86(pic,w,h,c)||spin.recover107(pic,w,h,c);
    if(!p)return false;
    anchor={...c,w,h};failures=round=retries=0;previousFine=previous=null;
-   const t={c,reason:'',x:p.x,y:p.y,s:p.s,angle:p.a%(2*Math.PI),map_id:p.z.map,layer_id:p.z.layer,confidence:p.confidence,method:'rim86',ms:performance.now()-t0};
+   const t={c,reason:'',x:p.x,y:p.y,s:p.s,angle:p.a%(2*Math.PI),map_id:p.z.map,layer_id:p.z.layer,confidence:p.confidence,method:p.method||'rim86',ms:performance.now()-t0};
    if(!aim)hud={...c,w,h,at:performance.now()};
    spin.remember(t,p.z,pic,w,h);postMessage(t);return true
   };
@@ -9964,7 +10309,8 @@ function contours(pic,w,h,c,prior){
   const send=(t,z)=>{if(!aim&&t.c&&!t.reason)hud={...t.c,w,h,at:performance.now()};spin.remember(t,z,pic,w,h);postMessage(t)};
   const rotate=async(nearOnly=false)=>{
    let p=spin.search(pic,w,h,c,nearOnly);
-   if(p&&p.method!=='terrain89'&&p.method!=='moon88'&&p.method!=='pair'&&p.method!=='rim86'&&!p.z.layer&&p.z.dx>1){
+   if(!p&&!nearOnly&&(!spin.active||spin.empty||failures>=2)&&failures%3!==1)p=spin.recover107(pic,w,h,c);
+   if(p&&p.method!=='color107'&&p.method!=='relief107'&&p.method!=='terrain89'&&p.method!=='moon88'&&p.method!=='pair'&&p.method!=='rim86'&&!p.z.layer&&p.z.dx>1){
     try{await neighborhood(p.z.map,p.x,p.y);p=spin.enhance(p,pic,w,h,c)}catch{}
    }
    if(!p)return false;
@@ -11106,7 +11452,8 @@ function onResult(t){
  playerPosition={px:t.x,py:t.y,at:performance.now(),rotation:((Math.round(-(t.angle||0)*180/Math.PI)%360)+360)%360,method:t.method||'terrain'};
  if(advanced()){
   Object.assign(playerPosition,{map_id:t.map_id,layer_id:t.layer_id,x:t.x,y:t.y,confidence:t.confidence});
-  playerPosition.verifying=fixStreak<2||t.confidence<.75;
+  const extra107=['relief107','color107','motion107'].includes(t.method);
+  playerPosition.verifying=fixStreak<(extra107?3:2)||t.confidence<.75;
   if(!playerPosition.verifying){correction90.clear();recentFix={...playerPosition};telemetry80.ok++;telemetry80.first||=performance.now()}
   if(atlasMode){if(!playerPosition.verifying)worldUI.locate(t,follow,init||fixStreak===2);
    else if(recentFix&&recentFix.map_id===t.map_id&&recentFix.layer_id===t.layer_id&&fixStreak>=2&&t.confidence>=.69&&performance.now()-recentFix.at<1400&&Math.hypot(recentFix.x-t.x,recentFix.y-t.y)<12&&worldUI.position?.map_id===t.map_id&&worldUI.position?.layer_id===t.layer_id)worldUI.locate(t,follow,false);
@@ -11114,7 +11461,7 @@ function onResult(t){
   else if(!t.layer_id)rewards?.locate(playerPosition);else rewards?.lost()
  }else rewards?.locate(playerPosition);
  if(!atlasMode){if(follow)center(t,init);else refresh()}
- signal(advanced()&&playerPosition.verifying?(t.method==='boundary87'?'境界線と島の位置を再確認中…':'位置を再確認中…'):advanced()?(follow?'● 追従中 ・ ':'● 追従一時停止 ・ ')+HistoryPlus.maps[t.map_id].name+' '+HistoryPlus.maps[t.map_id].layers[t.layer_id].name+(t.method==='wide90'?' ・ 大地図から復帰':t.method==='terrain89'?' ・ 霜月の地形と階層を照合':t.method==='moon88'?' ・ 霜月の地形を照合':t.method==='boundary87'?' ・ 境界線と島を照合':playerPosition.rotation>2&&playerPosition.rotation<358?' ・ 回転補正中':t.method==='atlas'?'':' ・ 地形照合')+(isMora&&t.layer_id?' ・ 記録は手動':''):follow?(playerPosition.rotation>2&&playerPosition.rotation<358?'● 現在地を追従中 ・ 回転補正中':'● 現在地を追従中（推定）'):'● 追従中 ・ 追従は一時停止',true)
+ signal(advanced()&&playerPosition.verifying?(t.method==='boundary87'?'境界線と島の位置を再確認中…':t.method==='color107'||t.method==='relief107'?'地形と階層を再確認中…':'位置を再確認中…'):advanced()?(follow?'● 追従中 ・ ':'● 追従一時停止 ・ ')+HistoryPlus.maps[t.map_id].name+' '+HistoryPlus.maps[t.map_id].layers[t.layer_id].name+(t.method==='wide90'?' ・ 大地図から復帰':t.method==='terrain89'?' ・ 霜月の地形と階層を照合':t.method==='moon88'?' ・ 霜月の地形を照合':t.method==='boundary87'?' ・ 境界線と島を照合':playerPosition.rotation>2&&playerPosition.rotation<358?' ・ 回転補正中':t.method==='atlas'?'':' ・ 地形照合')+(isMora&&t.layer_id?' ・ 記録は手動':''):follow?(playerPosition.rotation>2&&playerPosition.rotation<358?'● 現在地を追従中 ・ 回転補正中':'● 現在地を追従中（推定）'):'● 追従中 ・ 追従は一時停止',true)
  clearTimeout(expire);if(advanced())expire=setTimeout(()=>{if(worker)holdPosition()},850);
  else expire=setTimeout(()=>{if(worker){clearPos();signal(displayType==='monitor'?'原神を選んだ画面に戻してください':'映像の更新待ち…')}},1450)
  const pace=speed70.value,delay=pace==='eco'?220:pace==='fast'?38:delta<.30?115:delta>3?40:70;
@@ -11146,7 +11493,7 @@ let reader=null,nextRead=0,watch=0,lastArrival=0,videoTime=-1,videoCount=-1;
 let flow='待機中',lastMode='',measured=0;
 function feedLabel(t){
  if(flow===t&&$('feedState').textContent)return;
- flow=t;$('feedState').textContent=t+' ・ v0.9.11'
+ flow=t;$('feedState').textContent=t+' ・ v0.9.12'
 }
 function stopReader(){
  const old=reader;reader=null;
@@ -11399,7 +11746,7 @@ $('atlasTab').onclick=()=>{
  isMora=false;atlasMode=true;$('app').hidden=$('moraHost').hidden=true;$('atlas').hidden=false;
  $('atlasTab').setAttribute('aria-pressed','true');$('rewardBadge').hidden=true;
  if(!mora)mora=makeMora(selectedChanged,()=>{});
- document.title='テイワットナビゲーション 0.9.11 β ｜ 全域マップ';worldUI.sync();worldUI.size();spot=null;layout();
+ document.title='テイワットナビゲーション 0.9.12 β ｜ 全域マップ';worldUI.sync();worldUI.size();spot=null;layout();
  signal('全域 ・ 回転対応 ・ 追従中は中央固定')
 };
 window.addEventListener('resize',layout);
@@ -11428,11 +11775,11 @@ window.progress98?.(93);
  const app=window.navApp81,el=id=>document.getElementById(id),panel=el('pwa81');
  if(!app){el('add81').hidden=true;return}
  const install=el('install81'),offline=el('offline81'),note=el('note81');
- const base=new URL('./',location.href),files=['./','map98.webmanifest','airu98-192.png','airu98-512.png','airu98-180.png','teyvat-091.js?v=14'].map(f=>new URL(f,base).href);
+ const base=new URL('./',location.href),files=['./','map98.webmanifest','airu98-192.png','airu98-512.png','airu98-180.png','teyvat-091.js?v=15'].map(f=>new URL(f,base).href);
  const cacheName='teyvat-navi-081-offline';
  app.refresh=()=>{
   const installed=app.standalone()||app.installed;
-  el('device81').textContent='v0.9.11 β　・　'+(app.standalone()?'アプリで起動中':installed?'追加しました':'ブラウザで使用中');
+  el('device81').textContent='v0.9.12 β　・　'+(app.standalone()?'アプリで起動中':installed?'追加しました':'ブラウザで使用中');
   install.hidden=installed||!app.prompt;
   el('how81').textContent=installed?'アイルのアイコンから起動できます。更新はオンラインで開き直すと反映されます。':
    app.prompt?'専用ウィンドウで地図を開けます。Windows用の実行ファイルは不要です。':
@@ -11469,6 +11816,7 @@ window.progress98?.(93);
   const prior89=new URL('teyvat-089.js',base).href;
   const prior90=new URL('teyvat-090.js',base).href;
   const prior91=new URL('teyvat-091.js',base).href;
+  const prior107=new URL('teyvat-091.js?v=14',base).href;
   const prior106=new URL('teyvat-091.js?v=13',base).href;
   const prior105=new URL('teyvat-091.js?v=12',base).href;
   const prior104=new URL('teyvat-091.js?v=11',base).href;
@@ -11481,9 +11829,9 @@ window.progress98?.(93);
   const prior95=new URL('teyvat-091.js?v=4',base).href;
   const prior93=new URL('teyvat-091.js?v=3',base).href;
   const prior92=new URL('teyvat-091.js?v=2',base).href;
-  if(await cache.match(prior106)||await cache.match(prior105)||await cache.match(prior104)||await cache.match(prior103)||await cache.match(prior102)||await cache.match(prior99)||await cache.match(prior98)||await cache.match(prior97)||await cache.match(prior96)||await cache.match(prior95)||await cache.match(prior93)||await cache.match(prior92)||await cache.match(prior91)||await cache.match(prior90)||await cache.match(prior89)||await cache.match(prior88)||await cache.match(prior87)||await cache.match(legacy)||await cache.match(prior83)||await cache.match(prior84)||await cache.match(prior86)){
+  if(await cache.match(prior107)||await cache.match(prior106)||await cache.match(prior105)||await cache.match(prior104)||await cache.match(prior103)||await cache.match(prior102)||await cache.match(prior99)||await cache.match(prior98)||await cache.match(prior97)||await cache.match(prior96)||await cache.match(prior95)||await cache.match(prior93)||await cache.match(prior92)||await cache.match(prior91)||await cache.match(prior90)||await cache.match(prior89)||await cache.match(prior88)||await cache.match(prior87)||await cache.match(legacy)||await cache.match(prior83)||await cache.match(prior84)||await cache.match(prior86)){
    await cache.addAll(files.map((url,i)=>new Request(url,{cache:'no-cache',referrerPolicy:'no-referrer'})));
-   await cache.delete(legacy);await cache.delete(prior83);await cache.delete(prior84);await cache.delete(prior86);await cache.delete(prior87);await cache.delete(prior88);await cache.delete(prior89);await cache.delete(prior90);await cache.delete(prior91);await cache.delete(prior92);await cache.delete(prior93);await cache.delete(prior95);await cache.delete(prior96);await cache.delete(prior97);await cache.delete(prior98);await cache.delete(prior106);await cache.delete(prior105);await cache.delete(prior104);await cache.delete(prior103);await cache.delete(prior102);await cache.delete(prior99);for(const n of ['map93.webmanifest', 'airu93-180.png', 'airu93-192.png', 'airu93-512.png'])await cache.delete(new URL(n,base).href);for(const file of ["manifest.webmanifest", "airu-192.png", "airu-512.png", "apple-touch-icon.png"])await cache.delete(new URL(file,base).href)
+   await cache.delete(legacy);await cache.delete(prior83);await cache.delete(prior84);await cache.delete(prior86);await cache.delete(prior87);await cache.delete(prior88);await cache.delete(prior89);await cache.delete(prior90);await cache.delete(prior91);await cache.delete(prior92);await cache.delete(prior93);await cache.delete(prior95);await cache.delete(prior96);await cache.delete(prior97);await cache.delete(prior98);await cache.delete(prior107);await cache.delete(prior106);await cache.delete(prior105);await cache.delete(prior104);await cache.delete(prior103);await cache.delete(prior102);await cache.delete(prior99);for(const n of ['map93.webmanifest', 'airu93-180.png', 'airu93-192.png', 'airu93-512.png'])await cache.delete(new URL(n,base).href);for(const file of ["manifest.webmanifest", "airu-192.png", "airu-512.png", "apple-touch-icon.png"])await cache.delete(new URL(file,base).href)
   }
   return true
  })().catch(()=>false);
