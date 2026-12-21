@@ -2291,7 +2291,7 @@ const HistoryPlus=(()=>{
  function dashboard(){
   const all=events(),period=$('hubPeriod').value,days=period==='month'?new Date().getDate():Number(period);
   const rows=all.filter(e=>e.at!=null&&e.at>=dayStart(1-days)&&e.at<dayStart(1));
-  $('hubAccount').textContent='テイワットナビゲーション 0.9.13 β　/　'+scope().account+' ・ '+scope().world;
+  $('hubAccount').textContent='テイワットナビゲーション 0.9.14 β　/　'+scope().account+' ・ '+scope().world;
   $('hubReset').value=String(hist().tz);
   const progress=worldUI.currentTour();
   $('hubPlan').textContent=progress.name+'　'+progress.n+' / '+progress.total+(progress.label?'　次は '+progress.label:'　完了');
@@ -2496,7 +2496,76 @@ function createWorld(restart,pause,isLocked,setFollow){
   if(!best||d*d<=best.d)best=nearestPin(d<0?tree.right:tree.left,from,best);
   return best
  }
- function nearRows(pts,start,limit,useWarp){
+ // Warp time includes opening the map and the loading screen. Compare in
+ // seconds after conversion, never between coordinates on different floors.
+ const speed109=6,nearest109=new WeakMap();
+ const timeFields109=[$('warpSeconds109'),$('pinSeconds109')];
+ let seconds109=10;
+ try{const n=Number(localStorage.getItem('warpSeconds109'));if([5,10,15,20,30].includes(n))seconds109=n}catch{}
+ for(const el of timeFields109){
+  el.value=String(seconds109);
+  el.onchange=()=>{
+   seconds109=Number(el.value);
+   for(const input of timeFields109)input.value=el.value;
+   try{localStorage.setItem('warpSeconds109',el.value)}catch{}
+   if(pinDlg.open)updatePinDraft();
+   if(dlg.open)refreshDraft()
+  }
+ }
+ function position109(){
+  return mapGate.blocked?null:trustedPoint()
+ }
+ function closest109(p){
+  if(nearest109.has(p))return nearest109.get(p);
+  let via=null,d=Infinity;
+  for(const q of warps103(p)){
+   if(!q||q.kind!=='w'||q.uncertain||q.map!==p.map||(!sameLevel(p,q)&&q!==approach103(p)))continue;
+   const dist=display70(q,p);
+   if(dist<d){via=q;d=dist}
+  }
+  const best={via,d};nearest109.set(p,best);return best
+ }
+ function leg109(from,p,enabled,seconds=seconds109){
+  const change=!!from&&!sameLevel(from,p);
+  const walk=from&&!change?display70(from,p):Infinity;
+  const best=enabled&&!p.uncertain&&p.kind!=='w'?closest109(p):null;
+  const ride=best?.via&&(!from||change||sameLevel(p,best.via))?best.d+speed109*seconds:Infinity;
+  const via=ride<walk&&!(sameLevel(from,best.via)&&display70(from,best.via)<=12)?best.via:null;
+  return {p,via,change,entry109:!!best&&!best.via&&(!from||change),auto109:enabled,candidate109:!from&&!!via,
+   saved109:via&&Number.isFinite(walk)?Math.floor((walk-ride)/speed109):0,
+   cost:via?ride/ratio70(p.map):Number.isFinite(walk)?walk/ratio70(p.map):2000}
+ }
+ function relayText109(r){
+  if(r?.entry109)return "同じ階層に確認済みのワープ先がありません。入口を確認してください。";
+  if(!r?.via||r.p===r.via)return '';
+  const start=r.candidate109?'出発候補':'経由';
+  const gain=r.saved109>0?' ・ 約'+r.saved109+'秒短縮':'';
+  return start+'　'+etaLabel(r.via)+' → 約'+Math.round(display70(r.via,r.p))+' m'+gain
+ }
+ function preview109(host,row){
+  if(!row?.via&&!row?.entry109)return;
+  const node=document.createElement('small');node.className='relay109';node.textContent=relayText109(row);host.append(node)
+ }
+ function activeVia109(p){
+  if(!p||!plan)return null;
+  const row=plan.manual||nextStop();
+  return row?.p===p&&pending(row)&&row.via!==p?row.via:null
+ }
+ // Only the destination owns progress. Landing on the intermediate point
+ // switches guidance to walking; the pin must never count as a collection.
+ function revise109(row,from){
+  if(!row?.auto109||!from||!pending(row))return;
+  const old=row.via,oldChange=row.change,candidate=row.candidate109;
+  const leg=leg109(from,row.p,true,plan.seconds109);
+  if(old===leg.via&&oldChange===leg.change&&row.entry109===leg.entry109&&!candidate)return;
+  Object.assign(row,leg);
+  if(row===plan.manual){
+   const src=plan.rows.find(t=>t.p===row.p);
+   if(src)Object.assign(src,leg)
+  }
+  if(selected===row.p)card()
+ }
+ function nearRows(pts,start,limit,useWarp,departure=start){
   pts=pts.filter(p=>!singleUse(p));
   const parts=new Map(),trees=new Map(),rows=[];
   for(const p of pts){
@@ -2511,14 +2580,8 @@ function createWorld(restart,pause,isLocked,setFollow){
    if(!hit)break;
    hit.node.used=true;
    for(let a=hit.node;a;a=a.parent)a.n--;
-   const p=hit.node.p,change=prev.level>=0&&!sameLevel(prev,p);
-   if(!trees.get(p.level).n)trees.delete(p.level);
-   let via=null,best=change?Infinity:Math.sqrt(hit.d)-210;
-   if(useWarp&&best>0)for(const q of warps103(p)){
-    if(q.uncertain)continue;
-    const d=len(q,p);if(d<best){via=q;best=d}
-   }
-   rows.push({p,via,change});prev=p
+   const p=hit.node.p;
+   rows.push(leg109(rows.length?prev:departure,p,useWarp));prev=p
   }
   return rows
  }
@@ -2550,7 +2613,7 @@ function createWorld(restart,pause,isLocked,setFollow){
   const a=navDraft;if(!a)return;
   const {id,one,focusLayer}=a,kind=a.kind=rangePin.value,only=kind==='only';
   a.range=levelPin.value;a.cap=capPin.value;
-  const current=nowPoint(),here=current?.map===id?current:null,rect=maps[id].layers[0];
+  const current=a.departure=position109(),here=current?.map===id?current:null,rect=maps[id].layers[0];
   const pov=a.view.map===id?a.view:{map:id,level:-1,x:rect.x+rect.w/2,y:rect.y+rect.h/2};
   const origin=a.origin=here||one||{map:id,level:focusLayer,x:pov.x,y:pov.y};
   const scope=only?[one]:a.scope.filter(p=>(kind!=='kind'||p.label===one.label&&p.kind===one.kind)&&(a.range==='all'||p.level===focusLayer));
@@ -2561,22 +2624,22 @@ function createWorld(restart,pause,isLocked,setFollow){
   $('pinSubject').textContent=maps[id].name+'　'+(one&&kind!=='all'?one.name:a.label);
   $('pinOrigin').textContent='出発点　'+(here?'現在地':one?'選択したピン':a.view.map===id?'地図の中心':'選択マップの中心')+(origin.level>=0?' ・ '+maps[id].layers[origin.level].name:'');
   $('capRow').hidden=only;$('levelRow').hidden=only||focusLayer<0;
-  const rows=a.rows=nearRows(usable,origin,+a.cap||Infinity,true);
+  const rows=a.rows=nearRows(usable,origin,+a.cap||Infinity,true,current);
   const host=$('pinPreview');host.replaceChildren();
   const text=document.createElement('b');host.append(text);
-  text.textContent=rows.length?fmt(rows.length)+' 地点　階層移動 '+rows.filter(r=>r.change).length+' 回　ワープ '+rows.filter(r=>r.via).length+' 回':'案内できる未記録の地点がありません';
+  text.textContent=rows.length?fmt(rows.length)+' 地点　階層移動 '+rows.filter(r=>r.change).length+' 回　ワープ '+rows.filter(r=>r.via&&!r.candidate109).length+' 回':'案内できる未記録の地点がありません';
   const info=document.createElement('small');
   info.textContent=skipped?'階層未確認の '+fmt(skipped)+' 地点を除外しました。':'';
   if(excludedOnce)info.textContent+='初回限定の敵 '+fmt(excludedOnce)+' 地点を除外しました。';
   if(rows.length)info.textContent+='最初の地点　'+rows[0].p.name+' #'+rows[0].p.id+' ・ '+maps[id].layers[rows[0].p.level].name;
-  host.append(info);$('pinGo').disabled=!rows.length
+  host.append(info);preview109(host,rows[0]);$('pinGo').disabled=!rows.length
  }
  for(const el of [rangePin,levelPin,capPin])el.onchange=updatePinDraft;
  $('pinGo').onclick=()=>{
   if(!navDraft||navDraft.sourceOwner!==Journal.scope()){pinDlg.close();return}
   updatePinDraft();const a=navDraft;if(!a.rows.length)return;
   pinDlg.close();if(md.open)md.close();endPath();styleMode(false);scopeOwner=Journal.scope();
-  bar15.hidden=true;plan={kind:'pins',source:a,order:'near',rows:a.rows,title:a.fromMoney?'モラ・近い順':'近い順ナビ',start:a.origin};
+  bar15.hidden=true;plan={kind:'pins',source:a,order:'near',rows:a.rows,title:a.fromMoney?'モラ・近い順':'近い順ナビ',start:a.departure,allowWarp:true,seconds109};
   guide.hidden=false;$('mxRun').setAttribute('aria-pressed','true');$('mxFull').setAttribute('aria-pressed','false');
   stateBox.value='';land.value='';size();target(nextStop()?.p);remaining()
  };
@@ -2601,7 +2664,7 @@ function createWorld(restart,pause,isLocked,setFollow){
   orderInputs.find(i=>i.value===o).checked=true
  }
  function firstOrigin(){
-  const here=$('planHere').checked?nowPoint():null;
+  const here=$('planHere').checked?position109():null;
   if(here&&here.map===+pm.value)return {point:here,current:true,desc:'現在地'};
   if(+pm.value===map)return {point:{map,level:layer,x,y},desc:'表示中の地図の中心'};
   const m=maps[pm.value].layers[0];
@@ -2610,8 +2673,8 @@ function createWorld(restart,pause,isLocked,setFollow){
  function pathFor(pts,origin){
   if(hunt())pts=pts.filter(p=>!singleUse(p)&&!p.uncertain);
 
-  const how=orderOf();
-  if(how==='near')return nearRows(pts,origin.point,+pn.value,$('planWarp').checked);
+  const how=orderOf(),departure=position109();
+  if(how==='near')return nearRows(pts,origin.point,+pn.value,$('planWarp').checked,departure);
   if(how!=='mix'){
    const todo=new Set(pts),route=[],warp=$('planWarp').checked;
    let prev=origin.point;
@@ -2623,42 +2686,29 @@ function createWorld(restart,pause,isLocked,setFollow){
      const i=pick?candidate.findIndex((x,i)=>x!==rank[i]):-1;
      if(!pick||i>=0&&candidate[i]<rank[i]){pick=p;rank=candidate}
     }
-    const change=prev.level>=0&&!sameLevel(prev,pick);
-    let via=null,walk=change?Infinity:len(prev,pick);
-    if(warp){
-     let best=route.length||origin.current?walk-210:Infinity;
-     for(const w of warps103(pick)){
-      if(w.uncertain)continue;const d=len(w,pick);if(d<best){via=w;best=d}
-     }
-    }
-    route.push({p:pick,change,via});todo.delete(pick);prev=pick
+    route.push(leg109(route.length?prev:departure,pick,warp));todo.delete(pick);prev=pick
    }
    return route
   }
-  const ore=routeMode==='ore',use=$('planWarp').checked,first=$('planHere').checked?nowPoint():null;
+  const ore=routeMode==='ore',use=$('planWarp').checked,first=$('planHere').checked?departure:null;
   const clusters=new Map(),cell=(p,u=0,v=0)=>[p.level,Math.floor(p.x/110)+u,Math.floor(p.y/110)+v].join('/');
   for(const p of pts){const k=cell(p);if(!clusters.has(k))clusters.set(k,[]);clusters.get(k).push(p)}
-  const nearest=new Map(),friends=new Map(),todo=new Set(pts),route=[];
-  let prev=first?.map===+pm.value?first:!ore&&origin.point.level>=0?origin.point:null;
+  const friends=new Map(),todo=new Set(pts),route=[];
+  let prev=first;
   for(const p of pts){
-   let best=Infinity,t=null;
-   if(use)for(const w of warps103(p)){if(w.uncertain)continue;const d=len(p,w);if(d<best){t=w;best=d}}
-   nearest.set(p,{t,best});
    const a=[];for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const n of clusters.get(cell(p,i,j))||[])if(n!==p&&len(p,n)<110)a.push(n);
    friends.set(p,a)
   }
   while(todo.size&&route.length<+pn.value){
    let best=null;
-   const localOnly=!ore&&prev&&Array.from(todo).some(q=>sameLevel(prev,q));
+   const localOnly=prev&&Array.from(todo).some(q=>sameLevel(prev,q));
    for(const p of todo){
     if(localOnly&&!sameLevel(prev,p))continue;
-    const {t,best:d}=nearest.get(p),walk=sameLevel(prev,p)?len(prev,p):Infinity;
-    const via=t&&(!prev||d+210<walk)?t:null;
-    const cost=via?d+(prev?210:0):Number.isFinite(walk)?walk:prev?2000:0;
+    const leg=leg109(route.length?prev:departure,p,use),via=leg.via,cost=!prev&&departure?leg109(null,p,use).cost:leg.cost;
     const num=friends.get(p).reduce((n,q)=>n+Number(todo.has(q)),0);
     const value=ore?1+.38*Math.min(8,num):Math.pow(Math.max(1,(p.money||0)/600),.82)*(1+.08*Math.min(num,3));
     const weight=(cost+(ore?85:330)+(prev&&!sameLevel(prev,p)&&!via?350:0))/value;
-    if(!best||weight<best.weight)best={p,via,weight,change:prev!=null&&!sameLevel(prev,p),cost}
+    if(!best||weight<best.weight)best={...leg,weight}
    }
    if(!best)break;
    route.push(best);prev=best.p;todo.delete(prev)
@@ -2749,7 +2799,8 @@ function createWorld(restart,pause,isLocked,setFollow){
   $('orderBox').hidden=!hunt();
   $('orderHint').textContent=how==='pay'?'同じ階層を先に巡ります。階層内では参考モラが高い順、同額なら近い順です。':how==='near'?'同じ階層を優先し、直前の地点から直線距離が短い順に巡ります。':'同じ階層を先に巡り、参考モラと移動距離、周辺の敵の数を考慮します。';
   const pts=eligible();draftPath=pathFor(pts,origin);
-  const n=draftPath.length,warps=draftPath.filter(r=>r.via).length;
+  $('warpSeconds109').disabled=!$('planWarp').checked;
+  const n=draftPath.length,warps=draftPath.filter(r=>r.via&&!r.candidate109).length;
   const text=$('planPreview');text.replaceChildren();
   const excluded=hunt()?pts.filter(p=>p.uncertain).length:0;
   const sum=Enemy104.total(draftPath.map(r=>r.p));
@@ -2759,13 +2810,14 @@ function createWorld(restart,pause,isLocked,setFollow){
   if(routeMode==='legend'&&pts.some(p=>meta(p)?.trial))sub.textContent+='　試練は入口まで案内。クリア後に手動で記録します。';
   if(excluded)sub.textContent+='　階層未確認 '+excluded+' 地点を除外';
   text.append(sub);
+  preview109(text,draftPath[0]);
   if(hunt()&&n){
    const p=draftPath[0].p,line=document.createElement('small');line.className='firstLeg';
    line.textContent=(how==='mix'?'':origin.desc+'を起点に計算　')+'最初の敵　'+p.name+'（'+(Enemy104.reward(p))+'）';
    text.append(line)
   }
   $('startPlan').disabled=$('viewOnly').disabled=!n;
-  $('planExplain').textContent=(ore?'鉱石が密集した場所を優先。':'初回限定は対象外。')+'未記録とリポップ予定時刻を過ぎた地点が対象です。移動は直線距離の目安で、高低差や障害物は未考慮です。'
+  $('planExplain').textContent=(ore?'鉱石が密集した場所を優先。':'初回限定は対象外。')+'未記録とリポップ予定時刻を過ぎた地点が対象です。徒歩は直線距離を秒速6 mで換算。ワープ時間には地図操作と読み込みを含めてください。現在地が不明な場合は最寄りの出発候補を表示します。'
  }
  function planner(k,edit=false){
   routeMode=k;loadOrder();refreshTour();
@@ -3433,18 +3485,16 @@ function createWorld(restart,pause,isLocked,setFollow){
  };
  $('play80').onclick=()=>{
   if(!save80())return;
-  let prev=nowPoint();
+  let prev=position109();
   const rows=items80.map(p=>{
-   const change=!!prev&&!sameLevel(p,prev),near=prev&&!change?len(prev,p):Infinity;
-   let via=null,best=near-140;
-   const fromWaypoint=prev?.kind==='w'&&!change;
-   if(p.kind==='w')via=p;
-   else if(!fromWaypoint)for(const w of warps103(p)){const d=len(w,p);if(!w.uncertain&&d<best){via=w;best=d}}
+   const fromWaypoint=prev?.kind==='w'&&sameLevel(prev,p);
+   const leg=leg109(prev,p,!fromWaypoint&&p.kind!=='w');
+   if(p.kind==='w')leg.via=p;
    if(p.kind==='w'||H.isOpen(p))prev=p;
-   return {p,via,change,fromWaypoint}
+   return {...leg,fromWaypoint}
   });
   lib80.close();endPath();styleMode(false);scopeOwner=Journal.scope();bar15.hidden=true;
-  plan={kind:'saved80',rows,title:name80.value.trim(),start:nowPoint(),allowWarp:true,savedIndex:active80};
+  plan={kind:'saved80',rows,title:name80.value.trim(),start:position109(),allowWarp:true,seconds109,savedIndex:active80};
   guide.hidden=false;quiet=false;stateBox.value='';land.value='';
   $('mxRun').setAttribute('aria-pressed','true');$('mxFull').setAttribute('aria-pressed','false');
   size();target(nextStop()?.p||rows[0].p);remaining()
@@ -3610,9 +3660,14 @@ function createWorld(restart,pause,isLocked,setFollow){
    if(change)setup()
   }
   selected=p;type.value=['pins','saved80'].includes(plan?.kind)?'':p.kind;stateBox.value='';land.value='';options();
+  const current109=plan&&(plan.manual||nextStop());
+  if(current109?.p===p)revise109(current109,position109());
   if(plan){filter.add(new Option('案内中の地点','picked'));filter.value='picked';pick=new Set(plan.rows.map(r=>r.p.key))}
   if(!tracking){x=p.x;y=p.y;z=p.kind==='o'?3.3:1.9}
-  sync();if(fitAll&&!tracking)fit(plan.rows.filter(r=>sameLevel(r.p,p)).map(r=>r.p))
+  sync();
+  const waypoint=activeVia109(p);
+  if(!tracking&&!fitAll&&waypoint&&sameLevel(waypoint,p))fit([waypoint,p]);
+  if(fitAll&&!tracking)fit(plan.rows.filter(r=>sameLevel(r.p,p)).map(r=>r.p))
  }
  function startPath(only){
   if(routeMode==='art'&&art72==='luna')return startLuna72();
@@ -3644,7 +3699,7 @@ function createWorld(restart,pause,isLocked,setFollow){
   if(hunt()&&Journal.writable()){
    const sc=Journal.scope();sc.huntOrders={...sc.huntOrders,[routeMode]:how};Journal.commit()
   }
-  plan={kind:routeMode,allowWarp:routeMode==='pot'||$('planWarp').checked,order:how,rows:draftPath,title:routeMode==='ore'&&po.value?WorldData.tags[po.value]:names[routeMode],start:nowPoint()};
+  plan={kind:routeMode,allowWarp:routeMode==='pot'||$('planWarp').checked,order:how,rows:draftPath,title:routeMode==='ore'&&po.value?WorldData.tags[po.value]:names[routeMode],start:position109(),seconds109};
   guide.hidden=false;$('mxRun').setAttribute('aria-pressed','true');$('mxFull').setAttribute('aria-pressed','false');size();target(plan.rows[0].p);remaining()
  }
  $('startPlan').onclick=()=>startPath(false);$('viewOnly').onclick=()=>startPath(true);
@@ -3666,8 +3721,13 @@ function createWorld(restart,pause,isLocked,setFollow){
    const i=start+idx;
    const b=document.createElement('button'),d=document.createElement('small'),open=pending(plan.rows[i]);b.classList.toggle('done',!open);
    b.textContent=(open?'':'✓ ')+(plan.kind==='pot'?plan.rows[i].group+' 組目　'+plan.rows[i].index+'/'+plan.rows[i].n:i+1)+'　'+p.name+(p.kind==='m'?'　'+Enemy104.reward(p):'');
-   d.textContent=(plan.rows[i].part72?plan.rows[i].part72+'　':'')+H.area(p)+' ・ '+maps[p.map].layers[p.level].name+'　'+(via?etaLabel(via):change?'階層移動・入口未確認':i?'移動':'開始')+'　#'+p.id;
-   if(p.kind==='m'||p.kind==='w')tagImage(b,p);b.append(d);b.onclick=()=>{$('itinerary').close();browsePlan(p)};host.append(b)
+   d.textContent=(plan.rows[i].part72?plan.rows[i].part72+'　':'')+H.area(p)+' ・ '+maps[p.map].layers[p.level].name+'　'+(via?(via===p?'経由地':'目的地'):change||plan.rows[i].entry109?'階層移動・入口未確認':i?'移動':'開始')+'　#'+p.id;
+   if(p.kind==='m'||p.kind==='w')tagImage(b,p);
+   if(via&&via!==p){
+    const tag=document.createElement('small');tag.className='relay109';tag.dataset.warp=via.key;
+    tag.textContent=relayText109(plan.rows[i]);b.prepend(tag)
+   }
+   b.append(d);b.onclick=()=>{$('itinerary').close();browsePlan(p)};host.append(b)
   });
   if(plan.rows.length>limit){
    const b=document.createElement('button');b.textContent='続きを表示';b.onclick=()=>{b.remove();moreRows()};host.append(b)
@@ -3720,7 +3780,7 @@ function createWorld(restart,pause,isLocked,setFollow){
   }
   let front106=null;
   plan.rows.forEach(({p,via},i)=>{
-   if(via&&via!==p&&inView(via))symbol84(g,via,...pt(via),18);
+   if(via&&via!==p&&inView(via)&&pending(plan.rows[i]))symbol84(g,via,...pt(via),18);
    if(!inView(p))return;
    const [u,v]=pt(p);if(u< -24||v< -24||u>w+24||v>h+24)return;
    hit.unshift({u,v,p,list:[p]});
@@ -3869,10 +3929,10 @@ function createWorld(restart,pause,isLocked,setFollow){
   if(singleUse(p)||p.uncertain||!(p.money>0)){
    focus(p,[p]);size();return
   }
-  const start=trustedPoint(),legend=isLegend(p);
-  const rows=nearRows([p],start||p,1,true);
+  const start=position109(),legend=isLegend(p);
+  const rows=nearRows([p],start||p,1,true,start);
   scopeOwner=Journal.scope();
-  plan={kind:legend?'legend':'mora',single108:true,allowWarp:true,rows,
+  plan={kind:legend?'legend':'mora',single108:true,allowWarp:true,seconds109,rows,
     title:legend?'地方伝説':'モラ討伐',start};
   guide.hidden=false;
   $('mxRun').setAttribute('aria-pressed','true');$('mxFull').setAttribute('aria-pressed','false');
@@ -4378,7 +4438,7 @@ function createWorld(restart,pause,isLocked,setFollow){
  function paintDrive(ui=null){
   const node=id=>ui?ui[id]:$(id);
   const live=mapGate.blocked?null:trustedPoint(),fix=fix20()||transfer?.here||null;
-  const goal=plan?(plan.manual||nextStop())?.p:selected,via=transfer?.p===goal?transfer?.via:null;
+  const goal=plan?(plan.manual||nextStop())?.p:selected,via=transfer?.p===goal?transfer.via:activeVia109(goal);
   const same=!!goal&&!!fix&&fix.map===goal.map;
   const layer20=level20(fix,goal);
   for(const point of [fix,goal,via])warm20(point);
@@ -4589,7 +4649,7 @@ function createWorld(restart,pause,isLocked,setFollow){
   const project=q=>overview?[w/2+(q.x-glance.frame.x)*glance.frame.s,h/2+(q.y-glance.frame.y)*glance.frame.s]:pt(q);
   const shown=overview?glance.p.map:map;
   const goal=overview?glance.p:voiceTarget?H.byKey.get(voiceTarget):selected;
-  const via=overview?glance.via:transfer?.via;
+  const via=overview?glance.via:transfer?.p===goal?transfer.via:activeVia109(goal);
   ui.near.hidden=!!plan||mixed||quiet||type.value==='w'||!visible.some(q=>q.kind!=='w'&&routeOpen(q));
   if(!ui.dashboard.hidden)paintDrive(ui);
   else{
@@ -5316,8 +5376,8 @@ function createWorld(restart,pause,isLocked,setFollow){
   if(plan){
    const i=plan.rows.findIndex(r=>r.p===p);
    if(i>=0&&plan.source73)cap.textContent=plan.rows[i].part72+' ・ '+cap.textContent;
-   if(i>=0){cap.textContent=(plan.kind==='pot'?'瓶割り '+plan.rows[i].group+' 組目　'+plan.rows[i].index+'/'+plan.rows[i].n:i+1)+'　'+cap.textContent;const {via,change}=plan.rows[i];if(via||change){
-    hint.classList.add('moveHint');hint.textContent=(change?'階層移動　':'')+maps[p.map].layers[p.level].name+' ・ '+(via?etaLabel(via):'入口未確認')+'　'+coord(p)
+   if(i>=0){cap.textContent=(plan.kind==='pot'?'瓶割り '+plan.rows[i].group+' 組目　'+plan.rows[i].index+'/'+plan.rows[i].n:i+1)+'　'+cap.textContent;const {via,change,entry109}=plan.rows[i];if(via||change||entry109){
+    hint.classList.add('moveHint');hint.textContent=(change?'階層移動　':'')+maps[p.map].layers[p.level].name+' ・ '+(via?(via===p?etaLabel(via):relayText109(plan.rows[i])):'入口未確認')+'　'+coord(p)+(plan.single108?'　#'+p.id:'')
    }}
   }
   function add(t,fn,id){const b=document.createElement('button');b.textContent=t;if(id)b.id=id;b.onclick=fn;actions.append(b)}
@@ -6028,6 +6088,7 @@ function createWorld(restart,pause,isLocked,setFollow){
   const jumped=lastHere&&(!sameLevel(lastHere,here)||len(lastHere,here)>100);
   lastHere=here;
   if(jumped){resumeCamera();walkingKey="";closeOverview();nearAt=null;said='';heldWarp=null;stay=null;arrival=null}
+  revise109(row,here);
   const d=len(here,p),same=sameLevel(here,p),meters70=display70(here,p),dist=Math.round(meters70);
   if(stay&&(!sameLevel(here,stay)||len(here,stay)>3))stay=null;
   if(arrival){
@@ -6088,11 +6149,8 @@ function createWorld(restart,pause,isLocked,setFollow){
   if(jumped&&talk70.value==='full'&&transfer?.via&&sameLevel(transfer.via,here)&&len(transfer.via,here)<60)walkKeys.unshift('warpDone70');
   const direct=dir+'へ　水平距離 '+metres21(here,p);
   let via=row?.via||null;
-  if(owner&&!row?.fromWaypoint&&plan?.allowWarp!==false&&!via&&(!same||d>210)){
-   let best=same?d-210:Infinity;
-   for(const w of warps103(p)){
-    const cost=len(w,p);if(!w.uncertain&&cost<best){best=cost;via=w}
-   }
+  if(owner&&!row?.auto109&&!row?.fromWaypoint&&plan?.allowWarp!==false&&!via&&p.kind!=='w'){
+   via=leg109(here,p,true,plan?.seconds109).via
   }
   const start=yellowLeg(p,row);
   const yellow=p.kind!=='w'&&(alongYellow(here,start,p)||(!row?.via&&via&&alongYellow(here,via,p)));
@@ -6111,7 +6169,7 @@ function createWorld(restart,pause,isLocked,setFollow){
    }
   }
   if(heldWarp&&sameLevel(heldWarp,here)&&len(here,heldWarp)<45)via=null;
-  const warp=via&&(!same||len(here,via)>42&&d>len(via,p)+50);
+  const warp=via&&(row?.auto109||!same||len(here,via)>42&&d>len(via,p)+50);
   let state,msg,keys;
   if(!same||warp){
    state=here.map!==p.map?'map':!same?'floor':'warp';
@@ -11176,7 +11234,7 @@ let reader=null,nextRead=0,watch=0,lastArrival=0,videoTime=-1,videoCount=-1;
 let flow='待機中',lastMode='',measured=0;
 function feedLabel(t){
  if(flow===t&&$('feedState').textContent)return;
- flow=t;$('feedState').textContent=t+' ・ v0.9.13'
+ flow=t;$('feedState').textContent=t+' ・ v0.9.14'
 }
 function stopReader(){
  const old=reader;reader=null;
@@ -11429,7 +11487,7 @@ $('atlasTab').onclick=()=>{
  isMora=false;atlasMode=true;$('app').hidden=$('moraHost').hidden=true;$('atlas').hidden=false;
  $('atlasTab').setAttribute('aria-pressed','true');$('rewardBadge').hidden=true;
  if(!mora)mora=makeMora(selectedChanged,()=>{});
- document.title='テイワットナビゲーション 0.9.13 β ｜ 全域マップ';worldUI.sync();worldUI.size();spot=null;layout();
+ document.title='テイワットナビゲーション 0.9.14 β ｜ 全域マップ';worldUI.sync();worldUI.size();spot=null;layout();
  signal('全域 ・ 回転対応 ・ 追従中は中央固定')
 };
 window.addEventListener('resize',layout);
@@ -11458,11 +11516,11 @@ window.progress98?.(93);
  const app=window.navApp81,el=id=>document.getElementById(id),panel=el('pwa81');
  if(!app){el('add81').hidden=true;return}
  const install=el('install81'),offline=el('offline81'),note=el('note81');
- const base=new URL('./',location.href),files=['./','map98.webmanifest','airu98-192.png','airu98-512.png','airu98-180.png','teyvat-091.js?v=16'].map(f=>new URL(f,base).href);
+ const base=new URL('./',location.href),files=['./','map98.webmanifest','airu98-192.png','airu98-512.png','airu98-180.png','teyvat-091.js?v=17'].map(f=>new URL(f,base).href);
  const cacheName='teyvat-navi-081-offline';
  app.refresh=()=>{
   const installed=app.standalone()||app.installed;
-  el('device81').textContent='v0.9.13 β 軽量版　・　'+(app.standalone()?'アプリで起動中':installed?'追加しました':'ブラウザで使用中');
+  el('device81').textContent='v0.9.14 β 軽量版　・　'+(app.standalone()?'アプリで起動中':installed?'追加しました':'ブラウザで使用中');
   install.hidden=installed||!app.prompt;
   el('how81').textContent=installed?'アイルのアイコンから起動できます。更新はオンラインで開き直すと反映されます。':
    app.prompt?'専用ウィンドウで地図を開けます。Windows用の実行ファイルは不要です。':
@@ -11499,6 +11557,7 @@ window.progress98?.(93);
   const prior89=new URL('teyvat-089.js',base).href;
   const prior90=new URL('teyvat-090.js',base).href;
   const prior91=new URL('teyvat-091.js',base).href;
+  const prior109=new URL('teyvat-091.js?v=16',base).href;
   const prior108=new URL('teyvat-091.js?v=15',base).href;
   const prior107=new URL('teyvat-091.js?v=14',base).href;
   const prior106=new URL('teyvat-091.js?v=13',base).href;
@@ -11513,9 +11572,9 @@ window.progress98?.(93);
   const prior95=new URL('teyvat-091.js?v=4',base).href;
   const prior93=new URL('teyvat-091.js?v=3',base).href;
   const prior92=new URL('teyvat-091.js?v=2',base).href;
-  if(await cache.match(prior108)||await cache.match(prior107)||await cache.match(prior106)||await cache.match(prior105)||await cache.match(prior104)||await cache.match(prior103)||await cache.match(prior102)||await cache.match(prior99)||await cache.match(prior98)||await cache.match(prior97)||await cache.match(prior96)||await cache.match(prior95)||await cache.match(prior93)||await cache.match(prior92)||await cache.match(prior91)||await cache.match(prior90)||await cache.match(prior89)||await cache.match(prior88)||await cache.match(prior87)||await cache.match(legacy)||await cache.match(prior83)||await cache.match(prior84)||await cache.match(prior86)){
+  if(await cache.match(prior109)||await cache.match(prior108)||await cache.match(prior107)||await cache.match(prior106)||await cache.match(prior105)||await cache.match(prior104)||await cache.match(prior103)||await cache.match(prior102)||await cache.match(prior99)||await cache.match(prior98)||await cache.match(prior97)||await cache.match(prior96)||await cache.match(prior95)||await cache.match(prior93)||await cache.match(prior92)||await cache.match(prior91)||await cache.match(prior90)||await cache.match(prior89)||await cache.match(prior88)||await cache.match(prior87)||await cache.match(legacy)||await cache.match(prior83)||await cache.match(prior84)||await cache.match(prior86)){
    await cache.addAll(files.map((url,i)=>new Request(url,{cache:'no-cache',referrerPolicy:'no-referrer'})));
-   await cache.delete(legacy);await cache.delete(prior83);await cache.delete(prior84);await cache.delete(prior86);await cache.delete(prior87);await cache.delete(prior88);await cache.delete(prior89);await cache.delete(prior90);await cache.delete(prior91);await cache.delete(prior92);await cache.delete(prior93);await cache.delete(prior95);await cache.delete(prior96);await cache.delete(prior97);await cache.delete(prior98);await cache.delete(prior108);await cache.delete(prior107);await cache.delete(prior106);await cache.delete(prior105);await cache.delete(prior104);await cache.delete(prior103);await cache.delete(prior102);await cache.delete(prior99);for(const n of ['map93.webmanifest', 'airu93-180.png', 'airu93-192.png', 'airu93-512.png'])await cache.delete(new URL(n,base).href);for(const file of ["manifest.webmanifest", "airu-192.png", "airu-512.png", "apple-touch-icon.png"])await cache.delete(new URL(file,base).href)
+   await cache.delete(legacy);await cache.delete(prior83);await cache.delete(prior84);await cache.delete(prior86);await cache.delete(prior87);await cache.delete(prior88);await cache.delete(prior89);await cache.delete(prior90);await cache.delete(prior91);await cache.delete(prior92);await cache.delete(prior93);await cache.delete(prior95);await cache.delete(prior96);await cache.delete(prior97);await cache.delete(prior98);await cache.delete(prior109);await cache.delete(prior108);await cache.delete(prior107);await cache.delete(prior106);await cache.delete(prior105);await cache.delete(prior104);await cache.delete(prior103);await cache.delete(prior102);await cache.delete(prior99);for(const n of ['map93.webmanifest', 'airu93-180.png', 'airu93-192.png', 'airu93-512.png'])await cache.delete(new URL(n,base).href);for(const file of ["manifest.webmanifest", "airu-192.png", "airu-512.png", "apple-touch-icon.png"])await cache.delete(new URL(file,base).href)
   }
   return true
  })().catch(()=>false);
