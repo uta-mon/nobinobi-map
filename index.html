@@ -1561,8 +1561,8 @@ html.mobileUI.land93 #atlas.wideNav #axPane #axButtons{max-height:calc(100% - va
 <div class="line80"><button id="share102">ルートをシェア</button><button id="copyLink102">リンクをコピー</button></div>
 <input id="link102" hidden readonly aria-label="共有リンク">
 <div class="line80"><button id="store80">保存</button><button id="export80">JSON出力</button><button id="import80">読込</button><button id="delete80">削除</button></div>
-<details id="phone112"><summary>スマホ単体ナビ用（試作版）</summary><small>専用アプリ向け。選んだ順に最大96地点の照合データをこの端末に保存します。ワープは地点として追加してください。個人用です。</small><div class="line80"><button type="button" id="pack112">端末用ファイルを作成</button></div></details><input type="file" id="file80" accept=".json,application/json" hidden>
-<small>リンクとJSONにはルート名と訪問順だけを含みます。保存先はこの端末のアカウント・ワールド別です。案内時は記録済みの地点を飛ばします。ワープは周回ごとの経由地です。</small>
+<details id="phone112"><summary>スマホ単体ナビ用（試作版）</summary><a class="androidGuide" href="./android/#route" target="_blank" rel="noopener noreferrer">Android版でこのルートを使うには ↗</a><small>専用アプリ向け。選んだ順に最大96地点の照合データをこの端末に保存します。ワープは地点として追加してください。個人用です。</small><div class="line80"><button type="button" id="pack112">端末用ファイルを作成</button></div></details><input type="file" id="file80" accept=".json,application/json" hidden>
+<small>共有リンクと通常のJSON出力にはルート名と訪問順だけを含みます。保存先はこの端末のアカウント・ワールド別です。案内時は記録済みの地点を飛ばします。ワープは周回ごとの経由地です。</small>
 <p id="info80" role="status"></p><footer><button id="play80">この順番で案内</button></footer>
 </dialog>
 <dialog id="report80" class="nvPanel">
@@ -1736,7 +1736,15 @@ SOFTWARE.
 <footer><button data-exit>閉じる</button><button class="mainAction" id="fixSave" disabled>ここで照合</button></footer>
 </dialog>
 <style>
-#add81{background:#d7f2ec;color:#13594f;border:none}
+#add81{background:#d7f2ec;color:#13594f;border:none;white-space:normal}
+a.androidGuide{color:#095d55;font:700 14px/1.5 system-ui,sans-serif;display:flex;gap:8px;align-items:center;min-height:44px;text-underline-offset:3px;box-sizing:border-box}
+a.androidGuide:focus-visible{outline:3px solid #147caf;outline-offset:2px}
+#toolbox .androidGuide{border:1px solid #b0d3cb;border-radius:11px;background:#f4fbf8;padding:9px 12px;text-decoration:none;justify-content:flex-start}
+#toolbox .androidGuide svg{flex-shrink:0;color:inherit;width:19px;height:22px}
+#toolbox .androidGuide span{margin-left:auto}
+#toolbox .androidGuide:hover{background:#e2f5ef}
+#phone112 summary{font-weight:700;cursor:pointer;padding:10px 0;line-height:1.6;min-height:44px}
+#phone112 .androidGuide{margin-bottom:3px}
 #pwa81 .badge81{display:flex;align-items:center;gap:14px;padding:15px;border-radius:16px;background:#103744;color:white}
 #pwa81 .badge81 img{width:64px;height:64px;border-radius:16px;flex:none}
 #pwa81 .badge81 small{margin:2px 0;color:#ace1dc}
@@ -1750,10 +1758,11 @@ SOFTWARE.
 #pwa81 [hidden]{display:none!important}
 </style>
 <dialog id="pwa81" class="nvPanel">
-<header><h2 class="grow">アプリとオフライン</h2><button data-exit aria-label="閉じる">×</button></header>
+<header><h2 class="grow">Web版とオフライン</h2><button data-exit aria-label="閉じる">×</button></header>
 <div class="badge81"><img src="./airu98-192.png" alt="アイル"><div><b>テイワットナビゲーション</b><small id="device81">v0.9.17 β</small></div></div>
 <section>
 <p id="how81"></p>
+<a class="androidGuide" href="./android/" target="_blank" rel="noopener noreferrer">Androidで原神のプレイ中に案内を受ける ↗</a>
 <button id="install81" hidden>アプリをインストール</button>
 <small>PCではいつもと同じブラウザ・同じプロファイルで追加すると、回収記録を引き継げます。端末間での自動同期はありません。</small>
 </section>
@@ -1770,7 +1779,8 @@ SOFTWARE.
 <small>保存した地図を削除しても回収記録は残ります。ブラウザのサイトデータを消すと記録も消えるので、設定からバックアップしておいてください。</small></section>
 </dialog>
 <dialog class="nvPanel" id="toolbox"><header><h2>設定</h2><button data-exit aria-label="閉じる">×</button></header>
-<h3>アカウントと保存</h3><button class="menuItem" id="loadMode101" hidden></button><button class="menuItem" id="add81">アプリをインストール・オフライン　›</button>
+<h3>アカウントと保存</h3><button class="menuItem" id="loadMode101" hidden></button><button class="menuItem" id="add81">Web版のインストール・オフライン　›</button>
+<a class="menuItem androidGuide" id="androidHelp" href="./android/" target="_blank" rel="noopener noreferrer" aria-label="Android版の使い方（新しいタブで開く）"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="1.5" width="14" height="21" rx="3"/><path d="M10.5 19.3h3"/></svg>Android版の使い方<span aria-hidden="true">↗</span></a>
 <button class="menuItem" id="ledger">アカウント・バックアップ <svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="m8 6 6 6-6 6"/></svg></button>
 <button class="menuItem" id="rSettings">聖遺物の回収設定 <svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="m8 6 6 6-6 6"/></svg></button>
 <h3>現在地と記録</h3><button class="menuItem" id="learnMenu">地形学習と共有　›</button><small>追従時の地形をこの端末に保存します。設定から停止・消去できます。</small>

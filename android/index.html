@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102d38">
+<title>Android版の使い方｜テイワットナビゲーション</title>
+<meta name="description" content="Android端末1台で原神のプレイ中に通知で案内を受ける手順。試作APKのインストール、マイルートの作成、ミニマップの調整、画面共有の開始と停止を説明します。">
+<link rel="icon" href="../airu98-192.png">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#102f38;--teal:#066c62;--navy:#102d38;--gold:#ffda86;--line:#cfdfdb;--paper:#f6f8f4;--dim:#425e64}
+html{scroll-padding-top:1em;-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.8 system-ui,-apple-system,"Hiragino Sans","Yu Gothic UI","Noto Sans JP",sans-serif;overflow-wrap:anywhere}
+a{color:var(--teal);font-weight:700;text-underline-offset:4px}
+a:focus-visible,summary:focus-visible{outline:3px solid #228ddf;outline-offset:4px}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-weight:800;line-height:1.45}
+.wrap{width:min(100% - 40px,950px);margin-inline:auto}
+header{background:var(--navy);color:white}
+header .wrap,.logo,.btn,.back,.notice div,.actions,.eyebrow,.links{display:flex;align-items:center;gap:10px}
+header .wrap{min-height:64px;justify-content:space-between}
+.logo{font-size:17px;font-weight:780;letter-spacing:.02em;color:white;text-decoration:none}
+.logo svg{color:var(--gold);width:29px;height:29px;flex:none;stroke:currentColor;fill:none;stroke-width:1.4;stroke-linejoin:round}
+.back{color:white;border:1px solid #62828a;padding:6px 14px;min-height:44px;border-radius:12px;text-decoration:none;font-size:14px;white-space:nowrap}
+.hero{background:radial-gradient(ellipse at 80% 40%,#165c5e,transparent 56%),linear-gradient(110deg,#103742,#104349);color:white;position:relative;isolation:isolate;overflow:hidden}
+.hero>.wrap{display:grid;grid-template-columns:1.2fr 1fr;align-items:center;padding-block:46px;gap:30px}
+.contours{position:absolute;right:-40px;top:0;z-index:-1;height:100%;opacity:.16;pointer-events:none}
+.eyebrow{font-size:13px;font-weight:700;color:#b9f4e2;letter-spacing:.03em;gap:12px;flex-wrap:wrap}
+.eyebrow b{background:#18404a;border:1px solid #5da69f;border-radius:7px;padding:2px 9px;color:#dcfff4}
+h1{font-size:clamp(28px,4.2vw,42px);letter-spacing:.015em;margin:10px 0}
+.lead{color:#f3faf6;max-width:26em;font-weight:500}
+.actions{margin-top:22px;gap:18px;flex-wrap:wrap}
+.btn{background:var(--gold);color:#1a363b;min-height:48px;padding:10px 20px;justify-content:center;border-radius:13px;text-decoration:none;font-weight:800}
+.btn:hover{background:#ffe5ad}.actions a:not(.btn){color:#e6fff7;font-size:14px;display:inline-flex;align-items:center;min-height:44px}
+.demo{display:flex;align-items:center;justify-content:center;position:relative;min-height:225px}
+.demo img{width:142px;height:auto;position:absolute;right:1%;bottom:0;filter:drop-shadow(0 9px 14px #09252955)}
+.notice{background:#f9fcf8;color:var(--ink);padding:16px 20px;border-radius:20px;position:relative;margin:0 77px 68px 0;box-shadow:0 12px 28px #06202b3b;min-width:240px}
+.notice small{font-size:12px;color:#50666b;font-weight:600}.notice strong{display:block;font-size:25px;line-height:1.2;letter-spacing:.02em}
+.notice div{gap:14px;margin-top:8px}.notice svg{width:48px;height:48px;flex:none}
+.notice:after{content:"";position:absolute;bottom:-12px;right:35px;background:inherit;width:24px;height:24px;clip-path:polygon(0 0,100% 0,100% 100%)}
+main>.wrap{max-width:820px}
+.status{margin:24px auto 16px;background:#fff4d9;border:1px solid #ebd59f;padding:16px 20px;border-radius:16px;color:#61451b;font-size:15px}
+.status strong{display:block;font-size:16px}
+.links{padding:4px 0 18px;gap:4px 22px;flex-wrap:wrap;font-size:14px;border-bottom:1px solid var(--line)}
+.links a{min-height:44px;display:flex;align-items:center;text-decoration:none;gap:6px}.links a:hover{text-decoration:underline}
+.links span{font-size:12px;color:#597272;font-variant-numeric:tabular-nums}
+.steps{counter-reset:step;list-style:none;margin:0;padding:0}
+.steps>li{position:relative;counter-increment:step;padding:30px 0 30px 62px}
+.steps>li+li{border-top:1px solid var(--line)}
+.steps>li:before{content:counter(step);position:absolute;left:0;top:27px;display:grid;place-items:center;border-radius:50%;width:42px;height:42px;background:var(--teal);color:white;font-size:20px;font-weight:740}
+h2{font-size:clamp(20px,3vw,24px);margin:0 0 14px}
+.steps p+p{margin-top:12px}
+ol ol{padding-left:1.45em;margin:0}#install ol{margin-top:14px}ol ol li+li{margin-top:9px}ol ol li::marker{font-weight:750;color:var(--teal)}
+.steps strong{color:#094e49}code{font:600 .94em/1.55 ui-monospace,monospace;color:#183e47}
+.hint{padding:12px 16px;font-size:15px;background:#e1f1eb;color:#204e4d;border-radius:12px;margin-top:16px}
+.map{display:inline-flex;align-items:center;margin-top:16px;font-size:15px;border:1px solid #aacbc3;min-height:46px;border-radius:10px;background:white;padding:7px 15px;text-decoration:none}
+.map:hover{background:#e2f5f0}.faq{padding-block:28px 42px;border-top:1px solid var(--line)}
+details{border-bottom:1px solid var(--line)}
+summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:52px;padding-block:11px;cursor:pointer;font-weight:700}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"＋";color:var(--teal);font-size:18px}details[open] summary:after{content:"−"}
+details p{padding:0 2px 17px;color:var(--dim);font-size:15px}
+footer{background:var(--navy);color:#e1ebe9;padding:26px 0 max(26px,env(safe-area-inset-bottom));font-size:13px}
+footer .wrap{display:flex;gap:15px;justify-content:space-between;align-items:center;flex-wrap:wrap}footer a{color:var(--gold);display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:780px){
+ .hero>.wrap{grid-template-columns:1fr 258px;gap:12px;padding-block:30px}
+ .notice{margin:0 36px 94px 0;min-width:212px;padding:12px 14px}.demo img{width:114px}
+ .actions{gap:12px}.links{gap:2px 15px}
+}
+@media(max-width:650px){
+ .logo{font-size:14px;gap:6px}.logo svg{width:23px}.back{font-size:13px;padding:4px 10px}header .wrap{min-height:58px}
+ .hero>.wrap{display:flex;flex-direction:column;align-items:stretch;gap:18px;padding-block:24px 21px}
+ .eyebrow{font-size:12px;gap:8px}h1{font-size:clamp(25px,7.6vw,32px);margin:8px 0}
+ .actions{margin-top:16px;gap:16px}.btn{padding:8px 15px;font-size:15px}
+ .demo{min-height:0;gap:8px;justify-content:space-between;max-width:360px;width:100%;align-self:center}
+ .notice{margin:0;min-width:0;padding:10px 15px;border-radius:16px;flex:auto}
+ .notice div{margin-top:4px;gap:9px}.notice strong{font-size:21px}.notice svg{width:38px;height:38px}
+ .notice:after{right:-10px;bottom:30%;width:16px;height:20px;clip-path:polygon(0 0,100% 70%,0 100%)}
+ .demo img{position:static;width:31%;max-width:110px}
+ .contours{right:-230px}
+ .status{margin:18px auto 12px;font-size:14px;padding:13px 15px}.status strong{font-size:15px}
+ .links{display:grid;grid-template-columns:1fr 1fr;gap:0 8px;padding-bottom:12px}
+ .steps>li{padding:24px 0}.steps>li:before{width:34px;height:34px;top:24px;font-size:17px}
+ .steps h2{padding-left:45px;min-height:34px;display:flex;align-items:center}
+ .hint{font-size:14px}.faq{padding-block:24px 32px}
+}
+@media(max-width:370px){.wrap{width:calc(100% - 28px)}.logo{font-size:12px}.logo svg{width:19px}.back{font-size:12px;padding:4px 8px}.actions{gap:8px}.notice{padding:9px 10px}.actions a:not(.btn){font-size:13px}.btn{font-size:14px}.notice small{font-size:11px}.links{font-size:13px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<a class="logo" href="../"><svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 1 14.5 9.5 23 12 14.5 14.5 12 23 9.5 14.5 1 12 9.5 9.5Z M5 5 7 7M19 5 17 7M5 19 7 17M19 19 17 17"/></svg>テイワットナビゲーション</a>
+<a class="back" href="../">地図を開く</a>
+</div></header>
+<main>
+<div class="hero">
+<svg aria-hidden="true" class="contours" viewBox="0 0 670 320" fill="none" stroke="#b5e9cf" stroke-width="1.1">
+<defs><path id="ring" d="M206 57C147 65 153 157 80 182S0 291 134 300C231 307 234 261 334 279S420 209 535 188C623 171 583 78 522 56S410 91 344 74 277 48 206 57Z"/></defs>
+<g transform="rotate(-28 325 160)"><use href="#ring"/><use href="#ring" transform="translate(33 16) scale(.90)"/><use href="#ring" transform="translate(67 32) scale(.8)"/><use href="#ring" transform="translate(102 48) scale(.7)"/><use href="#ring" transform="translate(134 64) scale(.6)"/><use href="#ring" transform="translate(-35 -17) scale(1.1)"/><use href="#ring" transform="translate(-70 -34) scale(1.2)"/><use href="#ring" transform="translate(-105 -51) scale(1.3)"/><use href="#ring" transform="translate(-140 -68) scale(1.4)"/></g>
+</svg>
+<div class="wrap">
+<div>
+<p class="eyebrow"><b>試作版 0.1 α</b>Android 10 以降・ARM64</p>
+<h1>Android版の使い方</h1>
+<p class="lead">原神を遊びながら、次の目的地までの方角と距離を通知で確認できます。準備から案内までスマホ1台で完結します。</p>
+<div class="actions"><a href="#install" class="btn">導入手順を見る ↓</a><a href="#faq">困ったときは</a></div>
+</div>
+<div class="demo">
+<div class="notice"><small>通知の例　・　地図の上が北</small><div>
+<svg viewBox="0 0 48 48" role="img" aria-label="北東"><circle cx="24" cy="24" r="24" fill="#d7f3e8"/><path d="M15 33 33 15M16 15H33V32" fill="none" stroke="#006959" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<p><strong>約 82 m</strong><small>1 / 2　ワープポイント</small></p>
+</div></div>
+<img src="../airu98-192.png" alt="アイル" width="192" height="192">
+</div>
+</div></div>
+<div class="wrap">
+<aside class="status"><strong>試作APKをお持ちの方へ</strong>現在、APKの一般配布は行っていません。対象は64ビットのARM端末です。開発用署名の試作版で、ストア審査と実機での動作確認はまだ済んでいません。</aside>
+<nav class="links" aria-label="使い方の目次">
+<a href="#install"><span>01</span>インストール</a>
+<a href="#route"><span>02</span>ルート作成</a>
+<a href="#calibrate"><span>03</span>読み込み・調整</a>
+<a href="#start"><span>04</span>案内の開始・停止</a>
+</nav>
+<ol class="steps">
+<li id="install">
+<h2>専用アプリを入れる</h2>
+<p>Web版でルートを作り、Androidの専用アプリで原神の画面を読み取ります。Google Playを経由せず、APKファイルから直接インストールします。</p>
+
+<ol>
+<li>Androidの「ダウンロード」から <code>Teyvat-Android-alpha.apk</code> を開きます。</li>
+<li>許可を求められたら、ファイルを開いたアプリの「この提供元のアプリを許可」をオンにします。表示名は機種によって異なります。</li>
+<li>「インストール」を押します。完了後、変更したインストール許可をオフに戻してください。</li>
+</ol>
+<p class="hint">入手元を確認できるファイルだけを使いましょう。Play プロテクトなどがインストールをブロックした場合は、保護を有効にしたまま中止してください。</p>
+<details><summary>試作APKの照合情報</summary><p>ファイルサイズ　82,463 バイト<br>SHA-256<br><code>b554058d047636b2cd0860823d28221dae422e054c3cae367a45eb8f4ae39817</code></p></details>
+</li>
+<li id="route">
+<h2>Web版でルートを作る</h2>
+<ol>
+<li>地図の<strong>「ルート」→「マイルート　作成・読込」</strong>を開きます。保存済みのルートも選べます。</li>
+<li>「地図から地点を選ぶ」を開き、ピンをタップして<strong>「＋ 追加」</strong>を押します。行きたい順に地点を追加したら、「戻る」でマイルートに戻ります。初めてなら、同じ階層にある近くの2地点がおすすめです。</li>
+<li><strong>「スマホ単体ナビ用（試作版）」</strong>を開き、<strong>「端末用ファイルを作成」</strong>を押します。<code>Teyvat-Phone.json</code> をスマホに保存してください。</li>
+</ol>
+<p class="hint">1〜96地点に対応します。ワープを使う場合は中継地点も順番に追加してください。端末用ファイルには周囲の地形データが含まれます。個人用としてお使いください。</p>
+<a class="map" href="../" target="_blank" rel="noopener noreferrer">Web版の地図を開く ↗</a>
+</li>
+<li id="calibrate">
+<h2>アプリで読み込んで調整する</h2>
+<p>「テイワット 案内α」を開き、<strong>「ファイルを選ぶ」</strong>で <code>Teyvat-Phone.json</code> を指定します。画面に地点数が出たら読み込み完了です。</p>
+<p>ミニマップの位置が合わないときは、原神を横画面で開き、スクリーンショットを撮ります。アプリで<strong>「スクリーンショットで調整」</strong>を押し、画像内のミニマップの中心をタップ。半径を調整して<strong>「円を更新」</strong>を押し、円を外周に合わせます。</p>
+</li>
+<li id="start">
+<h2>通知で案内を受ける</h2>
+<ol>
+<li>アプリで<strong>「画面共有と案内を開始」</strong>を押して、通知と画面共有を許可します。選べる場合は共有対象を原神だけにし、横画面でゲームに戻ります。</li>
+<li>最初の目的地付近に移動します。ミニマップの地形が一致すると通知に矢印とおよその水平距離が出ます。<strong>地図の上が北</strong>です。キャラがどちらを向いていても、↗ は北東です。</li>
+<li>到着を検出すると次の地点に進みます。手動で切り替えるときは通知を広げて「戻る」「次へ」を押します。</li>
+</ol>
+<p class="hint"><strong>終了するとき</strong>　通知の「停止」かアプリの「案内を停止」を押します。Androidの画面共有表示が消えたことを確認してください。</p>
+</li>
+</ol>
+<section class="faq" id="faq" aria-labelledby="questions">
+<h2 id="questions">困ったときは</h2>
+<details><summary>Web版をホーム画面に追加したのに案内が出ない</summary><p>ホーム画面に追加したWeb版では、別のアプリを開いている間の画面認識はできません。<a href="#install">Android用の専用アプリ</a>から画面共有を開始します。</p></details>
+<details><summary>ルートファイルを読み込めない</summary><p>通常の「JSON出力」や共有リンクには照合用の地形データがありません。<a href="#route">端末用ファイルを作成</a>し直して、ダウンロードした最新のファイルを選んでください。</p></details>
+<details><summary>「位置未確定」が続く</summary><p>試作版は各目的地の周辺を照合します。遠い場合は先に近くへワープして、マップと階層を確認してください。海上や霧の中では地形が見える場所に移動します。横画面の向きや余白が変わったら、<a href="#calibrate">ミニマップの円を調整</a>してください。</p></details>
+<details><summary>通知がゲーム画面に出ない</summary><p>画面の上端から下にスワイプして通知欄を確認します。Androidの設定でアプリの通知とバナー表示を許可し、ゲームモードやサイレントモードによる通知制限も確認してください。</p></details>
+<details><summary>画面や回収記録はどうなる？</summary><p>専用アプリは映像を端末内で処理し、録画や外部送信をしません。画面全体を共有する場合は個人情報の表示にご注意ください。ゲームの自動操作やWeb版の回収記録との同期は行いません。利用前にゲームの規約もご確認ください。</p></details>
+</section>
+</div>
+</main>
+<footer><div class="wrap"><span>テイワットナビゲーション　Android 試作版</span><a href="../">Web版の地図に戻る →</a></div></footer>
+</body>
+</html>
