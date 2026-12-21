@@ -20,7 +20,7 @@ window.addEventListener('hashchange',cleanLegacyLink83);
   window.addEventListener('appinstalled',()=>{app.installed=true;app.prompt=null;app.refresh?.()})
  };
  app.listen();
- app.ready='serviceWorker' in navigator?navigator.serviceWorker.register('./sw.js?v=101',{scope:'./',updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).catch(()=>null):Promise.resolve(null);
+ app.ready='serviceWorker' in navigator?navigator.serviceWorker.register('./sw.js?v=102',{scope:'./',updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).catch(()=>null):Promise.resolve(null);
 })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1556,18 +1556,123 @@ html.mobileUI.land93 #atlas.wideNav #axPane #axButtons{max-height:calc(100% - va
 #itinerary footer{flex-wrap:wrap}
 @media(max-width:420px){#lib80 .line80 button{font-size:12px;padding:7px 3px}#lib80 .row80 button{min-width:32px;padding:6px}}
 #pending80{max-height:23vh;overflow:auto}#pending80 button{border:0;border-radius:9px;background:#d7f2ea;color:#16433e;min-height:40px;font-weight:bold}#report80 #pending80 span{font-size:13px}
-</style><dialog id="lib80" class="nvPanel">
+</style><style>
+#lib80 #pick102{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin:10px 0;padding:12px 14px;min-height:54px;background:#0b6961;color:white;border:none;border-radius:13px;font:700 16px system-ui}
+#pick102 svg{color:#ffe09c}#pick102 span{margin-left:auto;color:#b7f7e5;font-size:14px}
+#lib80 .row80 button{min-height:40px}#lib80 #hits80{max-height:min(32dvh,245px)}
+#lib80 #hits80:empty,#info80:empty,#lib80 .line80:has(#copy80:disabled):has(#point80:disabled){display:none}
+#lib80 .line80 :is(#point80,#copy80):disabled{display:none}
+#lib80 #hits80 button{min-width:62px;color:#08685f}
+#lib80 .row80 span{overflow-wrap:anywhere}#lib80 #summary80{padding:8px 11px;font-size:13px}
+#pickMap102{position:fixed;inset:0;margin:auto;width:min(980px,96vw);height:min(850px,94dvh);max-width:100%;max-height:100dvh;padding:0;border:0;border-radius:21px;background:#fffdf6;color:#123c41;overflow:hidden;font:14px/1.42 system-ui,sans-serif;box-sizing:border-box;box-shadow:0 16px 64px #00182059}
+#pickMap102[open]{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"head" "tools" "map" "card"}
+#pickMap102::backdrop{background:#061f29a8;backdrop-filter:blur(4px)}
+#pickMap102 *{box-sizing:border-box;min-width:0}
+#pickMap102 :is(button,select,input){margin:0!important;min-height:42px;height:auto;padding:7px 10px;border:0;border-radius:12px;font:650 14px/1.35 system-ui;color:#134547;background:#e7f3ee;touch-action:manipulation;cursor:pointer;box-shadow:none}
+#pickMap102 button:focus-visible{outline:3px solid #28b9ed;outline-offset:-3px}
+#pickMap102 .pHead{grid-area:head;display:flex;align-items:center;justify-content:space-between;padding:9px 12px 0;gap:6px}
+#pickMap102 .pHead strong{font-size:16px}
+#pickMap102 #back102{color:#09655b;background:transparent;padding:5px;font-size:15px}
+#count102{color:#09655b;font-size:14px;font-weight:700;background:#e4f3eb;border-radius:20px;padding:5px 12px}
+#pickMap102 .pTools{grid-area:tools;display:grid;grid-template-columns:1.12fr 1fr 1fr;gap:7px;padding:8px 12px 12px}
+#pickMap102 .pKinds{grid-column:1/-1;display:flex;gap:4px;background:#e8f1ec;border-radius:13px;padding:3px}
+#pickMap102 .pKinds button{flex:1;padding:6px 0;background:transparent;font-size:clamp(12px,3.55vw,15px);white-space:nowrap;min-height:40px}
+#pickMap102 .pKinds button[aria-pressed=true],#pickMap102 #add102{background:#08685f;color:white}
+#pickMap102 select{width:100%;padding:6px 4px;background:white;border:1px solid #bfd3cd;font-size:14px;text-overflow:ellipsis}
+#pickMap102 .pQuery{grid-column:1/-1;display:flex;gap:6px;position:relative}
+#pickMap102 #q102{flex:1;font-size:16px;background:white;border:1px solid #bfd3cd;font-weight:500;cursor:text}
+#pickMap102 #show102{white-space:nowrap}
+#pickMap102 .pWorld{grid-area:map;position:relative;background:#102730;overflow:hidden;isolation:isolate}
+#canvas102{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#canvas102:active{cursor:grabbing}
+#pickMap102 .pZoom{position:absolute;right:10px;top:10px;display:grid;gap:5px}
+#pickMap102 .pZoom button{width:43px;height:43px;background:#fffdf6;font-size:21px;line-height:1;box-shadow:0 2px 7px #001a2133;padding:0}
+#pickMap102 #fit102{font-size:13px}
+#badge102{position:absolute;bottom:9px;left:10px;background:#0e2c38e8;border-radius:9px;color:#fff;padding:5px 10px;font-size:12px;max-width:calc(100% - 76px);pointer-events:none}
+#pickMap102 #results102{position:absolute;inset:0;background:#fffdf8;overflow:auto;overscroll-behavior:contain;z-index:3;padding:5px 12px 12px}
+#pickMap102 #results102 button{display:flex;align-items:center;gap:9px;width:100%;border-radius:0;border-bottom:1px solid #e1e9e5;text-align:left;padding:10px 4px;background:transparent;min-height:55px}
+#pickMap102 #results102 button:hover{background:#e6f5ef}
+#results102 span{flex:1}
+#pickMap102 .pCard{grid-area:card;background:#fffdf6;display:flex;align-items:center;gap:10px;padding:13px 14px;min-height:93px}
+#pickMap102 .pCard>div{flex:1}
+#pickMap102 .pCard strong{font-size:16px;overflow-wrap:anywhere}
+#pickMap102 small{display:block;color:#456364;font-size:12px;margin-top:3px;line-height:1.5;font-weight:500;overflow-wrap:anywhere}
+#pickMap102 .tagPic,#pickMap102 #face102 img{float:none;position:static;display:block;width:39px;height:39px;border-radius:50%;object-fit:contain;background:#e5f1ea;padding:1px;margin:0;transform:none}
+#face102:empty{display:none}
+#pickMap102 #add102{font-size:16px;min-width:90px;min-height:48px}
+#pickMap102 #add102:disabled{background:#e4efea;color:#4c716b;cursor:default}
+#pickMap102 [hidden]{display:none!important}
+@media(min-width:800px),(orientation:landscape) and (max-height:560px){
+ #pickMap102[open]{grid-template-areas:"head map" "tools map" "card map";grid-template-columns:clamp(240px,32%,310px) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr)}
+ #pickMap102 .pTools{grid-template-columns:1fr 1fr}
+ #pickMap102 .pKinds{display:grid;grid-template-columns:1fr 1fr}
+ #pickMap102 #world102{grid-column:1/-1}
+ #pickMap102 .pCard{display:block;overflow:auto;min-height:0;border-top:1px solid #d8e8e2}
+ #pickMap102 #face102{float:left;margin-right:8px}
+ #pickMap102 #add102{width:100%;margin-top:10px!important}
+}
+@media(max-width:700px),(max-height:560px){
+ #pickMap102{width:100vw;height:100dvh;max-height:100dvh;border-radius:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+}
+@media(max-height:560px) and (orientation:landscape){
+ #pickMap102[open]{grid-template-columns:min(46%,292px) minmax(0,1fr);grid-template-areas:"head map" "tools map" "card card";grid-template-rows:auto minmax(0,1fr) auto}
+ #pickMap102 .pTools{padding:2px 7px 5px;gap:4px;grid-template-columns:1fr 1fr 1fr;overflow:auto;align-content:start}
+ #pickMap102 #world102{grid-column:auto}
+ #pickMap102 .pHead{padding:1px 6px}
+ #pickMap102 .pKinds{display:flex;padding:1px;gap:1px}
+ #pickMap102 .pKinds button{font-size:12px}
+ #pickMap102 :is(button,select,input),#pickMap102 .pKinds button{min-height:35px;padding:4px 2px}
+ #pickMap102 .pCard{display:flex;padding:5px 10px;min-height:56px;max-height:30dvh}
+ #pickMap102 #add102{margin:0!important;width:108px;min-height:42px}
+ #pickMap102 .pZoom{top:5px;gap:3px}
+ #pickMap102 .pZoom button{width:38px;height:36px}
+ #pickMap102 .pCard strong{font-size:14px}
+}
+</style>
+<dialog id="pickMap102" aria-label="マイルートの地点を地図で選ぶ">
+ <div class="pHead"><button id="back102" autofocus>〈 戻る</button><strong>地図で選ぶ</strong><span id="count102" aria-live="polite"></span></div>
+ <div class="pTools">
+  <div class="pKinds" role="group" aria-label="地点の種類"><button data-kind="l">地方伝説</button><button data-kind="m">敵キャラ</button><button data-kind="i">素材</button><button data-kind="w">ワープ</button></div>
+  <select id="world102" aria-label="マップ"></select><select id="zone102" aria-label="地域"></select><select id="level102" aria-label="階層"></select>
+  <div class="pQuery"><select id="kind102" aria-label="種類を絞り込む"></select><input type="search" id="q102" placeholder="名前・地名・番号" aria-label="表示中の種類から地点を検索" autocomplete="off" enterkeyhint="search"><button id="show102">一覧</button></div>
+ </div>
+ <div class="pWorld">
+  <canvas id="canvas102" aria-label="選択用の地図。ピンをタップ、または一覧から選んでください"></canvas>
+  <div class="pZoom"><button id="in102" aria-label="拡大">＋</button><button id="out102" aria-label="縮小">−</button><button id="fit102">全体</button></div>
+  <span id="badge102"></span>
+  <div id="results102" hidden></div>
+ </div>
+ <div class="pCard"><span id="face102"></span><div aria-live="polite"><strong id="title102"></strong><small id="meta102"></small></div><button id="add102">＋ 追加</button></div>
+</dialog>
+<style>
+#lib80 #share102,#lib80 #copyLink102{min-height:44px;font-size:14px;padding:7px 4px}
+#lib80 #share102{background:#ffe09c;color:#163b40}
+#lib80 #share102::before{content:'↗';margin-right:4px}
+#lib80 #info80:not(:empty){position:sticky;bottom:0;background:#e4f4eb;border-radius:10px;padding:6px 10px}
+#pickMap102 #add102:disabled{opacity:1}
+#pickMap102 #show102{min-width:46px}
+#pickMap102 #kind102{width:32%;font-size:13px}
+#pickMap102 #q102{padding:6px}
+#pickMap102 .pQuery:focus-within #q102:focus{min-width:40%}
+@media(max-width:360px),(max-height:560px){#pickMap102 #kind102{width:29%}}
+
+</style>
+
+<dialog id="lib80" class="nvPanel">
 <header><h2 class="grow">マイルート</h2><button data-exit aria-label="閉じる">×</button></header>
 <div class="line80"><select id="choice80" aria-label="保存したルート"></select><button id="new80">新規</button></div>
 <input id="name80" placeholder="ルート名" aria-label="ルート名" maxlength="48">
-<div class="line80"><button id="copy80">案内中の順番をコピー</button><button id="point80">選択ピンを追加</button></div>
+<button id="pick102"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>地図から地点を選ぶ<span id="picked102">›</span></button>
+<div class="line80"><button id="copy80">案内中の順番をコピー</button><button id="point80">選択ピンを確認</button></div>
 <div class="line80"><input type="search" id="find80" aria-label="登録地点を検索" placeholder="地名・種類・地点番号で検索"></div>
 <div id="hits80"></div>
 <div id="summary80"></div>
 <div id="rows80"></div>
-<div class="line80"><button id="store80">保存</button><button id="export80">共有用JSON</button><button id="import80">読込</button><button id="delete80">削除</button></div>
+<div class="line80"><button id="share102">ルートをシェア</button><button id="copyLink102">リンクをコピー</button></div>
+<input id="link102" hidden readonly aria-label="共有リンク">
+<div class="line80"><button id="store80">保存</button><button id="export80">JSON出力</button><button id="import80">読込</button><button id="delete80">削除</button></div>
 <input type="file" id="file80" accept=".json,application/json" hidden>
-<small>共有用ファイルにはルート名と地点の順番だけを含みます。保存先はこの端末のアカウント・ワールド別です。案内時は記録済みの地点を飛ばします。</small>
+<small>リンクとJSONにはルート名と訪問順だけを含みます。保存先はこの端末のアカウント・ワールド別です。案内時は記録済みの地点を飛ばします。ワープは周回ごとの経由地です。</small>
 <p id="info80" role="status"></p><footer><button id="play80">この順番で案内</button></footer>
 </dialog>
 <dialog id="report80" class="nvPanel">
@@ -2103,7 +2208,7 @@ function progress98(value){
  if(bar&&label&&value>bar.value){bar.value=value;label.textContent=value+'%'}
 }
 (async()=>{
- const desktop='./teyvat-091.js?v=9',liteFile='./mobile-098a.js';
+ const desktop='./teyvat-091.js?v=10',liteFile='./mobile-098a.js?v=2';
  const options101=new URLSearchParams(location.search);
  const mobile101=document.documentElement.classList.contains('mobileUI');
  const full101=options101.get('load')==='full';
@@ -2136,7 +2241,7 @@ function progress98(value){
    document.getElementById('pwa81').querySelector('#note81').before(Object.assign(document.createElement('small'),{textContent:'オフライン用には標準版をダウンロードします（約54 MB）。次回から保存済みの地図を優先します。'}))
   }
  }
- const src=lite101?liteFile:desktop,integrity=lite101?'sha384-hhSBUkc1M22Wm3tnDpRPIJh28Yp25MHI3FGXhl4s0K9aqUya82xHqYhUNTCpPuue':'sha384-NMzk6RycYJ25oNaxGe6lZrnNVZmJi1sq180ztKdkYSC6dA0C7K/ZqXfehEJBwywF',bytes=lite101?9765663:73296480;
+ const src=lite101?liteFile:desktop,integrity=lite101?'sha384-de1+Wjq9FZjG/HMU3GcobddZip+0UcCmkRC7yK8sBMJP0PASxwEmcvx8t5CKnOmt':'sha384-WuCBuXwc072hegcAIf08RhaCRxailaCeq1AJt/c8kM98Ak5CyGq1UyZbYfqDSqdA',bytes=lite101?9783249:73314066;
 
  function script(url,local=false){
   const app=document.createElement('script');
