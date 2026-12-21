@@ -2291,7 +2291,7 @@ const HistoryPlus=(()=>{
  function dashboard(){
   const all=events(),period=$('hubPeriod').value,days=period==='month'?new Date().getDate():Number(period);
   const rows=all.filter(e=>e.at!=null&&e.at>=dayStart(1-days)&&e.at<dayStart(1));
-  $('hubAccount').textContent='テイワットナビゲーション 0.9.10 β　/　'+scope().account+' ・ '+scope().world;
+  $('hubAccount').textContent='テイワットナビゲーション 0.9.11 β　/　'+scope().account+' ・ '+scope().world;
   $('hubReset').value=String(hist().tz);
   const progress=worldUI.currentTour();
   $('hubPlan').textContent=progress.name+'　'+progress.n+' / '+progress.total+(progress.label?'　次は '+progress.label:'　完了');
@@ -3667,7 +3667,7 @@ function createWorld(restart,pause,isLocked,setFollow){
    const b=document.createElement('button'),d=document.createElement('small'),open=pending(plan.rows[i]);b.classList.toggle('done',!open);
    b.textContent=(open?'':'✓ ')+(plan.kind==='pot'?plan.rows[i].group+' 組目　'+plan.rows[i].index+'/'+plan.rows[i].n:i+1)+'　'+p.name+(p.kind==='m'?'　'+Enemy104.reward(p):'');
    d.textContent=(plan.rows[i].part72?plan.rows[i].part72+'　':'')+H.area(p)+' ・ '+maps[p.map].layers[p.level].name+'　'+(via?etaLabel(via):change?'階層移動・入口未確認':i?'移動':'開始')+'　#'+p.id;
-   if(p.kind==='m')tagImage(b,p);b.append(d);b.onclick=()=>{$('itinerary').close();browsePlan(p)};host.append(b)
+   if(p.kind==='m'||p.kind==='w')tagImage(b,p);b.append(d);b.onclick=()=>{$('itinerary').close();browsePlan(p)};host.append(b)
   });
   if(plan.rows.length>limit){
    const b=document.createElement('button');b.textContent='続きを表示';b.onclick=()=>{b.remove();moreRows()};host.append(b)
@@ -3716,15 +3716,22 @@ function createWorld(restart,pause,isLocked,setFollow){
    const {p,via}=plan.rows[(anchor+step)%plan.rows.length];
    if(!pending(plan.rows[(anchor+step)%plan.rows.length]))continue;
    if(anchor&&anchor+step===plan.rows.length)prev=null;
-   if(via){line(prev,via,true);line(via,p,false)}else line(prev,p,false);prev=p
+   if(via){line(prev,via,true);if(via!==p)line(via,p,false)}else line(prev,p,false);prev=p
   }
+  let front106=null;
   plan.rows.forEach(({p,via},i)=>{
-   if(via&&inView(via))symbol84(g,via,...pt(via),18);
+   if(via&&via!==p&&inView(via))symbol84(g,via,...pt(via),18);
    if(!inView(p))return;
    const [u,v]=pt(p);if(u< -24||v< -24||u>w+24||v>h+24)return;
    hit.unshift({u,v,p,list:[p]});
+   if(p.kind==='w'){
+    const active=p===selected,number=pending(plan.rows[i])?String(i+1):'✓';
+    const draw=()=>{if(!travel106(g,p,u,v,{number,active,size:active?19:16}))badge(p,number,'#ffce71')};
+    if(active)front106=draw;else draw();
+    return
+   }
    badge(p,pending(plan.rows[i])?String(i+1):'✓',pending(plan.rows[i])?p.kind==='o'?'#60efd6':'#ffce71':'#a3b2b7')
-  });g.restore()
+  });if(front106)front106();g.restore()
  }
  // Background landmarks stay independent of the user's collection filters.
  const travel84=[2,154,3],warps84=warpPoints.slice().sort((a,b)=>travel84.indexOf(a.label)-travel84.indexOf(b.label));
@@ -3749,6 +3756,29 @@ function createWorld(restart,pause,isLocked,setFollow){
   if(!im?.naturalWidth)return false;
   g.save();g.shadowColor='#081f37';g.shadowBlur=3;g.shadowOffsetY=1;
   g.drawImage(im,u-r,v-r,2*r,2*r);g.restore();return true
+ }
+ // Keep the original travel symbol at the precise destination. The stop number sits outside it.
+ function travel106(g,p,u,v,{active=false,number='',size=18,unit=1}={}){
+  const im=picture84.get(p?.label);
+  if(!im?.naturalWidth)return false;
+  g.save();g.translate(u,v);g.scale(unit,unit);g.setLineDash([]);
+  const radius=size+2;
+  if(active){
+   g.beginPath();g.arc(0,0,radius,0,2*Math.PI);
+   g.strokeStyle='#102633';g.lineWidth=5;g.stroke();g.strokeStyle='#ffda71';g.lineWidth=2.6;g.stroke();
+  }
+  symbol84(g,p,0,0,size);
+  if(number){
+   const done=number==='✓',b=number.length>2?13:10;
+   const reach=(radius+b+2)*Math.SQRT1_2;
+   const dx=u+reach+b>w-2?-reach:reach,dy=v-reach-b<2?reach:-reach;
+   g.beginPath();g.arc(dx,dy,b,0,2*Math.PI);
+   g.fillStyle=done?'#0f625b':active?'#ffda71':'#143c49';g.fill();
+   g.lineWidth=1.8;g.strokeStyle=active&&!done?'#14313b':'#fffdf0';g.stroke();
+   g.font='bold 12px system-ui';g.textAlign='center';g.textBaseline='middle';
+   g.fillStyle=active&&!done?'#102633':'#fff';g.fillText(number,dx,dy,b*2-3)
+  }
+  g.restore();return true
  }
  function marks84(g,id,level,at,scale,W,V,except){
   if(!control84.checked||scale<.115)return;
@@ -4022,7 +4052,7 @@ function createWorld(restart,pause,isLocked,setFollow){
    }
    for(const s of L){
     const a=pt(s.wp);if(!on(a))continue;
-    if(symbol84(g,{label:3},...a,18))continue;
+    if(symbol84(g,H.byKey.get('2/'+s.wp.id)||{label:3},...a,18))continue;
     g.save();g.translate(...a);g.rotate(Math.PI/4);g.fillStyle='#49d9ff';g.fillRect(-6,-6,12,12);
     g.lineWidth=2;g.strokeStyle='#0c3449';g.strokeRect(-6,-6,12,12);g.lineWidth=1;g.strokeStyle='white';g.strokeRect(-4,-4,8,8);g.restore()
    }
@@ -4296,21 +4326,23 @@ function createWorld(restart,pause,isLocked,setFollow){
    if(a?.map!==id||b?.map!==id)return;
    g.beginPath();g.moveTo(...at(a));g.lineTo(...at(b));g.setLineDash(warp?[8,7]:[]);g.strokeStyle='#12313b';g.lineWidth=6;g.stroke();g.strokeStyle=warp?'#85e8ff':'#ffda61';g.lineWidth=3;g.stroke();g.setLineDash([])
   }
-  line(fix,via||goal,!!via);if(via)line(via,goal,false);
+  line(fix,via||goal,!!via);if(via&&via!==goal)line(via,goal,false);
   const marks=[];
-  for(const [q,tag,color] of [[via,'ワープ','#86e5ff'],[goal,'目的地','#ffdb77'],[fix,'現在地','#75f7d4']]){
+  for(const [q,tag,color] of [[via===goal?null:via,'ワープ','#86e5ff'],[goal,'目的地','#ffdb77'],[fix,'現在地','#75f7d4']]){
    if(q?.map!==id)continue;
    const [u,v]=at(q);if(detail&&(u<0||u>W||v<0||v>V))continue;
    marks.push([u,v,tag]);g.globalAlpha=q===fix&&fix.estimate?.54:1;
    g.beginPath();
-   if(q===via&&symbol84(g,q,u,v,18))continue;
+   if((q===via||q===goal&&q.kind==='w')&&travel106(g,q,u,v,{active:q===goal}))continue;
    if(q===via){const side=goal&&Math.hypot(...at(goal).map((a,i)=>a-[u,v][i]))<20?18:10;g.moveTo(u,v-side);g.lineTo(u+side,v);g.lineTo(u,v+side);g.lineTo(u-side,v);g.closePath()}
    else g.arc(u,v,q===fix?8:11,0,Math.PI*2);
    g.fillStyle=color;g.fill();g.lineWidth=3;g.strokeStyle='#0f2d36';g.stroke();
    if(q===fix){g.beginPath();g.arc(u,v,3,0,Math.PI*2);g.fillStyle='#14333b';g.fill()}
    else if(q===goal){g.beginPath();g.moveTo(u,v);g.lineTo(u,v-23);g.lineTo(u+14,v-18);g.lineTo(u,v-12);g.fillStyle=color;g.fill();g.stroke()}
   }
-  g.globalAlpha=1;canvas.dataset.marks=JSON.stringify(marks);
+  g.globalAlpha=1;
+  if(goal?.kind==='w'&&goal.map===id&&fix?.map===id&&Math.hypot(...at(goal).map((a,i)=>a-at(fix)[i]))<31)travel106(g,goal,...at(goal),{active:true});
+  canvas.dataset.marks=JSON.stringify(marks);
   if(!detail&&canvas.ownerDocument===document){
    const scale70=s/ratio70(id),m=10**Math.floor(Math.log10(W*.2/scale70)),step=[5,2,1].find(k=>m*k*scale70<=W*.22)||1;
    $('dnScale').textContent=(m*step).toLocaleString('ja-JP')+' m';
@@ -4548,8 +4580,8 @@ function createWorld(restart,pause,isLocked,setFollow){
   const g=a.getContext('2d');
   const dots=[];
   for(const [q,col,tag] of [[goal,'#ffcf61','目的地'],[via,'#73ddff','ワープ'],[fix,'#5ff7d3','現在地']]){
-   if(!q||q.map!==shown)continue;
-   const [u,v]=project(q);if(u>=0&&v>=0&&u<=w&&v<=h)dots.push({u,v,col,tag})
+   if(!q||q.map!==shown||tag==='ワープ'&&via===goal)continue;
+   const [u,v]=project(q);if(u>=0&&v>=0&&u<=w&&v<=h)dots.push({u,v,col,tag,q})
   }
   const xs=dots.map(q=>q.u),ys=dots.map(q=>q.v);
   const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
@@ -4559,8 +4591,9 @@ function createWorld(restart,pause,isLocked,setFollow){
   ui.view={k,dx,dy,d,overview,goal,goalDot:dots.find(q=>q.tag==='目的地')};
   ui.near.hidden=!!plan||mixed||quiet||type.value==='w'||!visible.some(q=>q.kind!=='w'&&routeOpen(q));
   g.fillStyle='#102129';g.fillRect(0,0,W,V);g.drawImage(c,dx,dy,w*k,h*k);
-  for(const {u,v,col,tag} of dots){
+  for(const {u,v,col,tag,q} of dots.slice().reverse()){
    const X=u*k+dx,Y=v*k+dy;
+   if(q.kind==='w'&&travel106(g,q,X,Y,{active:q===goal,size:14,unit:d}))continue;
    g.beginPath();g.arc(X,Y,7*d,0,2*Math.PI);g.strokeStyle='#122931';g.lineWidth=5*d;g.stroke();g.strokeStyle=col;g.lineWidth=3*d;g.stroke();
    if(tag==='現在地'){g.beginPath();g.arc(X,Y,3*d,0,2*Math.PI);g.fillStyle=col;g.fill()}
   }
@@ -5889,18 +5922,18 @@ function createWorld(restart,pause,isLocked,setFollow){
    }
   }
   if(local)leg(fix,via||p,!!via);
-  if(via)leg(via,p,false);
+  if(via&&via!==p)leg(via,p,false);
   function dot(a,label,color,offset){
    const [u,v]=at(a);
-   if(a===via)symbol84(g,a,u,v,18);else {g.beginPath();g.arc(u,v,8,0,Math.PI*2);g.fillStyle=color;g.fill();g.strokeStyle='#0f2832';g.lineWidth=3;g.stroke()}
+   if((a===via||a.kind==='w')&&travel106(g,a,u,v,{active:a===p})){offset=Math.sign(offset)*37}else {g.beginPath();g.arc(u,v,8,0,Math.PI*2);g.fillStyle=color;g.fill();g.strokeStyle='#0f2832';g.lineWidth=3;g.stroke()}
    g.font='bold 13px system-ui';g.textAlign='center';g.textBaseline='middle';
    const width=g.measureText(label).width+18,cx=bound(u,width/2+5,w-width/2-5);
    g.fillStyle='#0e2a35f5';g.fillRect(cx-width/2,v+offset-13,width,26);g.fillStyle=color;g.fillText(label,cx,v+offset)
   }
   if(local)dot(fix,live?'現在地':'直前の位置','#9cead8',via&&Math.abs(at(fix)[1]-at(via)[1])<52?60:28);
   const viaAbove=via&&via.y<=p.y;
-  dot(p,'次の目的地','#ffe393',viaAbove?28:-28);
-  if(via)dot(via,(via.label===154?'秘境':via.label===2?'七天神像':'ワープ')+' #'+via.id,'#85edff',viaAbove?-28:28);
+  dot(p,p.kind==='w'?warpKind(p)+' #'+p.id:'次の目的地','#ffe393',viaAbove?28:-28);
+  if(via&&via!==p)dot(via,(via.label===154?'秘境':via.label===2?'七天神像':'ワープ')+' #'+via.id,'#85edff',viaAbove?-28:28);
   g.restore()
  }
 
@@ -11123,7 +11156,7 @@ let reader=null,nextRead=0,watch=0,lastArrival=0,videoTime=-1,videoCount=-1;
 let flow='待機中',lastMode='',measured=0;
 function feedLabel(t){
  if(flow===t&&$('feedState').textContent)return;
- flow=t;$('feedState').textContent=t+' ・ v0.9.10'
+ flow=t;$('feedState').textContent=t+' ・ v0.9.11'
 }
 function stopReader(){
  const old=reader;reader=null;
@@ -11376,7 +11409,7 @@ $('atlasTab').onclick=()=>{
  isMora=false;atlasMode=true;$('app').hidden=$('moraHost').hidden=true;$('atlas').hidden=false;
  $('atlasTab').setAttribute('aria-pressed','true');$('rewardBadge').hidden=true;
  if(!mora)mora=makeMora(selectedChanged,()=>{});
- document.title='テイワットナビゲーション 0.9.10 β ｜ 全域マップ';worldUI.sync();worldUI.size();spot=null;layout();
+ document.title='テイワットナビゲーション 0.9.11 β ｜ 全域マップ';worldUI.sync();worldUI.size();spot=null;layout();
  signal('全域 ・ 回転対応 ・ 追従中は中央固定')
 };
 window.addEventListener('resize',layout);
@@ -11405,11 +11438,11 @@ window.progress98?.(93);
  const app=window.navApp81,el=id=>document.getElementById(id),panel=el('pwa81');
  if(!app){el('add81').hidden=true;return}
  const install=el('install81'),offline=el('offline81'),note=el('note81');
- const base=new URL('./',location.href),files=['./','map98.webmanifest','airu98-192.png','airu98-512.png','airu98-180.png','teyvat-091.js?v=13'].map(f=>new URL(f,base).href);
+ const base=new URL('./',location.href),files=['./','map98.webmanifest','airu98-192.png','airu98-512.png','airu98-180.png','teyvat-091.js?v=14'].map(f=>new URL(f,base).href);
  const cacheName='teyvat-navi-081-offline';
  app.refresh=()=>{
   const installed=app.standalone()||app.installed;
-  el('device81').textContent='v0.9.10 β 軽量版　・　'+(app.standalone()?'アプリで起動中':installed?'追加しました':'ブラウザで使用中');
+  el('device81').textContent='v0.9.11 β 軽量版　・　'+(app.standalone()?'アプリで起動中':installed?'追加しました':'ブラウザで使用中');
   install.hidden=installed||!app.prompt;
   el('how81').textContent=installed?'アイルのアイコンから起動できます。更新はオンラインで開き直すと反映されます。':
    app.prompt?'専用ウィンドウで地図を開けます。Windows用の実行ファイルは不要です。':
@@ -11446,6 +11479,7 @@ window.progress98?.(93);
   const prior89=new URL('teyvat-089.js',base).href;
   const prior90=new URL('teyvat-090.js',base).href;
   const prior91=new URL('teyvat-091.js',base).href;
+  const prior106=new URL('teyvat-091.js?v=13',base).href;
   const prior105=new URL('teyvat-091.js?v=12',base).href;
   const prior104=new URL('teyvat-091.js?v=11',base).href;
   const prior103=new URL('teyvat-091.js?v=10',base).href;
@@ -11457,9 +11491,9 @@ window.progress98?.(93);
   const prior95=new URL('teyvat-091.js?v=4',base).href;
   const prior93=new URL('teyvat-091.js?v=3',base).href;
   const prior92=new URL('teyvat-091.js?v=2',base).href;
-  if(await cache.match(prior105)||await cache.match(prior104)||await cache.match(prior103)||await cache.match(prior102)||await cache.match(prior99)||await cache.match(prior98)||await cache.match(prior97)||await cache.match(prior96)||await cache.match(prior95)||await cache.match(prior93)||await cache.match(prior92)||await cache.match(prior91)||await cache.match(prior90)||await cache.match(prior89)||await cache.match(prior88)||await cache.match(prior87)||await cache.match(legacy)||await cache.match(prior83)||await cache.match(prior84)||await cache.match(prior86)){
+  if(await cache.match(prior106)||await cache.match(prior105)||await cache.match(prior104)||await cache.match(prior103)||await cache.match(prior102)||await cache.match(prior99)||await cache.match(prior98)||await cache.match(prior97)||await cache.match(prior96)||await cache.match(prior95)||await cache.match(prior93)||await cache.match(prior92)||await cache.match(prior91)||await cache.match(prior90)||await cache.match(prior89)||await cache.match(prior88)||await cache.match(prior87)||await cache.match(legacy)||await cache.match(prior83)||await cache.match(prior84)||await cache.match(prior86)){
    await cache.addAll(files.map((url,i)=>new Request(url,{cache:'no-cache',referrerPolicy:'no-referrer'})));
-   await cache.delete(legacy);await cache.delete(prior83);await cache.delete(prior84);await cache.delete(prior86);await cache.delete(prior87);await cache.delete(prior88);await cache.delete(prior89);await cache.delete(prior90);await cache.delete(prior91);await cache.delete(prior92);await cache.delete(prior93);await cache.delete(prior95);await cache.delete(prior96);await cache.delete(prior97);await cache.delete(prior98);await cache.delete(prior105);await cache.delete(prior104);await cache.delete(prior103);await cache.delete(prior102);await cache.delete(prior99);for(const n of ['map93.webmanifest', 'airu93-180.png', 'airu93-192.png', 'airu93-512.png'])await cache.delete(new URL(n,base).href);for(const file of ["manifest.webmanifest", "airu-192.png", "airu-512.png", "apple-touch-icon.png"])await cache.delete(new URL(file,base).href)
+   await cache.delete(legacy);await cache.delete(prior83);await cache.delete(prior84);await cache.delete(prior86);await cache.delete(prior87);await cache.delete(prior88);await cache.delete(prior89);await cache.delete(prior90);await cache.delete(prior91);await cache.delete(prior92);await cache.delete(prior93);await cache.delete(prior95);await cache.delete(prior96);await cache.delete(prior97);await cache.delete(prior98);await cache.delete(prior106);await cache.delete(prior105);await cache.delete(prior104);await cache.delete(prior103);await cache.delete(prior102);await cache.delete(prior99);for(const n of ['map93.webmanifest', 'airu93-180.png', 'airu93-192.png', 'airu93-512.png'])await cache.delete(new URL(n,base).href);for(const file of ["manifest.webmanifest", "airu-192.png", "airu-512.png", "apple-touch-icon.png"])await cache.delete(new URL(file,base).href)
   }
   return true
  })().catch(()=>false);
