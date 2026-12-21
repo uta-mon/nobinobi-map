@@ -20,11 +20,11 @@ window.addEventListener('hashchange',cleanLegacyLink83);
   window.addEventListener('appinstalled',()=>{app.installed=true;app.prompt=null;app.refresh?.()})
  };
  app.listen();
- app.ready='serviceWorker' in navigator?navigator.serviceWorker.register('./sw.js?v=107',{scope:'./',updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).catch(()=>null):Promise.resolve(null);
+ app.ready='serviceWorker' in navigator?navigator.serviceWorker.register('./sw.js?v=108',{scope:'./',updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).catch(()=>null):Promise.resolve(null);
 })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b3943"><title>テイワットナビゲーション 0.9.12 β ｜ 全域マップ</title>
+<meta name="theme-color" content="#0b3943"><title>テイワットナビゲーション 0.9.13 β ｜ 全域マップ</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0b3943;color:#143b43;font:14px/1.55 system-ui,"Hiragino Sans","Yu Gothic",sans-serif;overflow:hidden;--gold:#efc775;--paper:#fffdf6;--teal:#00695e;--line:#d9e1d9;--ink:#103942}
 button,select,a,input{font:inherit;color:inherit;touch-action:manipulation}button,select{cursor:pointer;font-weight:650;background:white;border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 14px}button:hover{filter:brightness(.96)}button:active{transform:scale(.98)}button:disabled{opacity:.42}button:focus-visible,select:focus-visible{outline:3px solid #eb9952}svg{height:22px;width:22px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.row{display:flex;align-items:center;gap:8px}.grow{flex:1;min-width:0}h1,h2,p{margin:0}h1{font-size:19px;letter-spacing:.045em}h2{font-size:17px}small,.small{font-size:12px;color:#537173}#app{display:flex;height:100vh;height:100dvh;padding-top:env(safe-area-inset-top)}aside{display:flex;flex-direction:column;width:354px;background:var(--paper);z-index:4;box-shadow:0 0 18px #002b3830}
@@ -1873,7 +1873,7 @@ html.mobileUI.land93 #atlas.wideNav #axPane #axButtons{max-height:calc(100% - va
 </dialog>
 <dialog class="nvPanel" id="terrainTerms" aria-labelledby="termsTitle">
 <header><h2 id="termsTitle">利用規約・データの扱い</h2><button data-exit aria-label="閉じる">×</button></header>
-<small>テイワットナビゲーション 0.9.12 β ｜ 地形学習・共有に関する規約</small>
+<small>テイワットナビゲーション 0.9.13 β ｜ 地形学習・共有に関する規約</small>
 <h3>非公式の探索補助ツール</h3><p>この地図はどなたでも開けます。回収履歴やマイルートはブラウザ内に保存され、公開URLを共有しても相手には送られません。原神の地図・画像の権利は各権利者に帰属します。© HoYoverse</p>
 <p>ゲームの画面共有はご本人が開始してください。アプリは端末内で映像を解析し、ゲームを操作しません。判定には誤りがあります。ゲームの規約への適合を保証するものではありません。ゲームの地図、画像などの権利は各権利者に帰属します。</p>
 <h3>自動記録（試験）</h3>
@@ -2071,7 +2071,7 @@ SOFTWARE.
 </style>
 <dialog id="pwa81" class="nvPanel">
 <header><h2 class="grow">アプリとオフライン</h2><button data-exit aria-label="閉じる">×</button></header>
-<div class="badge81"><img src="./airu98-192.png" alt="アイル"><div><b>テイワットナビゲーション</b><small id="device81">v0.9.12 β</small></div></div>
+<div class="badge81"><img src="./airu98-192.png" alt="アイル"><div><b>テイワットナビゲーション</b><small id="device81">v0.9.13 β</small></div></div>
 <section>
 <p id="how81"></p>
 <button id="install81" hidden>アプリをインストール</button>
@@ -2113,7 +2113,7 @@ SOFTWARE.
 <button class="menuItem" id="rewardOpen">獲得認識 β <svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="m8 6 6 6-6 6"/></svg></button>
 <h3>討伐記録</h3><small id="huntTotal"></small>
 <div class="nvChoice"><button id="mExport">全マップのモラ一覧をCSVで保存</button><button id="mReset">テイワットの討伐チェックをリセット（従来の109地点）</button></div>
-<button id="termsMenu" class="menuItem" data-terms>利用規約・データの扱い　›</button><div class="version">テイワットナビゲーション　0.9.12 β</div></dialog>
+<button id="termsMenu" class="menuItem" data-terms>利用規約・データの扱い　›</button><div class="version">テイワットナビゲーション　0.9.13 β</div></dialog>
 <dialog id="treasure99" class="nvPanel hunt99" aria-labelledby="title99">
 <header><h2 id="title99">宝箱と探索アイテム</h2><button data-exit aria-label="閉じる">×</button></header>
 <div id="kinds99"></div>
@@ -2264,7 +2264,7 @@ SOFTWARE.
 </details>
 </dialog>
 <dialog id="journal" aria-labelledby="jtitle">
-<div class="jhead"><div><div class="cap">テイワットナビゲーション　/　開発版 0.9.12 β</div><h2 id="jtitle">アカウント・バックアップ</h2></div><button id="jclose" aria-label="記録を閉じる">×</button></div>
+<div class="jhead"><div><div class="cap">テイワットナビゲーション　/　開発版 0.9.13 β</div><h2 id="jtitle">アカウント・バックアップ</h2></div><button id="jclose" aria-label="記録を閉じる">×</button></div>
 <div class="jbody">
 <div class="pair">
 <label>アカウント<span><select id="accountPick"></select><button id="accountNew" aria-label="アカウント追加">＋</button></span></label>
@@ -2311,7 +2311,7 @@ function progress98(value){
  if(bar&&label&&value>bar.value){bar.value=value;label.textContent=value+'%'}
 }
 (async()=>{
- const desktop='./teyvat-091.js?v=15',liteFile='./mobile-098a.js?v=7';
+ const desktop='./teyvat-091.js?v=16',liteFile='./mobile-098a.js?v=8';
  const options101=new URLSearchParams(location.search);
  const mobile101=document.documentElement.classList.contains('mobileUI');
  const full101=options101.get('load')==='full';
@@ -2344,7 +2344,7 @@ function progress98(value){
    document.getElementById('pwa81').querySelector('#note81').before(Object.assign(document.createElement('small'),{textContent:'オフライン用には標準版をダウンロードします（約54 MB）。次回から保存済みの地図を優先します。'}))
   }
  }
- const src=lite101?liteFile:desktop,integrity=lite101?'sha384-VGAy0UUwArqy2cQdV9JffRc+jobeXYAQbO4yIyqJ9rnjXxv3qDOiX9QfdgQI/dbA':'sha384-ZW+u3avMurTa6IafYw1O/KZ5wmJfKLwJw7rgav7FZTmcDG/VwpK4r/OIcHdljR2v',bytes=lite101?10086023:73632599;
+ const src=lite101?liteFile:desktop,integrity=lite101?'sha384-ybVfZm+QnsEvTSZ17dFOcOaOaDZoF8fVbhF+jhgsGgDMa8eQusGhWiDFt/Lj0hJP':'sha384-ieh+VUVHqYolZpzEoPy+PYJgzc/FC++9cMu+bADgNPFEI6wmble+ntRYY+/ktQPC',bytes=lite101?10087068:73633644;
 
  function script(url,local=false){
   const app=document.createElement('script');
