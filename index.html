@@ -20,11 +20,11 @@ window.addEventListener('hashchange',cleanLegacyLink83);
   window.addEventListener('appinstalled',()=>{app.installed=true;app.prompt=null;app.refresh?.()})
  };
  app.listen();
- app.ready='serviceWorker' in navigator?navigator.serviceWorker.register('./sw.js?v=099',{scope:'./',updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).catch(()=>null):Promise.resolve(null);
+ app.ready='serviceWorker' in navigator?navigator.serviceWorker.register('./sw.js?v=100',{scope:'./',updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).catch(()=>null):Promise.resolve(null);
 })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b3943"><title>テイワットナビゲーション 0.9.7 β ｜ 全域マップ</title>
+<meta name="theme-color" content="#0b3943"><title>テイワットナビゲーション 0.9.8 β ｜ 全域マップ</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0b3943;color:#143b43;font:14px/1.55 system-ui,"Hiragino Sans","Yu Gothic",sans-serif;overflow:hidden;--gold:#efc775;--paper:#fffdf6;--teal:#00695e;--line:#d9e1d9;--ink:#103942}
 button,select,a,input{font:inherit;color:inherit;touch-action:manipulation}button,select{cursor:pointer;font-weight:650;background:white;border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 14px}button:hover{filter:brightness(.96)}button:active{transform:scale(.98)}button:disabled{opacity:.42}button:focus-visible,select:focus-visible{outline:3px solid #eb9952}svg{height:22px;width:22px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.row{display:flex;align-items:center;gap:8px}.grow{flex:1;min-width:0}h1,h2,p{margin:0}h1{font-size:19px;letter-spacing:.045em}h2{font-size:17px}small,.small{font-size:12px;color:#537173}#app{display:flex;height:100vh;height:100dvh;padding-top:env(safe-area-inset-top)}aside{display:flex;flex-direction:column;width:354px;background:var(--paper);z-index:4;box-shadow:0 0 18px #002b3830}
@@ -1369,6 +1369,80 @@ html.mobileUI.land93 #atlas #dock #axDetail.pinBar:has(#quick99) button#choosePi
 #treasure99 #rows99 small{margin:4px 0 0}
 #one99 footer button[hidden]{display:none}
 #open99{flex-shrink:0}
+</style><style>#switcher #menu100,#atlas #fold100{display:none}
+html.mobileUI.land93{
+ --lx:max(9px,var(--sl));--rx:max(9px,var(--sr));--ty:max(8px,env(safe-area-inset-top));--by:max(8px,var(--sb));
+ --panel100:clamp(206px,31vw,264px);--rail100:170px;--h100:40px;
+}
+html.mobileUI.land93.low93{--h100:36px}
+html.mobileUI.land93 body{--bar:0px;position:fixed;left:var(--left100,0px);top:var(--top100,0px);width:var(--vw100,100%);height:var(--vh93,100dvh);margin:0;padding:0}
+html.mobileUI.land93 body #atlas:not([hidden]){width:100%;height:100%;padding:0;flex-direction:column;overflow:hidden}
+html.mobileUI.land93 body #atlas #axPane{position:absolute;inset:0;width:100%;height:100%;min-height:0;flex:none}
+html.mobileUI.land93:not(.mapWide93) body #switcher{
+ position:absolute;top:var(--ty);left:var(--lx);width:var(--rail100);height:auto;padding:0;display:flex;gap:5px;align-items:center;
+ border:0;background:transparent;box-shadow:none;overflow:visible;z-index:14;justify-content:flex-start
+}
+html.mobileUI.land93 #switcher #menu100,html.mobileUI.land93 #switcher #full71{display:flex;align-items:center;justify-content:center;gap:5px;border-radius:12px;height:var(--h100);min-height:var(--h100);flex:1;min-width:0;font-size:13px;white-space:nowrap;box-shadow:var(--lift);padding:0 6px}
+html.mobileUI.land93 #switcher #menu100{background:#123b47;color:white;border:1px solid #78aba7;min-width:93px;order:-2}
+html.mobileUI.land93 #switcher #full71{order:-1;gap:4px}
+html.mobileUI.land93 #switcher :is(#menu100,#full71) svg{display:block;width:16px}
+html.mobileUI.land93 #switcher #full71{display:flex}
+html.mobileUI.land93 #switcher:not(.open100)>:not(#menu100,#full71){display:none!important}
+html.mobileUI.land93:not(.mapWide93) body #switcher.open100{width:min(calc(100% - var(--lx) - var(--rx)),564px);flex-wrap:wrap;align-content:flex-start;padding:7px;gap:6px;border-radius:14px;background:#102f39;box-shadow:0 4px 30px #0007;max-height:calc(100% - var(--ty) - var(--by));overflow:auto}
+html.mobileUI.land93 #switcher.open100 button{margin:0;flex:0 0 auto;min-height:var(--h100);font-size:13px}
+html.mobileUI.land93 #switcher.open100 #menu100{background:#1b6b62}
+html.mobileUI.land93 #switcher.open100 .brand{display:none}
+html.mobileUI.land93 body #atlas:not(.wideNav) #axPane #mapRail{
+ position:absolute;top:calc(var(--ty) + var(--h100) + 6px);left:var(--lx);display:grid;grid-template-columns:1fr auto;gap:5px;width:var(--rail100);
+ max-width:var(--rail100);max-height:calc(100% - var(--ty) - var(--by) - 2 * var(--h100) - 16px);overflow:auto;align-items:stretch
+}
+html.mobileUI.land93 #atlas #mapRail #mxSeg{grid-column:1/-1;min-height:var(--h100);padding:3px}
+html.mobileUI.land93 #atlas #mapRail #mxSeg button{min-height:calc(var(--h100) - 6px)}
+html.mobileUI.land93 #atlas:not(.wideNav) #axPane #mapRail>button{min-height:var(--h100);padding-inline:6px}
+html.mobileUI.land93 #atlas #mapRail #axListBtn{width:var(--h100)}
+html.mobileUI.land93 #atlas #mapRail #axListBtn span{display:none}
+html.mobileUI.land93 #atlas #mapRail #filterOpen{min-width:0;width:auto}
+html.mobileUI.land93 #atlas #mapRail #axInfo{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.mobileUI.land93 #atlas #mapRail:not(:has(#axListBtn:not([hidden]))) #filterOpen{grid-column:1/-1}
+html.mobileUI.land93 body #atlas:not(.wideNav) #dock:has(#axDetail.pinBar){
+ position:absolute;left:var(--lx);bottom:var(--by);height:auto;overflow-x:auto;max-height:calc(var(--h100) + 3px);
+ width:auto;max-width:calc(100% - var(--lx) - var(--rx) - 100px);padding:0;box-shadow:none;border:none;z-index:4;flex-direction:row;scrollbar-width:none;border-radius:12px;background:#11333eeb
+}
+html.mobileUI.land93 body #atlas:not(.wideNav) #dock #axDetail.pinBar{
+ display:flex;align-items:center;justify-content:flex-start;flex-flow:row nowrap;gap:5px;flex:none;width:max-content;padding:0;border:0;margin:0;overflow:visible
+}
+html.mobileUI.land93 body #atlas:not(.wideNav) #dock #axDetail.pinBar>span{display:none}
+html.mobileUI.land93 body #atlas:not(.wideNav) #dock #axDetail.pinBar button{flex:none;height:var(--h100);min-height:var(--h100);padding:0 11px;min-width:0;width:auto;white-space:nowrap;margin:0;font-size:13px}
+html.mobileUI.land93 body #atlas:not(.wideNav) #dock:has(#quick99){background:transparent;border-radius:0;max-width:none;width:var(--rail100)}
+html.mobileUI.land93 body #atlas:not(.wideNav) #dock #axDetail.pinBar:has(#quick99){width:100%}
+html.mobileUI.land93 body #atlas:not(.wideNav) #dock #axDetail.pinBar:has(#quick99) button{padding:0;min-width:0;flex:1 1 auto;font-size:12px}
+html.mobileUI.land93 body #atlas:not(.wideNav) #dock #axDetail.pinBar:has(#quick99) button#choosePins{width:auto}
+html.mobileUI.land93 body #atlas:not(.wideNav) #dock #axDetail.pinBar:has(#quick99) button#quick99{width:auto}
+html.mobileUI.land93 #atlas:not(.wideNav):has(#axDetail:not(.pinBar)) #fold100{position:absolute;z-index:7;display:flex;align-items:center;justify-content:center;left:var(--lx);bottom:var(--by);width:var(--rail100);min-height:var(--h100);height:var(--h100);font-size:14px;gap:8px;border-radius:12px;background:#ffe09b;color:#173743;box-shadow:var(--lift);border:0}
+html.mobileUI.land93 body #atlas:not(.wideNav) #dock:has(#axDetail:not(.pinBar)){display:none}
+html.mobileUI.land93 body #atlas:not(.wideNav).details100 #dock:has(#axDetail:not(.pinBar)){
+ display:flex;position:absolute;z-index:6;top:var(--ty);bottom:calc(var(--by) + var(--h100) + 5px);left:var(--lx);width:var(--panel100);flex-direction:column;max-height:none;
+ padding:10px;gap:7px;overflow:auto;align-items:stretch;background:#11323af7;box-shadow:0 4px 20px #0005;border:1px solid #45656e;border-radius:14px;overscroll-behavior:contain;scrollbar-width:thin
+}
+html.mobileUI.land93 body #atlas.details100 #dock #axDetail:not(.pinBar){display:flex;flex:0 0 auto;flex-direction:column;gap:6px;align-items:stretch;overflow:visible;padding:0;max-height:none}
+html.mobileUI.land93 body #atlas.details100 #dock #axDetail:not(.pinBar) .axActions{display:flex}
+html.mobileUI.land93 body:has(#atlas.details100 #axDetail:not(.pinBar)) #switcher,html.mobileUI.land93 body #atlas.details100:has(#axDetail:not(.pinBar)) #axPane #mapRail{visibility:hidden}
+html.mobileUI.land93 #atlas #axPane #axButtons{right:var(--rx);top:var(--ty)}
+html.mobileUI.land93:not(.mapWide93) body #atlas #axPane #axButtons{max-height:calc(100% - var(--ty) - var(--by));overflow-y:auto;scrollbar-width:none}
+html.mobileUI.land93 body #atlas #bookBar:not([hidden]){position:absolute;left:calc(var(--lx) + var(--rail100) + 8px);right:calc(var(--rx) + 93px);bottom:var(--by);max-width:none;overflow:auto;z-index:4}
+html.mobileUI.land93 body #atlas.details100 #bookBar{display:none}
+@media(max-height:213px){html.mobileUI.land93{--h100:33px;--ty:4px;--by:max(4px,var(--sb))}}
+html.mobileUI.land93 body #atlas:not(.wideNav) #dock:has(#axDetail.pinBar>span[hidden]):has(#quick99){width:var(--rail100);max-width:var(--rail100);bottom:var(--by);left:var(--lx);box-shadow:none;background:transparent}
+html.mobileUI.land93 body #atlas:not(.wideNav) #dock #axDetail.pinBar:has(>span[hidden]):has(#quick99){border:none;box-shadow:none;width:100%;padding:0}
+html.mobileUI.land93 body #atlas:not(.wideNav) #dock #axDetail.pinBar:has(#quick99)>button:is(#choosePins,#quick99){width:0;flex:1 1 0;min-width:0;text-align:center;padding:0}
+html.mobileUI.land93 body #atlas:not(.wideNav) #fold100[aria-expanded=false]{color:#143744;background:#ffdf93}
+html.mobileUI.land93 #switcher.open100~#atlas #axPane #mapRail{visibility:hidden}
+html.mobileUI.land93 body #atlas:not(.wideNav).details100:has(#axDetail:not(.pinBar)) #fold100{width:var(--panel100);background:#c1f6e7;color:#12383f}
+html.mobileUI.land93 body #atlas:not(.wideNav).details100 #dock #axDetail:not(.pinBar)>div:first-child{overflow:visible;flex:auto}
+html.mobileUI.land93 body #atlas #axPane #axButtons button#axHome{width:100%}
+html.mobileUI.land93 body #atlas #axPane #axButtons #airGuide{margin-bottom:0!important}
+html.mobileUI.land93:not(.mapWide93) body #atlas #axPane #axButtons{top:var(--ty)}
+html.mobileUI.land93 #atlas.wideNav #axPane #axButtons{max-height:calc(100% - var(--ty) - var(--by));overflow:auto}
 </style></head>
 <body><style>
 </style><style>
@@ -1410,7 +1484,7 @@ html.mobileUI.land93 #atlas #dock #axDetail.pinBar:has(#quick99) button#choosePi
 <progress id="voyageProgress" max="100" value="0" aria-label="起動の進み具合"></progress>
 <div id="percent98" style="font:700 22px/1.2 system-ui;color:#7bf5ff;font-variant-numeric:tabular-nums;margin:-5px auto 8px">0%</div><div id="status" role="status">地図データを読み込み中…</div><p id="help">アイルと一緒に、探索に出かけよう！</p></div></div></div>
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg"><symbol id="compass" viewBox="0 0 40 40"><circle cx="20" cy="20" r="15"/><path d="M20 1v6m0 26v6M1 20h6m26 0h6M9 31l7-15 15-7-7 15zM16 16l8 8"/><path d="M31 9l-7 15-8-8z" fill="currentColor"/></symbol><symbol id="menu" viewBox="0 0 24 24"><path d="M3 6h5m4 0h9M3 12h11m4 0h3M3 18h3m4 0h11"/><circle cx="10" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></symbol></svg>
-<nav id="switcher" aria-label="メインメニュー">
+<nav id="switcher" aria-label="メインメニュー"><button id="menu100" aria-expanded="false" type="button"><svg class="uiIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg><span>メニュー</span></button>
 <div class="brand"><svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 1 14.5 9.5 23 12 14.5 14.5 12 23 9.5 14.5 1 12 9.5 9.5Z M5 5 7 7M19 5 17 7M5 19 7 17M19 19 17 17"/></svg><b>テイワットナビゲーション</b></div>
 <button id="openLab91" aria-haspopup="dialog"><svg class="uiIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 10 12 22 3 10Z M3 10H21 M12 2 8 10 12 22 16 10Z"/></svg>聖遺物評価</button><button id="mxMoney"><svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6 17 15H7Z M12 10v8"/></svg>モラ一覧</button>
 <button id="hubButton"><svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 19V9m6 10V4m6 15v-7m5 7H2"/></svg>探索記録</button>
@@ -1590,7 +1664,7 @@ html.mobileUI.land93 #atlas #dock #axDetail.pinBar:has(#quick99) button#choosePi
 </dialog>
 <dialog class="nvPanel" id="terrainTerms" aria-labelledby="termsTitle">
 <header><h2 id="termsTitle">利用規約・データの扱い</h2><button data-exit aria-label="閉じる">×</button></header>
-<small>テイワットナビゲーション 0.9.7 β ｜ 地形学習・共有に関する規約</small>
+<small>テイワットナビゲーション 0.9.8 β ｜ 地形学習・共有に関する規約</small>
 <h3>非公式の探索補助ツール</h3><p>この地図はどなたでも開けます。回収履歴やマイルートはブラウザ内に保存され、公開URLを共有しても相手には送られません。原神の地図・画像の権利は各権利者に帰属します。© HoYoverse</p>
 <p>ゲームの画面共有はご本人が開始してください。アプリは端末内で映像を解析し、ゲームを操作しません。判定には誤りがあります。ゲームの規約への適合を保証するものではありません。ゲームの地図、画像などの権利は各権利者に帰属します。</p>
 <h3>自動記録（試験）</h3>
@@ -1788,7 +1862,7 @@ SOFTWARE.
 </style>
 <dialog id="pwa81" class="nvPanel">
 <header><h2 class="grow">アプリとオフライン</h2><button data-exit aria-label="閉じる">×</button></header>
-<div class="badge81"><img src="./airu98-192.png" alt="アイル"><div><b>テイワットナビゲーション</b><small id="device81">v0.9.7 β</small></div></div>
+<div class="badge81"><img src="./airu98-192.png" alt="アイル"><div><b>テイワットナビゲーション</b><small id="device81">v0.9.8 β</small></div></div>
 <section>
 <p id="how81"></p>
 <button id="install81" hidden>アプリをインストール</button>
@@ -1830,7 +1904,7 @@ SOFTWARE.
 <button class="menuItem" id="rewardOpen">獲得認識 β <svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="m8 6 6 6-6 6"/></svg></button>
 <h3>テイワットの討伐記録</h3><small id="huntTotal"></small>
 <div class="nvChoice"><button id="mExport">CSVで保存</button><button id="mReset">討伐記録をリセット</button></div>
-<button id="termsMenu" class="menuItem" data-terms>利用規約・データの扱い　›</button><div class="version">テイワットナビゲーション　0.9.7 β</div></dialog>
+<button id="termsMenu" class="menuItem" data-terms>利用規約・データの扱い　›</button><div class="version">テイワットナビゲーション　0.9.8 β</div></dialog>
 <dialog id="treasure99" class="nvPanel hunt99" aria-labelledby="title99">
 <header><h2 id="title99">宝箱と探索アイテム</h2><button data-exit aria-label="閉じる">×</button></header>
 <div id="kinds99"></div>
@@ -1909,7 +1983,7 @@ SOFTWARE.
  <div id="axButtons"><button id="axPlus" aria-label="拡大">＋</button><button id="axMinus" aria-label="縮小">−</button><button id="axHome" title="地図全体" aria-label="地図全体"><svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6 M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg></button><button id="nWide" title="地図のみ表示" aria-label="地図のみ表示" aria-pressed="false"><svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="m14 10 7-7m-7 0h7v7m-11 4-7 7m7 0H3v-7"/></svg></button><button id="legendOpen" title="地図の見方" aria-label="地図の見方"><svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 5 2.3Q12 13 12 14m0 3h.1"/></svg></button><button type="button" id="airSound" aria-label="音声をオンにする" aria-pressed="false"><svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z"/><path class="quiet" d="m17 10 5 5m0-5-5 5"/><path class="sound" d="M16.5 8.5a5 5 0 0 1 0 7M19 5a9.7 9.7 0 0 1 0 14"/></svg></button>
 <button id="airGuide" aria-label="アイルの探索ガイド" title="アイルの探索ガイド"><img class="emote72" style="border-radius:0;background:transparent;object-fit:contain" alt=""></button></div>
  <div id="airAside" role="status" hidden></div><div id="turnInfo" role="status" hidden></div><div id="axNotice"></div></div>
- <div id="bookBar" hidden><button id="prev72" aria-label="前の区間">〈</button><button id="resume15"></button><button id="next72" aria-label="次の区間">〉</button><button id="check72">完了して次へ</button><button id="close15" aria-label="区間ガイドを閉じる">×</button></div><div id="dock"><div id="mxTools"><div id="tourSummary"><div class="ring" id="mxRing"><svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 6h9a4 4 0 0 1 0 8H7a3 3 0 0 0 0 6h9 M8 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0M22 20a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/></svg></div><div><b>聖遺物</b><span id="mxProgress"></span></div></div><div class="inlineNav"><button id="mxOrder"><svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5"/></svg>訪問順</button><button id="mxRange" title="ルート全体" aria-label="ルート全体">全経路</button><button id="rPrev" title="前の地点" aria-label="前の地点"><svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button><button id="mxNext" title="次の未回収地点" aria-label="次の未回収地点"><svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="m8 6 6 6-6 6"/></svg></button></div></div>
+ <div id="bookBar" hidden><button id="prev72" aria-label="前の区間">〈</button><button id="resume15"></button><button id="next72" aria-label="次の区間">〉</button><button id="check72">完了して次へ</button><button id="close15" aria-label="区間ガイドを閉じる">×</button></div><button id="fold100" aria-expanded="false" aria-controls="dock">地点の詳細　⌃</button><div id="dock"><div id="mxTools"><div id="tourSummary"><div class="ring" id="mxRing"><svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 6h9a4 4 0 0 1 0 8H7a3 3 0 0 0 0 6h9 M8 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0M22 20a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/></svg></div><div><b>聖遺物</b><span id="mxProgress"></span></div></div><div class="inlineNav"><button id="mxOrder"><svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5"/></svg>訪問順</button><button id="mxRange" title="ルート全体" aria-label="ルート全体">全経路</button><button id="rPrev" title="前の地点" aria-label="前の地点"><svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button><button id="mxNext" title="次の未回収地点" aria-label="次の未回収地点"><svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="m8 6 6 6-6 6"/></svg></button></div></div>
  <div id="nvStrip" hidden><div id="tourAuto"><div class="ring" id="nvRing"><svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 6h9a4 4 0 0 1 0 8H7a3 3 0 0 0 0 6h9 M8 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0M22 20a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/></svg></div><div><b id="nvTitle"></b><span id="nvSummary"></span></div></div><div class="inlineNav"><button id="nvList"><svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5"/></svg>訪問順</button><button id="nvAll" title="ルート全体" aria-label="ルート全体">全経路</button><button id="goBack" title="前の地点" aria-label="前の地点"><svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button><button id="goPoint" title="次の地点" aria-label="次の地点"><svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="m8 6 6 6-6 6"/></svg></button></div></div>
  <div id="axDetail"></div></div>
 </div>
@@ -1981,7 +2055,7 @@ SOFTWARE.
 </details>
 </dialog>
 <dialog id="journal" aria-labelledby="jtitle">
-<div class="jhead"><div><div class="cap">テイワットナビゲーション　/　開発版 0.9.7 β</div><h2 id="jtitle">アカウント・バックアップ</h2></div><button id="jclose" aria-label="記録を閉じる">×</button></div>
+<div class="jhead"><div><div class="cap">テイワットナビゲーション　/　開発版 0.9.8 β</div><h2 id="jtitle">アカウント・バックアップ</h2></div><button id="jclose" aria-label="記録を閉じる">×</button></div>
 <div class="jbody">
 <div class="pair">
 <label>アカウント<span><select id="accountPick"></select><button id="accountNew" aria-label="アカウント追加">＋</button></span></label>
@@ -2028,7 +2102,7 @@ function progress98(value){
  if(bar&&label&&value>bar.value){bar.value=value;label.textContent=value+'%'}
 }
 (async()=>{
- const src='./teyvat-091.js?v=8',integrity='sha384-tKpoDKT+ezQeb1qJ15NnNMc5FXZ6cmqKVFIYzBC2pqA5DulhGlb9SPwcVvkg5UvG',bytes=73294183;
+ const src='./teyvat-091.js?v=9',integrity='sha384-NMzk6RycYJ25oNaxGe6lZrnNVZmJi1sq180ztKdkYSC6dA0C7K/ZqXfehEJBwywF',bytes=73296480;
  function script(url,local=false){
   const app=document.createElement('script');
   app.integrity=integrity;app.src=url;

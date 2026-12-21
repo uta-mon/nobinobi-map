@@ -2197,7 +2197,7 @@ const HistoryPlus=(()=>{
  function dashboard(){
   const all=events(),period=$('hubPeriod').value,days=period==='month'?new Date().getDate():Number(period);
   const rows=all.filter(e=>e.at!=null&&e.at>=dayStart(1-days)&&e.at<dayStart(1));
-  $('hubAccount').textContent='テイワットナビゲーション 0.9.7 β　/　'+scope().account+' ・ '+scope().world;
+  $('hubAccount').textContent='テイワットナビゲーション 0.9.8 β　/　'+scope().account+' ・ '+scope().world;
   $('hubReset').value=String(hist().tz);
   const progress=worldUI.currentTour();
   $('hubPlan').textContent=progress.name+'　'+progress.n+' / '+progress.total+(progress.label?'　次は '+progress.label:'　完了');
@@ -3634,25 +3634,61 @@ function createWorld(restart,pause,isLocked,setFollow){
    if(!document.fullscreenElement&&atlas.classList.contains('wideNav'))mobileWide93(false)
   });
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&atlas.classList.contains('wideNav')&&!document.querySelector('dialog[open]'))toggle93()});
-  let frame93=0,settle93;
+  const menu100=$('menu100'),nav100=$('switcher'),fold100=$('fold100');
+  function menuOpen100(on){
+   nav100.classList.toggle('open100',on);menu100.setAttribute('aria-expanded',String(on));
+   menu100.lastElementChild.textContent=on?'閉じる':'メニュー'
+  }
+  function details100(on){
+   atlas.classList.toggle('details100',on);fold100.setAttribute('aria-expanded',String(on));
+   fold100.textContent=on?'詳細を閉じる　⌄':'地点の詳細　⌃'
+  }
+  menu100.onclick=()=>menuOpen100(!nav100.classList.contains('open100'));
+  fold100.onclick=()=>details100(!atlas.classList.contains('details100'));
+  document.addEventListener('pointerdown',e=>{
+   if(!root93.classList.contains('land93'))return;
+   if(nav100.classList.contains('open100')&&!nav100.contains(e.target))menuOpen100(false);
+   if(e.target===c&&atlas.classList.contains('details100'))details100(false)
+  },true);
+  nav100.addEventListener('click',e=>{if(!menu100.contains(e.target))menuOpen100(false)});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){menuOpen100(false);details100(false)}});
+  new MutationObserver(()=>{
+   if($('axDetail').classList.contains('pinBar'))details100(false)
+  }).observe($('axDetail'),{attributes:true,attributeFilter:['class']});
+  let frame93=0,settle93,last100='',late100;
   function view93(){
-   cancelAnimationFrame(frame93);
+   if(frame93)return;
    frame93=requestAnimationFrame(()=>{
+    frame93=0;
     const vv=window.visualViewport;
-    const normal=!vv||Math.abs(vv.scale-1)<.02;
-    const height=Math.round(normal&&vv?.height||document.documentElement.clientHeight);
-    const width=document.documentElement.clientWidth;
-    root93.style.setProperty('--vh93',normal?height+'px':'100dvh');
-
-    root93.classList.toggle('land93',width>height&&height<=560);
-    root93.classList.toggle('low93',height<288&&width>height);
+    if(vv&&Math.abs(vv.scale-1)>.025)return;
+    const width=Math.round(vv?.width||innerWidth),height=Math.round(vv?.height||innerHeight);
+    if(width<1||height<1)return;
+    const phone100=width>height&&height<=560;
+    const left=phone100?Math.max(0,Math.round(vv?.offsetLeft||0)):0;
+    const top=phone100?Math.max(0,Math.round(vv?.offsetTop||0)):0;
+    const token=[width,height,left,top,root93.clientWidth,root93.clientHeight].join('/');
+    if(token===last100)return;last100=token;
+    if(phone100!==root93.classList.contains('land93')){menuOpen100(false);details100(false)}
+    root93.style.setProperty('--vh93',height+'px');
+    root93.style.setProperty('--vw100',width+'px');
+    root93.style.setProperty('--left100',left+'px');
+    root93.style.setProperty('--top100',top+'px');
+    root93.classList.toggle('land93',phone100);
+    root93.classList.toggle('low93',phone100&&height<288);
     size();positionLevel()
    })
   }
-  function rotate93(){view93();clearTimeout(settle93);settle93=setTimeout(view93,360)}
+  function rotate93(){
+   view93();clearTimeout(settle93);clearTimeout(late100);
+   settle93=setTimeout(view93,200);late100=setTimeout(view93,800)
+  }
   for(const n of ['resize','orientationchange','pageshow'])window.addEventListener(n,rotate93);
   window.visualViewport?.addEventListener('resize',rotate93);
-  view93()
+  window.visualViewport?.addEventListener('scroll',view93);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)rotate93()});
+  rotate93()
+
  }
 
  document.addEventListener('dblclick',e=>{
@@ -4649,7 +4685,7 @@ function createWorld(restart,pause,isLocked,setFollow){
   sync();if(!isLocked())fit(visible)
  };
  let mobileFit=null;
- function fit(ps){
+ function fit(ps,auto100=true){
   if(!w||!h)return;let r=rect(),a=r.x,b=r.y,u=r.w,v=r.h;
   if(ps?.length){a=Math.min(...ps.map(p=>p.x));b=Math.min(...ps.map(p=>p.y));u=Math.max(...ps.map(p=>p.x))-a;v=Math.max(...ps.map(p=>p.y))-b}
   x=a+u/2;y=b+v/2;z=bound(Math.min(w/(u+60),h/(v+60))*.90,.004,4);
@@ -4662,9 +4698,12 @@ function createWorld(restart,pause,isLocked,setFollow){
     const safe=Math.max(0,parseFloat(getComputedStyle(atlas).getPropertyValue('--safe93'))||0);
     const span=Math.max(96,w-left-right);
     z=bound(Math.min(span/(u+60),Math.max(80,h-12-safe)/(v+60))*.975,.001,4);
+    if(auto100&&!ps&&quiet&&!mixed&&!plan&&map===2&&layer<=0){
+     z=bound(Math.max(z,Math.min(span*.94/(u+60),z*1.92)),.001,4)
+    }
     x+=(right-left)/(2*z);y+=safe/(2*z)
    }
-   mobileFit={map,x,y,z,ps:ps?.slice()}
+   mobileFit={map,x,y,z,ps:ps?.slice(),auto100}
   }
   schedule()
  }
@@ -4676,7 +4715,7 @@ function createWorld(restart,pause,isLocked,setFollow){
    refreshTour();const next=running.find(r=>H.isOpen(toWorld(r)))||running[0];selected=toWorld(next);x=next.x;y=next.y;z=1.6;
    if(next.order===1&&!extended){x=(next.x+P[3].x)/2;y=(next.y+P[3].y)/2;z=Math.min(2,w/230)}sync()
   }else if(!z)fit();
-  else if(mobileFit&&mobileFit.map===map&&mobileFit.x===x&&mobileFit.y===y&&mobileFit.z===z)fit(mobileFit.ps);
+  else if(mobileFit&&mobileFit.map===map&&mobileFit.x===x&&mobileFit.y===y&&mobileFit.z===z)fit(mobileFit.ps,mobileFit.auto100);
   else schedule()
  }
  function sync(){
@@ -4775,7 +4814,7 @@ function createWorld(restart,pause,isLocked,setFollow){
  floor.onchange=()=>{layer=+floor.value;selected=null;sync();fit();if(scan.value!=='auto'){if(layer===-1)scan.value='map';restart()}};
  scan.onchange=()=>{if(scan.value==='pin'&&layer===-1){layer=0;floor.value='0';sync()}restart()};
  type.onchange=()=>{if(plan)endPath();quiet=!type.value;options();selected=null;sync()};filter.onchange=()=>{if(plan)endPath();quiet=!filter.value&&!type.value;selected=null;sync();if(!isLocked())fit(visible)};stateBox.onchange=sync;
- land.onchange=()=>{sync();fit(visible);pause()};$('axHome').onclick=()=>{if(isLocked())setFollow(false);fit()};
+ land.onchange=()=>{sync();fit(visible);pause()};$('axHome').onclick=()=>{if(isLocked())setFollow(false);fit(null,false)};
  function zoom(f,u=w/2,v=h/2){if(!isLocked())pause();let old=z;z=bound(z*f,.003,12);x+=(u-w/2)*(1/old-1/z);y+=(v-h/2)*(1/old-1/z);schedule()}
  $('axPlus').onclick=()=>scaleMap(1);$('axMinus').onclick=()=>scaleMap(-1);
 
@@ -10518,7 +10557,7 @@ let reader=null,nextRead=0,watch=0,lastArrival=0,videoTime=-1,videoCount=-1;
 let flow='待機中',lastMode='',measured=0;
 function feedLabel(t){
  if(flow===t&&$('feedState').textContent)return;
- flow=t;$('feedState').textContent=t+' ・ v0.9.7'
+ flow=t;$('feedState').textContent=t+' ・ v0.9.8'
 }
 function stopReader(){
  const old=reader;reader=null;
@@ -10771,7 +10810,7 @@ $('atlasTab').onclick=()=>{
  isMora=false;atlasMode=true;$('app').hidden=$('moraHost').hidden=true;$('atlas').hidden=false;
  $('atlasTab').setAttribute('aria-pressed','true');$('rewardBadge').hidden=true;
  if(!mora)mora=makeMora(selectedChanged,()=>{});
- document.title='テイワットナビゲーション 0.9.7 β ｜ 全域マップ';worldUI.sync();worldUI.size();spot=null;layout();
+ document.title='テイワットナビゲーション 0.9.8 β ｜ 全域マップ';worldUI.sync();worldUI.size();spot=null;layout();
  signal('全域 ・ 回転対応 ・ 追従中は中央固定')
 };
 window.addEventListener('resize',layout);
@@ -10800,11 +10839,11 @@ window.progress98?.(93);
  const app=window.navApp81,el=id=>document.getElementById(id),panel=el('pwa81');
  if(!app){el('add81').hidden=true;return}
  const install=el('install81'),offline=el('offline81'),note=el('note81');
- const base=new URL('./',location.href),files=['./','map98.webmanifest','airu98-192.png','airu98-512.png','airu98-180.png','teyvat-091.js?v=8'].map(f=>new URL(f,base).href);
+ const base=new URL('./',location.href),files=['./','map98.webmanifest','airu98-192.png','airu98-512.png','airu98-180.png','teyvat-091.js?v=9'].map(f=>new URL(f,base).href);
  const cacheName='teyvat-navi-081-offline';
  app.refresh=()=>{
   const installed=app.standalone()||app.installed;
-  el('device81').textContent='v0.9.7 β　・　'+(app.standalone()?'アプリで起動中':installed?'追加しました':'ブラウザで使用中');
+  el('device81').textContent='v0.9.8 β　・　'+(app.standalone()?'アプリで起動中':installed?'追加しました':'ブラウザで使用中');
   install.hidden=installed||!app.prompt;
   el('how81').textContent=installed?'アイルのアイコンから起動できます。更新はオンラインで開き直すと反映されます。':
    app.prompt?'専用ウィンドウで地図を開けます。Windows用の実行ファイルは不要です。':
@@ -10841,15 +10880,16 @@ window.progress98?.(93);
   const prior89=new URL('teyvat-089.js',base).href;
   const prior90=new URL('teyvat-090.js',base).href;
   const prior91=new URL('teyvat-091.js',base).href;
+  const prior99=new URL('teyvat-091.js?v=8',base).href;
   const prior98=new URL('teyvat-091.js?v=7',base).href;
   const prior97=new URL('teyvat-091.js?v=6',base).href;
   const prior96=new URL('teyvat-091.js?v=5',base).href;
   const prior95=new URL('teyvat-091.js?v=4',base).href;
   const prior93=new URL('teyvat-091.js?v=3',base).href;
   const prior92=new URL('teyvat-091.js?v=2',base).href;
-  if(await cache.match(prior98)||await cache.match(prior97)||await cache.match(prior96)||await cache.match(prior95)||await cache.match(prior93)||await cache.match(prior92)||await cache.match(prior91)||await cache.match(prior90)||await cache.match(prior89)||await cache.match(prior88)||await cache.match(prior87)||await cache.match(legacy)||await cache.match(prior83)||await cache.match(prior84)||await cache.match(prior86)){
+  if(await cache.match(prior99)||await cache.match(prior98)||await cache.match(prior97)||await cache.match(prior96)||await cache.match(prior95)||await cache.match(prior93)||await cache.match(prior92)||await cache.match(prior91)||await cache.match(prior90)||await cache.match(prior89)||await cache.match(prior88)||await cache.match(prior87)||await cache.match(legacy)||await cache.match(prior83)||await cache.match(prior84)||await cache.match(prior86)){
    await cache.addAll(files.map((url,i)=>new Request(url,{cache:'no-cache',referrerPolicy:'no-referrer'})));
-   await cache.delete(legacy);await cache.delete(prior83);await cache.delete(prior84);await cache.delete(prior86);await cache.delete(prior87);await cache.delete(prior88);await cache.delete(prior89);await cache.delete(prior90);await cache.delete(prior91);await cache.delete(prior92);await cache.delete(prior93);await cache.delete(prior95);await cache.delete(prior96);await cache.delete(prior97);await cache.delete(prior98);for(const n of ['map93.webmanifest', 'airu93-180.png', 'airu93-192.png', 'airu93-512.png'])await cache.delete(new URL(n,base).href);for(const file of ["manifest.webmanifest", "airu-192.png", "airu-512.png", "apple-touch-icon.png"])await cache.delete(new URL(file,base).href)
+   await cache.delete(legacy);await cache.delete(prior83);await cache.delete(prior84);await cache.delete(prior86);await cache.delete(prior87);await cache.delete(prior88);await cache.delete(prior89);await cache.delete(prior90);await cache.delete(prior91);await cache.delete(prior92);await cache.delete(prior93);await cache.delete(prior95);await cache.delete(prior96);await cache.delete(prior97);await cache.delete(prior98);await cache.delete(prior99);for(const n of ['map93.webmanifest', 'airu93-180.png', 'airu93-192.png', 'airu93-512.png'])await cache.delete(new URL(n,base).href);for(const file of ["manifest.webmanifest", "airu-192.png", "airu-512.png", "apple-touch-icon.png"])await cache.delete(new URL(file,base).href)
   }
   return true
  })().catch(()=>false);
