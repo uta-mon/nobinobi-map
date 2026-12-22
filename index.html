@@ -25,7 +25,7 @@ window.addEventListener('hashchange',cleanLegacyLink83);
 })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#e7f6f2"><title>テイワットナビゲーション 0.9.25 β ｜ 全域マップ</title>
+<meta name="theme-color" content="#e7f6f2"><title>テイワットナビゲーション 0.9.26 β ｜ 全域マップ</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0b3943;color:#143b43;font:14px/1.55 system-ui,"Hiragino Sans","Yu Gothic",sans-serif;overflow:hidden;--gold:#efc775;--paper:#fffdf6;--teal:#00695e;--line:#d9e1d9;--ink:#103942}
 button,select,a,input{font:inherit;color:inherit;touch-action:manipulation}button,select{cursor:pointer;font-weight:650;background:white;border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 14px}button:hover{filter:brightness(.96)}button:active{transform:scale(.98)}button:disabled{opacity:.42}button:focus-visible,select:focus-visible{outline:3px solid #eb9952}svg{height:22px;width:22px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.row{display:flex;align-items:center;gap:8px}.grow{flex:1;min-width:0}h1,h2,p{margin:0}h1{font-size:19px;letter-spacing:.045em}h2{font-size:17px}small,.small{font-size:12px;color:#537173}#app{display:flex;height:100vh;height:100dvh;padding-top:env(safe-area-inset-top)}aside{display:flex;flex-direction:column;width:354px;background:var(--paper);z-index:4;box-shadow:0 0 18px #002b3830}
@@ -1699,7 +1699,7 @@ html.mobileUI #toolbox #win117{display:none}
 </dialog>
 <dialog class="nvPanel" id="terrainTerms" aria-labelledby="termsTitle">
 <header><h2 id="termsTitle">利用規約・データの扱い</h2><button data-exit aria-label="閉じる">×</button></header>
-<small>テイワットナビゲーション 0.9.25 β ｜ 地形学習・共有に関する規約</small>
+<small>テイワットナビゲーション 0.9.26 β ｜ 地形学習・共有に関する規約</small>
 <h3>非公式の探索補助ツール</h3><p>この地図はどなたでも開けます。回収履歴やマイルートはブラウザ内に保存され、公開URLを共有しても相手には送られません。原神の地図・画像の権利は各権利者に帰属します。© HoYoverse</p>
 <p>ゲームの画面共有はご本人が開始してください。アプリは端末内で映像を解析し、ゲームを操作しません。判定には誤りがあります。ゲームの規約への適合を保証するものではありません。ゲームの地図、画像などの権利は各権利者に帰属します。</p>
 <h3>自動記録（試験）</h3>
@@ -1758,9 +1758,9 @@ SOFTWARE.
 </style>
 <dialog class="nvPanel" id="panel90" aria-labelledby="title90">
 <header><h2 id="title90">大地図で現在地を補正 <small style="display:inline">β</small></h2><button data-exit aria-label="閉じる">×</button></header>
-<p>原神のマップを開き、<b>自分の矢印</b>を中央に寄せて拡大します。銅の錠では、島と右上の境界線が両方見える倍率にしてください。</p>
+<p>原神のマップを開き、下で<b>マップと階層</b>を選んでください。矢印が見つからないときは画像をクリック。雪原や空の神殿では道や建物、銅の錠では島と右上の境界線が一緒に入る倍率にします。</p>
 <div class="set90"><select id="zone90" aria-label="照合するマップ"></select><select id="floor90" aria-label="照合する階層"></select><button id="again90">撮り直す</button></div>
-<div id="both90"><div><b>共有画面の中央　・　矢印を選択</b><canvas id="shot90" width="820" height="540"></canvas></div><div><b>ナビの地図　・　照合結果</b><canvas id="ref90" width="400" height="396"></canvas></div></div>
+<div id="both90"><div><b>共有画面　・　自分の矢印を選択</b><canvas id="shot90" width="1152" height="648"></canvas></div><div><b>ナビの地図　・　照合結果</b><canvas id="ref90" width="400" height="396"></canvas></div></div>
 <p id="note90" role="status"></p>
 <small>読取点は最長20秒表示します。画像は端末内で処理し、保存しません。補正だけでは回収・討伐を記録しません。</small>
 <footer><button data-exit>閉じる</button><button id="apply90" class="mainAction" disabled>この位置で補正</button></footer>
@@ -1798,7 +1798,7 @@ a.androidGuide:focus-visible{outline:3px solid #147caf;outline-offset:2px}
 </style>
 <dialog id="pwa81" class="nvPanel">
 <header><h2 class="grow">Web版とオフライン</h2><button data-exit aria-label="閉じる">×</button></header>
-<div class="badge81"><img src="./airu-192.png" alt="アイル"><div><b>テイワットナビゲーション</b><small id="device81">v0.9.25 β</small></div></div>
+<div class="badge81"><img src="./airu-192.png" alt="アイル"><div><b>テイワットナビゲーション</b><small id="device81">v0.9.26 β</small></div></div>
 <section>
 <p id="how81"></p>
 <a class="androidGuide" href="https://uta-mon.github.io/nobinobi-map/android/" target="_blank" rel="noopener noreferrer">Androidで原神のプレイ中に案内を受ける ↗</a>
@@ -1842,7 +1842,7 @@ a.androidGuide:focus-visible{outline:3px solid #147caf;outline-offset:2px}
 <button class="menuItem" id="rewardOpen">獲得認識 β <svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="m8 6 6 6-6 6"/></svg></button>
 <h3>討伐記録</h3><small id="huntTotal"></small>
 <div class="nvChoice"><button id="mExport">全マップのモラ一覧をCSVで保存</button><button id="mReset">テイワットの討伐チェックをリセット（従来の109地点）</button></div>
-<button id="termsMenu" class="menuItem" data-terms>利用規約・データの扱い　›</button><div class="version">テイワットナビゲーション　0.9.25 β</div></dialog>
+<button id="termsMenu" class="menuItem" data-terms>利用規約・データの扱い　›</button><div class="version">テイワットナビゲーション　0.9.26 β</div></dialog>
 <dialog id="treasure99" class="nvPanel hunt99" aria-labelledby="title99">
 <header><h2 id="title99">宝箱と探索アイテム</h2><button data-exit aria-label="閉じる">×</button></header>
 <div id="kinds99"></div>
@@ -2006,7 +2006,7 @@ a.androidGuide:focus-visible{outline:3px solid #147caf;outline-offset:2px}
 </details>
 </dialog>
 <dialog id="journal" aria-labelledby="jtitle">
-<div class="jhead"><div><div class="cap">テイワットナビゲーション　/　開発版 0.9.25 β</div><h2 id="jtitle">アカウント・バックアップ</h2></div><button id="jclose" aria-label="記録を閉じる">×</button></div>
+<div class="jhead"><div><div class="cap">テイワットナビゲーション　/　開発版 0.9.26 β</div><h2 id="jtitle">アカウント・バックアップ</h2></div><button id="jclose" aria-label="記録を閉じる">×</button></div>
 <div class="jbody">
 <div class="pair">
 <label>アカウント<span><select id="accountPick"></select><button id="accountNew" aria-label="アカウント追加">＋</button></span></label>
@@ -2092,9 +2092,9 @@ function progress98(value){
  }
  const src=lite101?liteFile:desktop,integrity=lite101?'sha384-XKB+Rce27jB7F8Al2KTAZd21jh8c4dVq0o6CeSDLGCT7yPS1X6qCiBhUNGwjMZof':'sha384-ioo66bW/kdITR9GTvjAh8GEQMp0OOnqQx88rzLLAHy+HxZX8lCr05fu7mH1WBvjm',bytes=lite101?10046537:73786064;
 
- function script(url,local=false){
+ function script(url,local=false,expected=integrity){
   const app=document.createElement('script');
-  app.integrity=integrity;app.src=url;
+  app.integrity=expected;app.src=url;
   app.onload=()=>{if(local)URL.revokeObjectURL(url);
    if(full101&&options101.get('audit')==='1'){
     const u=new URL(location.href);u.searchParams.delete('audit');history.replaceState(null,'',u.href);
@@ -2126,7 +2126,320 @@ function progress98(value){
   document.getElementById('status').textContent='地図データを確認中…';
   const digest=await crypto.subtle.digest('SHA-384',await bundle.arrayBuffer());
   if('sha384-'+btoa(String.fromCharCode(...new Uint8Array(digest)))!==integrity)throw Error();
-  progress98(91);script(URL.createObjectURL(bundle),true)
+  progress98(91);
+  if(lite101){script(URL.createObjectURL(bundle),true);return}
+  // Web 0.9.26. Apply only to the SHA-384 verified desktop v22 data.
+  // Keep the map payload cached. Browser SRI checks the assembled script.
+  const deltas926=[
+[73589601,73589601,`  index926();
+`],
+[73592812,73593073,`  const a=t.angle||0,now=performance.now(),v={z,x:t.x,y:t.y,s:t.s,a,at:now,terrain926:t.method==='terrain926',sector117:t.method==='sector117',color107:t.method==='color107',arc84:t.method==='arc84',rim86:t.method==='rim86',moon88:t.method==='moon88'&&!z.layer,terrain89:t.method==='terrain89'};
+`],
+[73602832,73602989,`   const step=Math.max(1,Math.round((method==='terrain926'?.092:method==='room'?.072:method==='detailSpin'?.053:radius?.09:s<57?.18:.143)*s/dx)),edge=Math.ceil(.65*s/Math.min(dx,dy));
+`],
+[73603302,73603371,`    const o=(x+W*y)*4;if(d[o+3]<100||z.mask&&!z.mask[o>>2]&&method!=='terrain926')continue;
+`],
+[73604566,73604589,`  return {scan,finish,queue}
+`],
+[73648872,73648872,` // Map correction and minimap recovery share the same terrain check. Warps
+ // propose transforms only. Score a separate set of pixels before returning.
+ let focus926=[];
+ function index926(){
+  const byFloor=new Map(stacked.map(z=>[z.map+'/'+z.layer,z]));
+  const zones=atlas.filter(z=>z.map===37||z.map===2&&z.layer&&z.r.y+z.r.h< -4490);
+  const selected=z=>z.map===37||z.map===2&&z.r.y+z.r.h< -4490;
+  const list=[],cells=new Set();
+  function put(z,x,y,kind){
+   const key=[z.map,z.layer,Math.round(x/20),Math.round(y/20)].join('/');
+   if(cells.has(key))return;
+   cells.add(key);list.push({z:byFloor.get(z.map+'/'+z.layer)||z,x,y,kind})
+  }
+  for(const p of ways)if(p.z.map===37||p.z.map===2&&p.region===16)put(p.z,p.x,p.y,0);
+  // A small room may have no warp of its own.
+  for(const z of zones)if(z.layer&&selected(z)){
+   put(z,z.r.x+z.r.w/2,z.r.y+z.r.h/2,1)
+  }
+  for(const p of landmarks)if(p.z.map===37||p.z.map===2&&p.region===16)put(p.z,p.x,p.y,2);
+  focus926=list
+ }
+ function local926(pic,w,h,c){
+  if(!locked?.terrain926||empty||seq||seed90||performance.now()-locked.at>1700)return;
+  return terrain926(pic,w,h,c,null,locked)
+ }
+ function terrain926(pic,w,h,c,wide,seed){
+  const R=c.r,icons=wide?[]:symbols(pic,w,h,c).filter(t=>t.r>.008);
+  const mask=wide?null:occlusion(pic,w,h,c);
+  const d=[],L=wide?3400:1910;
+  let red=0,green=0,blue=0,bright=0,energy=0,cyan=0;
+  for(let i=0;i<L;i++){
+   const a=i*2.39996323,f=(i*.754877666)%1,r=wide?.12+.88*f:Math.sqrt(.054+.70*f);
+   const x=Math.floor(c.x+R*r*Math.cos(a)),y=Math.floor(c.y+R*r*Math.sin(a));
+   if(x<2||y<2||x>w-3||y>h-3)continue;
+   const k=x+w*y,j=k*4,u=(x+.5-c.x)/R,v=(y+.5-c.y)/R;
+   const A=pic[j],B=pic[j+1],C=pic[j+2];
+   if(mask?.[k]||Math.min(A,B,C)>220||Math.max(A,B,C)<20||A<60&&C>226&&B>203)continue;
+   if(icons.some(t=>(t.x-u)**2+(t.y-v)**2<.021))continue;
+   const light=(A+B*2+C)*.25;
+   red+=A;green+=B;blue+=C;bright+=light;energy+=light*light;
+   if(B>A+39&&B>113&&B>C-24)cyan++;
+   d.push(u,v,A,B,C)
+  }
+  const n=d.length/5;
+  if(n<L*.46||energy/n-(bright/n)**2<50)return;
+  red/=n;green/=n;blue/=n;
+  const sky=wide?wide.map===37:cyan>n*.045||green>red+7&&blue>red+4;
+  const snow=wide?wide.map===2:blue>red+13&&blue>green+4;
+  const dark=bright/n<144;
+  if(!sky&&!snow&&!dark&&!seed||!wide&&!seed&&red>green+22&&red>blue+30)return;
+  const data=new Float32Array(d);
+  // Signed local contrasts suppress broad lighting gradients and camera cones.
+  const edge=new Float32Array(n*3),span=Math.max(3,Math.round(.072*R));
+  for(let i=0;i<n;i++){
+   const dx=i&1?span:0,dy=dx?0:span;
+   const x=Math.floor(c.x+R*data[5*i])+dx,y=Math.floor(c.y+R*data[5*i+1])+dy;
+   if(x>=w||y>=h||mask?.[x+y*w])continue;
+   const j=(x+w*y)*4;
+   if(Math.min(pic[j],pic[j+1],pic[j+2])>219)continue;
+   edge[3*i]=dx/R;edge[3*i+1]=dy/R;
+   edge[3*i+2]=.25*(pic[j]+2*pic[j+1]+pic[j+2])
+  }
+  // Bounded-influence correlation. A change in illumination is permitted,
+  // a different palette or an unrelated layer is not.
+  function contrast(z,x,y,s,a,N,start){
+   const p=z.data,W=z.W,H=z.H,co=s*Math.cos(a),si=s*Math.sin(a);
+   let aa=0,bb=0,ab=0,m=0;
+   const ax=co/z.dx,bx=si/z.dx,ay=si/z.dy,by=co/z.dy;
+   const X=(x-z.r.x)/z.dx,Y=(y-z.r.y)/z.dy;
+   for(let k=start;k<start+N;k++){
+    const i=k*5,l=k*3;
+    if(!edge[l+2])continue;
+    const u=data[i],v=data[i+1],j=X+ax*u-bx*v,t=Y+ay*u+by*v;
+    const J=j+ax*edge[l]-bx*edge[l+1],T=t+ay*edge[l]+by*edge[l+1];
+    if(j<0||j>=W||t<0||t>=H||J<0||J>=W||T<0||T>=H)continue;
+    const b=4*((j|0)+W*(t|0)),h=4*((J|0)+W*(T|0));
+    if(!p[b+3]||!p[h+3])continue;
+    const f=data[i+2]+2*data[i+3]+data[i+4],g=p[b]+2*p[b+1]+p[b+2];
+    const A=Math.max(-148,Math.min(148,f-4*edge[l+2]));
+    const B=Math.max(-148,Math.min(148,g-p[h]-2*p[h+1]-p[h+2]));
+    const q=1/(1+((f-g)/236)**2);
+    aa+=q*A*A;bb+=q*B*B;ab+=q*A*B;m+=q
+   }
+   return aa<m*180||bb<m*180?0:ab/(Math.sqrt(aa*bb)||1)
+  }
+  function fit(z,x,y,s,a,N,start=0,check=false){
+   const p=z.data,W=z.W,H=z.H,co=s*Math.cos(a),si=s*Math.sin(a);
+   let A=0,B=0,C=0,D=0,E=0,F=0,count=0,fg=0,err=0;
+   const bins=check?new Float64Array(64):null;
+   const ux=(x-z.r.x)/z.dx,uy=(y-z.r.y)/z.dy,ax=co/z.dx,bx=si/z.dx,ay=si/z.dy,by=co/z.dy;
+   for(let i=start*5;i<(N+start)*5;i+=5){
+    const u=data[i],t=data[i+1],X=ux+ax*u-bx*t,Y=uy+ay*u+by*t;
+    if(X<0||X>=W||Y<0||Y>=H)continue;
+    const k=(X|0)+W*(Y|0),j=k*4;
+    if(p[j+3]<100)continue;
+    const r=data[i+2],g=data[i+3],b=data[i+4],l=.25*(r+2*g+b),m=.25*(p[j]+2*p[j+1]+p[j+2]);
+    const delta=l-m,ch=(r-b)-(p[j]-p[j+2]),ch2=g-l-p[j+1]+m;
+    const e=delta*delta*.55+ch*ch+ch2*ch2*3;
+    const weight=1/(1+e/2600),active=!z.mask||z.mask[k];
+    A+=weight*l;B+=weight*m;C+=weight*l*l;D+=weight*m*m;E+=weight*l*m;F+=weight;
+    count++;if(active)fg++;
+    err+=Math.min(e,8000);
+    if(check){
+     const h=8*(Math.floor(Math.atan2(t,u)*4/Math.PI+8)&7);
+     bins[h]+=weight;bins[h+1]+=weight*l;bins[h+2]+=weight*m;
+     bins[h+3]+=weight*l*l;bins[h+4]+=weight*m*m;bins[h+5]+=weight*l*m;
+     if(active)bins[h+6]++;
+    }
+   }
+   if(count<N*.78||F<count*.48||fg<N*(check?.059:.025))return -1;
+   const xx=C-A*A/F,yy=D-B*B/F;
+   if(xx<32*F||yy<32*F)return -1;
+   const corr=(E-A*B/F)/Math.sqrt(xx*yy);
+   const q=corr-.17*err/(count*8000)-.3*(1-count/N);
+   const sparse=cyan>n*.44&&z.map===37&&!z.layer;
+   if(!check){
+    if(q<.1)return q;
+    if(sparse)return .31*q+.69*contrast(z,x,y,s,a,N,start);
+    return q>.30?.74*q+.26*contrast(z,x,y,s,a,N,start):q
+   }
+   let pos=0,u=0,t=0,r=0,fgBins=0;
+   for(let k=0;k<64;k+=8){
+    const m=bins[k];if(m<10)continue;
+    const a=bins[k+3]-bins[k+1]**2/m,b=bins[k+4]-bins[k+2]**2/m,f=bins[k+5]-bins[k+1]*bins[k+2]/m;
+    u+=a;t+=b;r+=f;
+    if(a>18*m&&b>18*m&&f>.42*Math.sqrt(a*b)){pos++;if(bins[k+6]>N*.009)fgBins++}
+   }
+   const within=r/(Math.sqrt(u*t)||1);
+   const detail=contrast(z,x,y,s,a,N,start);
+   // Parallel island edges can occupy only two wedges. Require a
+   // strong signed edge match and a constrained local peak on that path.
+   if(sparse&&detail>.585&&within>.63&&pos>=2&&corr>.25&&err/count<2100)
+    return .31*q+.69*detail;
+   if(pos<(detail>.47?3:4)||fgBins<(z.mask?2:3)||within<.54||corr<.57||err/count>3300||detail<.19)return -1;
+   return sparse?.31*q+.69*detail:.74*q+.26*detail
+  }
+  const seeds=[],warm=seed&&Number.isFinite(seed.x+seed.y);
+  const sizes=wide?[.37,.44,.52,.62,.74,.88,1.04,1.23,1.46,1.72,2.03,2.41,2.85,3.36,3.97].map(s=>s*R):[60,89,171,74,105,121,147,51,201];
+  const moving=warm&&seed.z;
+  const choices=moving?[seed]:warm?focus926.filter(p=>p.z.map===seed.map&&p.z.layer===seed.layer).slice(0,1):focus926;
+  function add(z,x,y,s,a){
+   const q=fit(z,x,y,s,a,68);
+   if(q>.23&&(seeds.length<145||q>seeds[0].q))heap(seeds,{x,y,z,s,a,q},145)
+  }
+  const sig=!wide&&!moving&&query(pic,w,h,c);
+  const coarse=sig?pool({...sig,R:red,G:green,B:blue}):null;
+  for(const p of choices){
+   const z=p.z;
+   if(!validMap(z.map,z.layer)||wide&&(p.kind===2||z.map!==wide.map||z.layer!==wide.layer))continue;
+   if(!wide&&!warm){
+    if(z.layer&&!dark&&blue>172)continue;
+    if(z.map===2&&!z.layer&&(!snow||cyan>n*.52))continue;
+    if(z.map===37&&snow&&blue>green+15&&!dark||z.map===2&&green>blue-12&&cyan>n*.36)continue;
+   }
+   const x=warm?seed.x:p.x,y=warm?seed.y:p.y;
+   if(moving){
+    // Never extrapolate a map reading. Align this frame independently,
+    // with the prior transform only defining a bounded search window.
+    for(const a of [seed.a,seed.a-.13,seed.a+.13,seed.a-.29,seed.a+.29,seed.a-.49,seed.a+.49]){
+     for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++)
+      add(z,x+i*seed.s*.072,y+j*seed.s*.072,seed.s,a)
+    }
+    continue
+   }
+   if(!wide&&p.kind===0){
+    // Keep a centred proposal as well as the visible landmark hypotheses.
+    for(const s of [60,89,178,121]){
+     for(let i=0;i<(z.map===37?64:40);i++){
+      const a=tau*i/(z.map===37?64:40);
+      add(z,x,y,s,a);
+      if(z.map===37||z.layer)for(const b of icons)add(z,x-s*(b.x*Math.cos(a)-b.y*Math.sin(a)),y-s*(b.y*Math.cos(a)+b.x*Math.sin(a)),s,a)
+     }
+    }
+   }
+   if(!wide&&p.kind===2){
+    for(const s of (z.layer?[86,170]:z.map===37?[168,85]:[178,60])){
+     for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)add(z,x+i*s*.085,y+j*s*.085,s,0)
+    }
+   }
+   if(wide){
+    for(const s of sizes){
+     if(z.layer&&s>Math.max(z.W*z.dx,z.H*z.dy)*.84)continue;
+     for(let j=-2;j<=2;j++)for(let k=-2;k<=2;k++)add(z,x+j*.097*s,y+k*.097*s,s,0)
+    }
+   }else if(coarse){
+    const floor=z.layer||z.map===37;
+    for(const s of (p.kind===2&&!warm?(floor?[60,85,170]:[60,89,178]):sizes)){
+     const rad=warm?.31:p.kind===2?.15:floor?.45:.21;
+     coarse.scan(z,s,x,y,rad*s,'terrain926')
+    }
+   }else if(!p.kind){
+    for(const s of [60,89,171])for(let i=0;i<16;i++)add(z,x,y,s,i*turn)
+   }
+  }
+  if(!wide&&!warm&&cyan>n*.44&&validMap(37,0)&&icons.length){
+   for(const p of choices)if(p.z.map===37&&!p.z.layer&&!p.kind)
+    for(const s of [60,89,120,178])for(const b of icons)for(let i=0;i<48;i++){
+     const a=tau*i/48,co=Math.cos(a),si=Math.sin(a);
+     for(const shift of [-.035,.035])add(p.z,p.x-s*(co*(b.x+shift)-si*b.y),p.y-s*(co*b.y+si*(b.x+shift)),s,a)
+    }
+  }
+  if(coarse)for(const p of coarse.queue){
+   for(const da of [0,-.126,.126,-p.a])add(p.z,p.x,p.y,p.s,p.a+da)
+  }
+
+  if(!seeds.length)return;
+  let active=seeds.sort(rank);if(moving)active=active.slice(0,18);
+  for(const [step,N,limit] of [[.063,104,52],[.032,180,20],[.016,340,12],[.008,480,8]]){
+   const next=[];
+   for(const p of active){
+    const {x,y,a,s,z}=p;
+    let q=-1,t;
+    const da=wide?0:1;
+    for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(let k=-da;k<=da;k++){
+     const X=x+i*step*s,Y=y+j*step*s,A=a+k*step*1.62,val=fit(z,X,Y,s,A,N);
+     if(val>q){q=val;t={x:X,y:Y,s,z,a:A,q}}
+    }
+    if(!t)continue;
+    for(const scale of [s*(1-step),s*(1+step)]){
+     const val=fit(z,t.x,t.y,scale,t.a,N);if(val>t.q){t.s=scale;t.q=val}
+    }
+    next.push(t)
+   }
+   active=[];
+   for(const t of next.sort(rank)){
+    if(active.some(p=>p.z===t.z&&Math.hypot(p.x-t.x,p.y-t.y)<t.s*step*1.6&&Math.abs(p.s-t.s)<t.s*.075&&Math.cos(p.a-t.a)>.99))continue;
+    active.push(t);if(active.length>=limit)break
+   }
+  }
+  if(!active.length)return;
+  for(const p of active)p.q=fit(p.z,p.x,p.y,p.s,p.a,n-480,480,true);
+  const best=active.sort(rank)[0],{x,y,z,s,a,q}=best;
+  const alt=active.find(t=>t.z!==z||Math.hypot(t.x-x,t.y-y)>s*.16);
+  if(q<(wide?.59:.53))return;
+  if(alt&&q-alt.q<(q>.79?.044:.069)){
+   const e=contrast(z,x,y,s,a,n-480,480);
+   if(!z.mask||q<.72||q-alt.q<.035||e<.5||e-contrast(alt.z,alt.x,alt.y,alt.s,alt.a,n-480,480)<.16)return
+  }
+  const side=[];
+  for(let i=0;i<8;i++)side.push(fit(z,x+s*.14*Math.cos(i*tau/8),y+s*.14*Math.sin(i*tau/8),s,a,n-480,480));
+  side.sort((a,b)=>b-a);
+  if(q-side[0]<.047||q-side[3]<.117)return;
+  if(warm&&Math.hypot(x-seed.x,y-seed.y)>Math.min(42,s*.32))return;
+  if(wide)return {map:z.map,layer:z.layer,x,y,s:s/R,kind:z.layer?'階層の輪郭':'ワープ周辺の地形'};
+  return {...best,method:'terrain926',isolated:true,confidence:Math.min(.88,.44+q*.60)}
+ }
+
+`],
+[73651263,73651263,`  const recovered926=local926(pic,w,h,c);
+  if(recovered926)return recovered926;
+`],
+[73651409,73651489,`  const v=query(pic,w,h,c);if(!v)return local?undefined:terrain926(pic,w,h,c,null,seed90)||rimSearch86(pic,w,h,c);
+`],
+[73659629,73659629,`  if(seq%2===0||v.featurePoor){
+   const hit926=terrain926(pic,w,h,c,null,seed90);if(hit926)return hit926
+  }
+`],
+[73667334,73667334,` if(map===2||map===37){
+  const match=terrain926(pic,w,h,{x:cx,y:cy,r:layer?125:250},{map,layer});
+  if(match)return match
+  if(layer){
+   const close=terrain926(pic,w,h,{x:cx,y:cy,r:83},{map,layer});
+   if(close)return close
+  }
+ }
+`],
+[73673123,73673328,` return {local926,terrain926,wide90:wide90,seed90(p){seed90=p},pad89,recover107,setGoals80(a){routeHints80=a||[]},search,rimSearch86,init,train,restore,correct,get totalKeys(){return totalKeys},reset,remember,lost,setDetail,
+`],
+[73700952,73701020,`   const p=spin.local926(pic,w,h,c)||spin.terrain926(pic,w,h,c,null,d.seed90)||spin.rimSearch86(pic,w,h,c)||spin.recover107(pic,w,h,c);
+`],
+[73702467,73702630,`   if(p&&p.method!=='terrain926'&&p.method!=='color107'&&p.method!=='relief107'&&p.method!=='terrain89'&&p.method!=='moon88'&&p.method!=='pair'&&p.method!=='rim86'&&!p.z.layer&&p.z.dx>1){
+`],
+[73742480,73742534,`   // Off-centre arrows are common when the warp description is open.
+   // Require the selection ring outside the old centre search window.
+   if(cx<76||cy<76||cx>w-76||cy>h-76)continue;
+   let ring=0;
+   for(let radius=13;radius<=34;radius+=2){
+    let bright=0;
+    for(let k=0;k<24;k++){
+     const angle=k*Math.PI/12;
+     const i=4*(Math.round(cx+radius*Math.cos(angle))+w*Math.round(cy+radius*Math.sin(angle)));
+     if(Math.min(a[i],a[i+1],a[i+2])>207&&Math.abs(a[i]-a[i+2])<40)bright++
+    }
+    ring=Math.max(ring,bright)
+   }
+   if(ring>=10||Math.hypot(cx-w/2,cy-h/2)<192)out.push({cx,cy,ring})
+`],
+[73742538,73742538,`  const marked=out.filter(v=>v.ring>=10);
+  if(marked.length===1)return marked[0];
+`]
+  ];
+  let from926=0;
+  const source926=[];
+  for(const [start,end,source] of deltas926){
+   source926.push(bundle.slice(from926,start),source);from926=end
+  }
+  source926.push(bundle.slice(from926));
+  const updated926=new Blob(source926,{type:'text/javascript'});
+  script(URL.createObjectURL(updated926),true,'sha384-SEPeNvGM4B0PCClTTGsOxKgYO+SGJCuHw9YJfZxpGbPwxqUgQpLVJJN2wrZgmbrk')
  }catch{script(src)}
 })();
 </script>
@@ -2233,7 +2546,7 @@ function makeSceneProbe(){
  // The unchanged v0.9.24 terrain bundle also writes the shell version on map changes.
  for(const el of [document.querySelector('title'),by('device81'),by('feedState')]){
    if(!el)continue;
-   const sync=()=>{if(el.textContent.includes('0.9.24'))el.textContent=el.textContent.replace('0.9.24','0.9.25')};
+   const sync=()=>{if(el.textContent.includes('0.9.24'))el.textContent=el.textContent.replace('0.9.24','0.9.26')};
    new MutationObserver(sync).observe(el,{childList:true});sync();
  }
  let enabled=true,frame=null,resume=null,session=null,watch=0,last='',n=0,held=false,automatic=false;
