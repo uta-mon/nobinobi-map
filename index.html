@@ -20,11 +20,12 @@ window.addEventListener('hashchange',cleanLegacyLink83);
   window.addEventListener('appinstalled',()=>{app.installed=true;app.prompt=null;app.refresh?.()})
  };
  app.listen();
- app.ready='serviceWorker' in navigator?navigator.serviceWorker.register('./sw.js?v=112',{scope:'./',updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).catch(()=>null):Promise.resolve(null);
+ app.desktop=location.hostname==='127.0.0.1'&&location.port==='48564';
+ app.ready=!app.desktop&&'serviceWorker' in navigator?navigator.serviceWorker.register('./sw.js?v=117',{scope:'./',updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).catch(()=>null):Promise.resolve(null);
 })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b3943"><title>テイワットナビゲーション 0.9.17 β ｜ 全域マップ</title>
+<meta name="theme-color" content="#e7f6f2"><title>テイワットナビゲーション 0.9.23 β ｜ 全域マップ</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0b3943;color:#143b43;font:14px/1.55 system-ui,"Hiragino Sans","Yu Gothic",sans-serif;overflow:hidden;--gold:#efc775;--paper:#fffdf6;--teal:#00695e;--line:#d9e1d9;--ink:#103942}
 button,select,a,input{font:inherit;color:inherit;touch-action:manipulation}button,select{cursor:pointer;font-weight:650;background:white;border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 14px}button:hover{filter:brightness(.96)}button:active{transform:scale(.98)}button:disabled{opacity:.42}button:focus-visible,select:focus-visible{outline:3px solid #eb9952}svg{height:22px;width:22px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.row{display:flex;align-items:center;gap:8px}.grow{flex:1;min-width:0}h1,h2,p{margin:0}h1{font-size:19px;letter-spacing:.045em}h2{font-size:17px}small,.small{font-size:12px;color:#537173}#app{display:flex;height:100vh;height:100dvh;padding-top:env(safe-area-inset-top)}aside{display:flex;flex-direction:column;width:354px;background:var(--paper);z-index:4;box-shadow:0 0 18px #002b3830}
@@ -824,8 +825,8 @@ body .nvPanel{padding:22px;background:var(--light);border:none;color:var(--navy)
 #atlas.wideNav #axButtons:is([data-fit=small],[data-fit=tight],[data-fit=split]){grid-template-columns:1fr}
 #airAside{position:absolute;pointer-events:none;bottom:48px;left:12px;max-width:min(360px,calc(100% - 110px));color:#163f45;background:#fffbea;box-shadow:0 4px 18px #05242b40;padding:12px 14px;border-radius:16px;z-index:4;font-size:14px;line-height:1.6}
 #turnInfo{overflow-wrap:anywhere}
-</style><link rel="apple-touch-icon" sizes="180x180" href="./airu98-180.png">
-<link rel="icon" type="image/png" sizes="180x180" href="./airu98-180.png">
+</style><link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="180x180" href="./apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="テイワットナビ"><style>html{background:#102f39}
 html.mobileUI,html.mobileUI body{width:100%;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;background:#102f39}
 .mobileUI{--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px)}
@@ -1021,7 +1022,7 @@ if(/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.plat
 #hunt73 #hint73{margin:5px 0;font-size:14px}
 #bookLinks button{min-width:130px}#ex73{font-size:13px}
 #planner #origin73{font-size:12px;margin:7px 0;color:#496e6a;line-height:1.5}
-</style><link rel="manifest" href="./map98.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><style>:root{--font91:"Noto Sans JP","Hiragino Sans","Yu Gothic UI","Meiryo",system-ui,sans-serif}
+</style><link rel="manifest" href="./manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><style>:root{--font91:"Noto Sans JP","Hiragino Sans","Yu Gothic UI","Meiryo",system-ui,sans-serif}
 html body,body :is(button,select,input,textarea,h1,h2,h3,b,.brand,#turnInfo,#switcher,#mapRail){font-family:var(--font91)!important;letter-spacing:normal}
 body #switcher{background:#102c38;box-shadow:0 2px 10px #071b2629;gap:5px;scrollbar-width:none}
 body #switcher button{border-radius:9px;font-weight:600;white-space:nowrap;flex-shrink:0;padding-inline:clamp(8px,1vw,17px)}
@@ -1231,6 +1232,43 @@ html.mobileUI.land93 body #atlas #axPane #axButtons #airGuide{margin-bottom:0!im
 html.mobileUI.land93:not(.mapWide93) body #atlas #axPane #axButtons{top:var(--ty)}
 html.mobileUI.land93 #atlas.wideNav #axPane #axButtons{max-height:calc(100% - var(--ty) - var(--by));overflow:auto}
 </style><style>html.mobileUI.land93.mapWide93 body #atlas.wideNav:not([hidden]){position:absolute;inset:0;width:100%;height:100%}
+</style><style>/* Daylight palette. The tracking worker reads the unchanged terrain assets. */
+html body,html.mobileUI body{background:#dcefe9}
+body #voyage{background:radial-gradient(ellipse at 50% 39%,#337d8b,#195362 58%,#133947)}
+html body #switcher,html.mobileUI.land93 body #switcher.open100{
+ background:linear-gradient(108deg,#fffdf6,#e5f6f1 60%,#d5eee8);color:#19454b;
+ box-shadow:0 1px 0 #13877a38,0 3px 14px #13484e21
+}
+body #switcher .brand{color:#144749}
+body #switcher .brand svg{color:#b06b09}
+body #switcher :is(#menu100,#mxMoney,#hubButton,#driveBtn,#miniNav,#full71,#navTools,#planOpen,#castToggle,#pause71){
+ color:#154649;background:#ffffff9e;border-color:#a9cec8
+}
+body #switcher :is(#mxMoney,#hubButton,#full71){background:transparent}
+body #switcher #castToggle,body #switcher #planOpen{color:white;background:#10776b;border-color:#10776b}
+body #switcher #castToggle[aria-pressed=true]{color:#fff;background:#a24142}
+body #switcher :is(#miniNav,#driveBtn,#menu100)[aria-pressed=true],body #switcher #pause71{background:#ffe3a7;color:#533609;border-color:#ebc576}
+body #switcher #pause71[aria-pressed=true]{background:#d0f2df;color:#105649;border-color:#8fcfb3}
+@media(hover:hover){body #switcher button:is(:hover,:focus-visible){box-shadow:inset 0 0 0 2px #338f83;filter:brightness(.96)}}
+html body #atlas #axPane,#pickMap102 .pWorld{background:linear-gradient(#366675,#234b5a)}
+html body #atlas #dock{background:linear-gradient(96deg,#e4f4ee,#fffdf6);box-shadow:0 -2px 12px #113c461f;color:#173f45;--mint:#066958;--edge:#badad4}
+#atlas #dock :is(#mxTools,#nvStrip,#mxProgress,#axDetail,#tourSummary,#tourAuto),#atlas #dock #axDetail b{color:#173f45}
+#atlas #dock #axDetail small,#atlas #dock #axDetail small:last-child{color:#476264}
+#atlas #dock #axDetail a{color:#00645b}
+#atlas #dock .ring svg{background:#f6fffb}
+#atlas #dock .ring{background:conic-gradient(#158b78 var(--fill,0%),#badfd8 0)}
+#atlas #dock .inlineNav button,#atlas #dock #axDetail #pointMore{background:#fffefa;color:#11484b;border-color:#a2c9c4}
+#atlas #dock .inlineNav button:disabled{opacity:.48}
+#atlas #dock #choosePins{color:#382903;background:#ffdd92;box-shadow:0 1px 3px #99834030}
+#atlas #dock #axDetail :is(#axMark,#axContinue,#planAdvance){background:#ffdd92;color:#3c2e13}
+#atlas #dock #axDetail :is(button:not(#axMark,#pointMore,#axContinue,#planAdvance,#choosePins)){background:#146a62;color:white}
+#atlas #turnInfo,#atlas #axNotice,#gps,#floatBar{background-color:#18535af7}
+#atlas #axButtons button,#atlas #mapRail>button,#atlas #mxSeg{box-shadow:0 2px 9px #12374130}
+#toolbox #voice117{color:#075d53;background:#e0f5ed;border-radius:10px;padding:9px 12px}
+#toolbox #sample117:not(:empty){display:block;margin:.5rem 0;color:#184343}
+#toolbox #win117{display:flex;align-items:center;justify-content:center;color:#0e615d;background:#e3f4ed;white-space:normal}
+html.mobileUI #toolbox #win117{display:none}
+#toolbox #win117[hidden],#toolbox #voice117[hidden]{display:none!important}
 </style></head>
 <body><style>
 </style><style>
@@ -1261,7 +1299,7 @@ html.mobileUI.land93 #atlas.wideNav #axPane #axButtons{max-height:calc(100% - va
 }
 @media(prefers-reduced-motion:reduce){#voyage *{animation:none!important}}
 </style>
-<div id="voyage"><div class="stage93"><div class="portrait93"><img src="./airu98-512.png" width="512" height="512" fetchpriority="high" alt="アイル">
+<div id="voyage"><div class="stage93"><div class="portrait93"><img src="./airu-512.png" width="512" height="512" fetchpriority="high" alt="アイル">
 <svg viewBox="0 0 256 256" aria-hidden="true">
 <circle cx="128" cy="128" r="124" fill="none" stroke="#5ccff4" stroke-opacity=".25"/>
 <circle cx="128" cy="128" r="119" fill="none" stroke="#83edff" stroke-opacity=".24" stroke-dasharray="1 8"/>
@@ -1561,7 +1599,7 @@ html.mobileUI.land93 #atlas.wideNav #axPane #axButtons{max-height:calc(100% - va
 <div class="line80"><button id="share102">ルートをシェア</button><button id="copyLink102">リンクをコピー</button></div>
 <input id="link102" hidden readonly aria-label="共有リンク">
 <div class="line80"><button id="store80">保存</button><button id="export80">JSON出力</button><button id="import80">読込</button><button id="delete80">削除</button></div>
-<details id="phone112"><summary>スマホ単体ナビ用（試作版）</summary><a class="androidGuide" href="./android/#route" target="_blank" rel="noopener noreferrer">Android版でこのルートを使うには ↗</a><small>専用アプリ向け。選んだ順に最大96地点の照合データをこの端末に保存します。ワープは地点として追加してください。個人用です。</small><div class="line80"><button type="button" id="pack112">端末用ファイルを作成</button></div></details><input type="file" id="file80" accept=".json,application/json" hidden>
+<details id="phone112"><summary>スマホ単体ナビ用（試作版）</summary><a class="androidGuide" href="https://uta-mon.github.io/nobinobi-map/android/#route" target="_blank" rel="noopener noreferrer">Android版でこのルートを使うには ↗</a><small>専用アプリ向け。選んだ順に最大96地点の照合データをこの端末に保存します。ワープは地点として追加してください。個人用です。</small><div class="line80"><button type="button" id="pack112">端末用ファイルを作成</button></div></details><input type="file" id="file80" accept=".json,application/json" hidden>
 <small>共有リンクと通常のJSON出力にはルート名と訪問順だけを含みます。保存先はこの端末のアカウント・ワールド別です。案内時は記録済みの地点を飛ばします。ワープは周回ごとの経由地です。</small>
 <p id="info80" role="status"></p><footer><button id="play80">この順番で案内</button></footer>
 </dialog>
@@ -1660,7 +1698,7 @@ html.mobileUI.land93 #atlas.wideNav #axPane #axButtons{max-height:calc(100% - va
 </dialog>
 <dialog class="nvPanel" id="terrainTerms" aria-labelledby="termsTitle">
 <header><h2 id="termsTitle">利用規約・データの扱い</h2><button data-exit aria-label="閉じる">×</button></header>
-<small>テイワットナビゲーション 0.9.17 β ｜ 地形学習・共有に関する規約</small>
+<small>テイワットナビゲーション 0.9.23 β ｜ 地形学習・共有に関する規約</small>
 <h3>非公式の探索補助ツール</h3><p>この地図はどなたでも開けます。回収履歴やマイルートはブラウザ内に保存され、公開URLを共有しても相手には送られません。原神の地図・画像の権利は各権利者に帰属します。© HoYoverse</p>
 <p>ゲームの画面共有はご本人が開始してください。アプリは端末内で映像を解析し、ゲームを操作しません。判定には誤りがあります。ゲームの規約への適合を保証するものではありません。ゲームの地図、画像などの権利は各権利者に帰属します。</p>
 <h3>自動記録（試験）</h3>
@@ -1759,10 +1797,10 @@ a.androidGuide:focus-visible{outline:3px solid #147caf;outline-offset:2px}
 </style>
 <dialog id="pwa81" class="nvPanel">
 <header><h2 class="grow">Web版とオフライン</h2><button data-exit aria-label="閉じる">×</button></header>
-<div class="badge81"><img src="./airu98-192.png" alt="アイル"><div><b>テイワットナビゲーション</b><small id="device81">v0.9.17 β</small></div></div>
+<div class="badge81"><img src="./airu-192.png" alt="アイル"><div><b>テイワットナビゲーション</b><small id="device81">v0.9.23 β</small></div></div>
 <section>
 <p id="how81"></p>
-<a class="androidGuide" href="./android/" target="_blank" rel="noopener noreferrer">Androidで原神のプレイ中に案内を受ける ↗</a>
+<a class="androidGuide" href="https://uta-mon.github.io/nobinobi-map/android/" target="_blank" rel="noopener noreferrer">Androidで原神のプレイ中に案内を受ける ↗</a>
 <button id="install81" hidden>アプリをインストール</button>
 <small>PCではいつもと同じブラウザ・同じプロファイルで追加すると、回収記録を引き継げます。端末間での自動同期はありません。</small>
 </section>
@@ -1780,11 +1818,11 @@ a.androidGuide:focus-visible{outline:3px solid #147caf;outline-offset:2px}
 </dialog>
 <dialog class="nvPanel" id="toolbox"><header><h2>設定</h2><button data-exit aria-label="閉じる">×</button></header>
 <h3>アカウントと保存</h3><button class="menuItem" id="loadMode101" hidden></button><button class="menuItem" id="add81">Web版のインストール・オフライン　›</button>
-<a class="menuItem androidGuide" id="androidHelp" href="./android/" target="_blank" rel="noopener noreferrer" aria-label="Android版の使い方（新しいタブで開く）"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="1.5" width="14" height="21" rx="3"/><path d="M10.5 19.3h3"/></svg>Android版の使い方<span aria-hidden="true">↗</span></a>
+<a class="menuItem androidGuide" id="win117" href="https://uta-mon.github.io/nobinobi-map/windows/Teyvat-Windows-0923.zip" rel="noreferrer">Windows版 β をダウンロード（ZIP・未署名）</a><a class="menuItem androidGuide" id="androidHelp" href="https://uta-mon.github.io/nobinobi-map/android/" target="_blank" rel="noopener noreferrer" aria-label="Android版の使い方（新しいタブで開く）"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="1.5" width="14" height="21" rx="3"/><path d="M10.5 19.3h3"/></svg>Android版の使い方<span aria-hidden="true">↗</span></a>
 <button class="menuItem" id="ledger">アカウント・バックアップ <svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="m8 6 6 6-6 6"/></svg></button>
 <button class="menuItem" id="rSettings">聖遺物の回収設定 <svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="m8 6 6 6-6 6"/></svg></button>
 <h3>現在地と記録</h3><button class="menuItem" id="learnMenu">地形学習と共有　›</button><small>追従時の地形をこの端末に保存します。設定から停止・消去できます。</small>
-<label class="nvCheck"><input type="checkbox" id="airChat">アイルの雑談（音声オンで90秒間動きがないとき）</label><label>次の地点の案内 β<select id="navCue"><option value="off">オフ</option><option value="text">地図上に通知</option><option value="speech">地図 ＋ アイルの声</option><option value="chibi">地図 ＋ 日本語合成（chibi・mio）</option><option value="device">地図 ＋ 端末の読み上げ</option></select></label>
+<label class="nvCheck"><input type="checkbox" id="airChat">アイルの雑談（音声オンで90秒間動きがないとき）</label><button hidden type="button" id="voice117" class="menuItem">アイルの新しい声を試聴</button><small id="sample117" aria-live="polite"></small><label>次の地点の案内 β<select id="navCue"><option value="off">オフ</option><option value="text">地図上に通知</option><option value="speech">地図 ＋ アイルの声</option><option value="chibi">地図 ＋ 日本語合成（chibi・mio）</option><option value="device">地図 ＋ 端末の読み上げ</option></select></label>
 <small>現在地を照合できたとき、北を基準に方角を案内します。距離は選択中のピンまでの水平距離です。ゲームの任務や高低差は含みません。日本語合成は chibi-runtime を使用します。初回は約11 MBの読込後に端末で合成します。アイルの録音とは別の音声です。</small>
 <label>追従範囲<select id="axScan" aria-label="追従範囲"><option value="auto">全マップ自動 β</option><option value="map">このマップ内</option><option value="pin">表示階層に固定</option></select></label>
 <small>別マップへの移動を自動で検出するには「全マップ自動 β」を選びます。</small>
@@ -1803,7 +1841,7 @@ a.androidGuide:focus-visible{outline:3px solid #147caf;outline-offset:2px}
 <button class="menuItem" id="rewardOpen">獲得認識 β <svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="m8 6 6 6-6 6"/></svg></button>
 <h3>討伐記録</h3><small id="huntTotal"></small>
 <div class="nvChoice"><button id="mExport">全マップのモラ一覧をCSVで保存</button><button id="mReset">テイワットの討伐チェックをリセット（従来の109地点）</button></div>
-<button id="termsMenu" class="menuItem" data-terms>利用規約・データの扱い　›</button><div class="version">テイワットナビゲーション　0.9.17 β</div></dialog>
+<button id="termsMenu" class="menuItem" data-terms>利用規約・データの扱い　›</button><div class="version">テイワットナビゲーション　0.9.23 β</div></dialog>
 <dialog id="treasure99" class="nvPanel hunt99" aria-labelledby="title99">
 <header><h2 id="title99">宝箱と探索アイテム</h2><button data-exit aria-label="閉じる">×</button></header>
 <div id="kinds99"></div>
@@ -1967,7 +2005,7 @@ a.androidGuide:focus-visible{outline:3px solid #147caf;outline-offset:2px}
 </details>
 </dialog>
 <dialog id="journal" aria-labelledby="jtitle">
-<div class="jhead"><div><div class="cap">テイワットナビゲーション　/　開発版 0.9.17 β</div><h2 id="jtitle">アカウント・バックアップ</h2></div><button id="jclose" aria-label="記録を閉じる">×</button></div>
+<div class="jhead"><div><div class="cap">テイワットナビゲーション　/　開発版 0.9.23 β</div><h2 id="jtitle">アカウント・バックアップ</h2></div><button id="jclose" aria-label="記録を閉じる">×</button></div>
 <div class="jbody">
 <div class="pair">
 <label>アカウント<span><select id="accountPick"></select><button id="accountNew" aria-label="アカウント追加">＋</button></span></label>
@@ -2014,11 +2052,15 @@ function progress98(value){
  if(bar&&label&&value>bar.value){bar.value=value;label.textContent=value+'%'}
 }
 (async()=>{
- const desktop='./teyvat-091.js?v=20',liteFile='./mobile-098a.js?v=12';
+ if(window.navApp81.desktop){
+ document.getElementById('win117').hidden=true;
+ document.querySelector('#navCue option[value="chibi"]').disabled=true
+ }
+ const desktop='./teyvat-091.js?v=21',liteFile='./mobile-098a.js?v=13';
  const options101=new URLSearchParams(location.search);
  const mobile101=document.documentElement.classList.contains('mobileUI');
  const full101=options101.get('load')==='full';
- let lite101=mobile101&&!full101&&location.protocol!=='file:';
+ let lite101=!window.navApp81.desktop&&mobile101&&!full101&&location.protocol!=='file:';
  let stored101=false;
  if(lite101&&'caches' in window)try{
   const key='teyvat-navi-081-offline';
@@ -2047,7 +2089,7 @@ function progress98(value){
    document.getElementById('pwa81').querySelector('#note81').before(Object.assign(document.createElement('small'),{textContent:'オフライン用には標準版をダウンロードします（約54 MB）。次回から保存済みの地図を優先します。'}))
   }
  }
- const src=lite101?liteFile:desktop,integrity=lite101?'sha384-uFNiFmh8VENQc617dgFkl/SYHDvp1wCALTMTOHHx0ksWTbms+a1+jxdQFG+XVkV+':'sha384-Ufo49u+UNPYk+SXQIn8wjkTpwfn7Tu19gkYsY8WZV0LReXkN2MuH43UTC89DQTPs',bytes=lite101?10045111:73591687;
+ const src=lite101?liteFile:desktop,integrity=lite101?'sha384-Ox3VGVFtePyz1FzGnTu5F7CBSHMktkzup664A90Gehz33YqU8kMAxIwBEBoKEDPc':'sha384-lVddYNcdi9jLywR4cwI04Hf7WglrLqSYCBvheTs3Mf1MIKdt/26yGD5sdoaq7SFR',bytes=lite101?10046695:73786222;
 
  function script(url,local=false){
   const app=document.createElement('script');

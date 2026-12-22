@@ -106,7 +106,7 @@ footer .wrap{display:flex;gap:15px;justify-content:space-between;align-items:cen
 </svg>
 <div class="wrap">
 <div>
-<p class="eyebrow"><b>試作版 0.1 α</b>Android 10 以降・ARM64</p>
+<p class="eyebrow"><b>試作版 0.9.23 α</b>Android 10 以降・ARM64</p>
 <h1>Android版の使い方</h1>
 <p class="lead">原神を遊びながら、次の目的地までの方角と距離を通知で確認できます。準備から案内までスマホ1台で完結します。</p>
 <div class="actions"><a href="#download" class="btn">ダウンロードへ ↓</a><a href="#faq">困ったときは</a></div>
@@ -121,9 +121,9 @@ footer .wrap{display:flex;gap:15px;justify-content:space-between;align-items:cen
 </div></div>
 <div class="wrap">
 <aside id="download" class="status">
-<strong>Android 試作版 0.1 α</strong>
+<strong>Android 試作版 0.9.23 α</strong>
 <p>Android 10 以降の64ビット ARM 端末が対象です。開発用署名の試作版で、Google Play の審査は受けていません。実機での動作は未確認です。インストールとご利用は<b>自己責任</b>でお願いします。</p>
-<a id="apk" class="get-apk" href="./Teyvat-Android-alpha.apk" download="Teyvat-Android-alpha.apk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>APKをダウンロード <small>約82 KB</small></a>
+<a id="apk" class="get-apk" href="./Teyvat-Android-alpha.apk?v=923" download="Teyvat-Android-alpha.apk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>APKをダウンロード <small>約144 KB</small></a>
 </aside>
 <nav class="links" aria-label="使い方の目次">
 <a href="#install"><span>01</span>インストール</a>
@@ -142,7 +142,7 @@ footer .wrap{display:flex;gap:15px;justify-content:space-between;align-items:cen
 <li>「インストール」を押します。完了後、変更したインストール許可をオフに戻してください。</li>
 </ol>
 <p class="hint">入手元を確認できるファイルだけを使いましょう。Play プロテクトなどがインストールをブロックした場合は、保護を有効にしたまま中止してください。</p>
-<details><summary>試作APKの照合情報</summary><p>ファイルサイズ　82,463 バイト<br>SHA-256<br><code>b554058d047636b2cd0860823d28221dae422e054c3cae367a45eb8f4ae39817</code></p></details>
+<details><summary>試作APKの照合情報</summary><p>ファイルサイズ　144,092 バイト<br>SHA-256<br><code>fd90bfc992bf90737bb48295a500d2019ee88e5e02cea61cecdd0f084fa4e710</code></p></details>
 </li>
 <li id="route">
 <h2>Web版でルートを作る</h2>
@@ -157,6 +157,9 @@ footer .wrap{display:flex;gap:15px;justify-content:space-between;align-items:cen
 <li id="calibrate">
 <h2>アプリで読み込んで調整する</h2>
 <p>「テイワット 案内α」を開き、<strong>「ファイルを選ぶ」</strong>で <code>Teyvat-Phone.json</code> を指定します。画面に地点数が出たら読み込み完了です。</p>
+<p>「未検出時にミニマップの範囲を自動調整」は初期状態でオンです。指定した範囲で見つからないときに、別の表示倍率を順に試します。安定しないときはオフにし、画像で手動調整してください。</p>
+<p>「アイルの声で開始・次の地点・完了を通知」は初期状態でオフです。必要な方は案内を始める前にオンにしてください。音量は端末のメディア音量で調整できます。</p>
+<p>音声提供　VOICEVOX Nemo 女声2</p>
 <p>ミニマップの位置が合わないときは、原神を横画面で開き、スクリーンショットを撮ります。アプリで<strong>「スクリーンショットで調整」</strong>を押し、画像内のミニマップの中心をタップ。半径を調整して<strong>「円を更新」</strong>を押し、円を外周に合わせます。</p>
 </li>
 <li id="start">

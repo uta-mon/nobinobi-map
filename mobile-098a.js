@@ -236,7 +236,7 @@ function near70(map,layer,x,y){
   pinGrid70.set(key,grid)
  }
  const points=[],a=Math.floor(x/64),b=Math.floor(y/64);
- for(let i=a-1;i<=a+1;i++)for(let j=b-1;j<=b+1;j++)for(const q of grid.get(i+','+j)||[])if(Math.hypot(q.x-x,q.y-y)<60)points.push(q);
+ const reach=Math.ceil(60/ratio70(map)/64);for(let i=a-reach;i<=a+reach;i++)for(let j=b-reach;j<=b+reach;j++)for(const q of grid.get(i+','+j)||[])if(Math.hypot(q.x-x,q.y-y)*ratio70(map)<60)points.push(q);
  return points.sort((p,q)=>Math.hypot(p.x-x,p.y-y)-Math.hypot(q.x-x,q.y-y))
 }
 function words70(nearby){
@@ -372,7 +372,7 @@ function createRewards(){
   const m=loot||!!n.battle||n.iconXP,key=loot?'drop:'+names.join('|'):m?'battle':n.item||n.art;
   if(!key||!loot&&(m&&(n.item||n.art)||n.item&&n.art)){pass=null;inform(n.label+' ・ 判定を保留');return}
   const strength=loot?names.every(w=>n.strongDrops.includes(w)):m?n.strongM:n.item?n.strongItem:n.strongA;
-  if(!pass||pass.map!==meta.map||pass.layer!==meta.layer||pass.key!==key||meta.t-pass.t>1200||Math.hypot(pass.x-meta.x,pass.y-meta.y)>(m?20:8)){
+  if(!pass||pass.map!==meta.map||pass.layer!==meta.layer||pass.key!==key||meta.t-pass.t>1200||(Math.hypot(pass.x-meta.x,pass.y-meta.y)*ratio70(meta.map))>(m?20:8)){
    pass={...meta,key,strength,m,names};return
   }
   const first=pass;armed=false;pass=null;
@@ -381,21 +381,21 @@ function createRewards(){
   if(equipment84)processed.add('art:'+n.art);
   for(const name of names)processed.add(name);
   const near=first.nearby.filter(p=>m?p.kind==='m'&&(!loot||dropTable[p.dropAlias||p.name]?.some(w=>names.includes(w))):n.item?['i','o'].includes(p.kind)&&p.name===key:p.kind==='a')
-    .map(p=>({p,d:Math.hypot(p.x-first.x,p.y-first.y)})).filter(e=>e.d<=(m?55:16)).sort((a,b)=>a.d-b.d);
+    .map(p=>({p,d:(Math.hypot(p.x-first.x,p.y-first.y)*ratio70(meta.map))})).filter(e=>e.d<=(m?55:16)).sort((a,b)=>a.d-b.d);
   let list=near.map(e=>e.p).filter(p=>HistoryPlus.isOpen(p));
   if(!list.length){inform(n.label+' ・ 近くに未記録の対象がありません');return}
   const p=list[0],job={seq,m,list,label:n.label,at:first.at,owner:Journal.scope()};
-  const consistent84=first.owner===meta.owner&&Math.hypot(first.x-meta.x,first.y-meta.y)<=(m?12:6)&&meta.t-first.t<=850;
+  const consistent84=first.owner===meta.owner&&(Math.hypot(first.x-meta.x,first.y-meta.y)*ratio70(meta.map))<=(m?12:6)&&meta.t-first.t<=850;
   const clear=strength&&first.strength&&first.owner===meta.owner&&meta.t-first.t>=120&&Math.min(meta.confidence,first.confidence)>=(consistent84?.775:.82)&&!playerPosition.verifying;
-  if(mode.value==='auto'&&n.art&&!m&&clear&&near[0].d<=9&&Math.hypot(p.x-meta.x,p.y-meta.y)<=11&&worldUI.bottleHit(near,first.at))return;
+  if(mode.value==='auto'&&n.art&&!m&&clear&&near[0].d<=9&&(Math.hypot(p.x-meta.x,p.y-meta.y)*ratio70(meta.map))<=11&&worldUI.bottleHit(near,first.at))return;
   if(mode.value==='auto'&&clear){
    const chosen84=worldUI.selected();
    const focused84=consistent84&&chosen84===p&&near[0]?.p===p&&near[0].d<=(m?16:10)&&
-    (near.length===1||near[1].d-near[0].d>=(m?6:3))&&Math.hypot(p.x-meta.x,p.y-meta.y)<=(m?18:12);
-   const match80=!m&&n.item&&near.length>1&&near[0].p===worldUI.selected()&&near[0].d<=4&&near[1].d>=12&&Math.min(first.confidence,meta.confidence)>=.92&&Math.hypot(near[0].p.x-meta.x,near[0].p.y-meta.y)<=4;
+    (near.length===1||near[1].d-near[0].d>=(m?6:3))&&(Math.hypot(p.x-meta.x,p.y-meta.y)*ratio70(meta.map))<=(m?18:12);
+   const match80=!m&&n.item&&near.length>1&&near[0].p===worldUI.selected()&&near[0].d<=4&&near[1].d>=12&&Math.min(first.confidence,meta.confidence)>=.92&&(Math.hypot(near[0].p.x-meta.x,near[0].p.y-meta.y)*ratio70(meta.map))<=4;
    const targets=m?mora.targets():null;
    const eligible=list.filter(q=>{
-    if(q.uncertain||!meta.nearby.some(k=>k.key===q.key)||Math.hypot(q.x-first.x,q.y-first.y)>(m?28:focused84?10:9)||Math.hypot(q.x-meta.x,q.y-meta.y)>(m?30:focused84?12:11))return false;
+    if(q.uncertain||!meta.nearby.some(k=>k.key===q.key)||(Math.hypot(q.x-first.x,q.y-first.y)*ratio70(meta.map))>(m?28:focused84?10:9)||(Math.hypot(q.x-meta.x,q.y-meta.y)*ratio70(meta.map))>(m?30:focused84?12:11))return false;
     if(!loot&&((near.length!==1&&!((match80||focused84)&&near[0].p===q))||jobs.some(j=>j.list.some(r=>r.key===q.key))))return false;
     if(!m)return true;
     const enemy=q.oldM?targets.find(t=>t.id===q.id):Isles.meta(q);
@@ -431,6 +431,10 @@ function createRewards(){
  }
  function signature(n){return n.drops.length?n.drops.join('・'):n.item||n.art||(n.battle||n.iconXP?'経験値':'')}
  function defer(n,meta){
+  if(n.items?.length>1&&!n.drops.length&&!n.art&&!n.battle&&!n.iconXP){
+   for(const item of new Set(n.items))defer({...n,item,items:[item],strongItem:n.strongItems.includes(item),label:item},meta);
+   return
+  }
   const key=signature(n);
   if(!n.header||!key||meta.seq!==seq||meta.owner!==Journal.scope()||mode.value==='off'||panel.open)return;
   expireWait();
@@ -442,10 +446,10 @@ function createRewards(){
    waiting.push({key,n,meta,count:1,until:meta.t+12000,last:meta.t});
    expireWait()
   }else if(meta.t>e.last+90){
-   if(meta.t-e.last>1550){e.count=1;e.meta=meta;e.n=n}
+   if(meta.t-e.last>1550||e.meta.owner!==meta.owner||e.meta.origin?.map_id!==meta.origin?.map_id||e.meta.origin?.layer_id!==meta.origin?.layer_id){e.count=1;e.meta=meta;e.n=n}
    else {
     e.count++;
-    e.n={...e.n,strongA:e.n.strongA&&n.strongA,strongDrops:e.n.strongDrops.filter(k=>n.strongDrops.includes(k))}
+    e.n={...e.n,strongA:e.n.strongA&&n.strongA,strongItem:e.n.strongItem&&n.strongItem,strongDrops:e.n.strongDrops.filter(k=>n.strongDrops.includes(k))}
    }
    e.last=meta.t
   }
@@ -474,18 +478,18 @@ function createRewards(){
   let added=false;
   waiting=waiting.filter(e=>{
    const {meta,n,key}=e,old=meta.origin;
-   if(meta.seq!==seq||old&&(old.map_id!==pos.map_id||old.layer_id!==pos.layer_id||Math.hypot(pos.x-old.x,pos.y-old.y)>65))return false;
+   if(meta.seq!==seq||meta.owner!==Journal.scope()||old&&(old.map_id!==pos.map_id||old.layer_id!==pos.layer_id||(Math.hypot(pos.x-old.x,pos.y-old.y)*ratio70(pos.map_id))>65))return false;
    if(e.count<2)return true;
    const loot=n.drops.length>0,m=!!(loot||n.battle||n.iconXP);
    if(m&&!loot&&(n.item||n.art)||!m&&n.item&&n.art)return false;
-   const list=nearby.filter(p=>HistoryPlus.isOpen(p)&&Math.hypot(p.x-pos.x,p.y-pos.y)<=(m?35:13)&&
+   const list=nearby.filter(p=>HistoryPlus.isOpen(p)&&(Math.hypot(p.x-pos.x,p.y-pos.y)*ratio70(pos.map_id))<=(m?35:13)&&
     (m?p.kind==='m'&&(!loot||dropTable[p.dropAlias||p.name]?.some(w=>n.drops.includes(w))):n.item?['i','o'].includes(p.kind)&&p.name===n.item:p.kind==='a'));
    if(!list.length||jobs.length>=20||jobs.some(j=>j.list.some(q=>list.includes(q))))return false;
-   const snap=old&&performance.now()-old.at<=1800&&old.confidence>=.8&&!old.verifying&&Math.hypot(pos.x-old.x,pos.y-old.y)<=(m?9:5);
+   const snap=old&&performance.now()-old.at<=1800&&old.confidence>=.8&&!old.verifying&&(Math.hypot(pos.x-old.x,pos.y-old.y)*ratio70(pos.map_id))<=(m?9:5);
    const clear84=snap&&e.count>=2&&meta.origin&&meta.t-meta.origin.at<=850&&e.last-meta.t>=120&&
-      (loot?n.drops.every(w=>n.strongDrops.includes(w)):!m&&n.strongA&&!!n.art);
+      (loot?n.drops.every(w=>n.strongDrops.includes(w)):!m&&(n.strongA&&!!n.art||n.strongItem&&!!n.item&&nearby.filter(p=>p.name===n.item&&Math.hypot(p.x-pos.x,p.y-pos.y)*ratio70(pos.map_id)<=16).length===1));
    if(mode.value==='auto'&&clear84&&Journal.writable()){
-    const exact=list.filter(p=>!p.uncertain&&!p.once&&Math.hypot(p.x-pos.x,p.y-pos.y)<=(loot?23:8)&&Math.hypot(p.x-old.x,p.y-old.y)<=(loot?23:8));
+    const exact=list.filter(p=>!p.uncertain&&!p.once&&(Math.hypot(p.x-pos.x,p.y-pos.y)*ratio70(pos.map_id))<=(loot?23:8)&&(Math.hypot(p.x-old.x,p.y-old.y)*ratio70(pos.map_id))<=(loot?23:8));
     const selected=exact.filter(p=>{
      if(!loot)return list.length===1;
      const enemy=p.oldM?mora.targets().find(t=>t.id===p.id):Isles.meta(p);
@@ -505,7 +509,7 @@ function createRewards(){
  function dispatch(n,meta){
   if(!meta||meta.seq!==seq||meta.owner!==Journal.scope())return;
   const pos=playerPosition,key=signature(n),now=performance.now();
-  if(meta.recent!==recent||!pos||pos.stale||pos.verifying||pos.map_id!==meta.map||pos.layer_id!==meta.layer||
+  if(mapGate.blocked||meta.recent!==recent||!pos||pos.stale||pos.verifying||pos.map_id!==meta.map||pos.layer_id!==meta.layer||
      Math.hypot(pos.x-meta.x,pos.y-meta.y)>28||now-meta.t>1500||now-pos.at>900){defer(n,meta);return}
   if(!n.header){if(++clean>=2)caution=false}else clean=0;
   if(key&&(caution||(cool.get(key)||0)>now||waiting.some(e=>e.key===key))){
@@ -521,7 +525,7 @@ function createRewards(){
   if(!n.header||n.drops.length||n.art||n.battle||n.iconXP||!n.items.length){
    line70.clear();dispatch(n,meta);return
   }
-  if(!playerPosition||playerPosition.verifying||playerPosition.stale||meta.map!==playerPosition.map_id||meta.layer!==playerPosition.layer_id||
+  if(mapGate.blocked||!playerPosition||playerPosition.verifying||playerPosition.stale||meta.map!==playerPosition.map_id||meta.layer!==playerPosition.layer_id||
      meta.recent!==recent||performance.now()-meta.t>1500||performance.now()-playerPosition.at>900||Math.hypot(playerPosition.x-meta.x,playerPosition.y-meta.y)>28||caution||waiting.length){
    line70.clear();dispatch(n,meta);return
   }
@@ -533,8 +537,8 @@ function createRewards(){
    if(prior?.done)continue;
    pass=prior?.pass||null;
    const blocked=!armed;
-   if(blocked&&!prior)continue;
-   if(prior)armed=true;
+   if(blocked&&!prior&&!Array.from(line70.values()).some(e=>e.done))continue;
+   if(prior||blocked)armed=true;
    const savedTime=lastEvent;
    if(prior?.pass)lastEvent=0;
    dispatch({...n,item,items:[item],strongItem:n.strongItems.includes(item),label:item},meta);
@@ -978,7 +982,7 @@ const Enemy104=(()=>{
 
 const HistoryPlus=(()=>{
  WorldData.pins.push(...[[2,95658,741,233.50026818478364,-676.999514415611,"m",1,[],0,"チャルデリック",150],[2,93364,741,-10481.771000722061,-3808.0013353570707,"m",13,[],0,"故郷を偲ぶ孤独の狼",400],[2,93363,741,-10201.652731233266,-3422.500971168779,"m",13,[],0,"ハイジェード",300],[2,89160,741,-10645,-938,"m",13,[252],0,"ラスコルニコフ",300],[2,89159,741,-11278,419.5,"m",13,[243],0,"カニ皇帝",null],[37,96413,741,-34.359553483386435,-668.2338543190524,"m",14,[],0,"マハーヴァスデーヴァヤプトラ太子",420],[40,99930,741,4594.25,877,"m",15,[],0,"プリズムスライム",420],[40,99929,741,4769,-217.75,"m",15,[305],0,"ムーシュ＝テヒル",600],[2,83013,647,-10668.75,5427.5,"m",11,[],0,"レジ（試練入口）",null],[2,83012,647,-10512.75,5106.75,"m",11,[],0,"トゥプの繁栄（試練入口）",null],[2,78780,647,-10661,3602,"m",11,[],0,"トゥパヨの協力（試練入口）",null],[2,78779,647,-10036.75,4252.75,"m",11,[],0,"ポタポの応援（試練入口）",null],[2,78778,647,-10666,4151.5,"m",11,[],0,"墜落せし晨星の霊（試練入口）",null],[2,78777,647,-10065.75,3483.875,"m",11,[],0,"鉄髭（試練入口）",null],[2,74425,647,-9340,4652,"m",11,[],0,"神骨の蛇姫（試練入口）",null],[2,74424,647,-8796,4506.75,"m",11,[],0,"シェマリの陰（試練入口）",null],[2,74423,647,-8540,4488.75,"m",11,[],0,"アンデッド（試練入口）",null],[2,74422,647,-8584.75,4176.25,"m",11,[180],0,"アトラトの祝福（試練入口）",null],[2,74421,647,-9115.5,3847.25,"m",11,[],0,"トゥラカルワスクアウィトゥル（試練入口）",null],[2,74420,647,-9662.5,3620.5,"m",11,[],0,"イチカウイピリの庇護（試練入口）",null]]);
- WorldData.tags[154]='秘境';
+ WorldData.tags[154]='秘境';WorldData.tags[647]??='夜魂の試練（入口）';
  WorldData.pins.push(...[[2,100707,154,-7670.5,-6728.248933008186,"w",16,[],0,"秘境",null],[2,100706,154,-8217.250102088716,-6591.497225821284,"w",16,[],0,"秘境",null],[2,100705,154,-7637.500204177431,-6058.501280390177,"w",16,[],0,"秘境",null],[2,98500,154,-790.7499955075837,-926.4999351714132,"w",1,[],0,"秘境",null],[2,98499,154,-3666.1092783089916,2105.116702893185,"w",4,[],0,"秘境",null],[2,92860,154,-10272.5,-4066.5,"w",13,[],0,"秘境",null],[2,92859,154,-10789.125,-3619.375,"w",13,[],0,"秘境",null],[2,88123,154,-10126,-829,"w",13,[],0,"秘境",null],[2,88122,154,-10718,497,"w",13,[],0,"秘境",null],[2,88121,154,-11568.5,381.75,"w",13,[],0,"秘境",null],[2,85351,154,861.0219911521126,599.9847013775225,"w",1,[],0,"秘境",null],[2,82577,154,-11294.999653622523,5713.25,"w",11,[],0,"秘境",null],[2,81383,154,-10227,4266.5,"w",11,[],0,"秘境",null],[2,73161,154,-8924.377426678206,4197.244504625323,"w",11,[],0,"秘境",null],[2,73160,154,-9787.626584081607,4744.245441336916,"w",11,[],0,"秘境",null],[2,73159,154,-8543.753201867077,4187.745816021552,"w",11,[],0,"秘境",null],[2,68347,154,-5691.5,-1862.5,"w",8,[],0,"秘境",null],[2,68346,154,-4953.7518704383765,1037.501682974791,"w",8,[],0,"秘境",null],[2,63738,154,-4700.083343505859,-143.93532018148562,"w",8,[],0,"秘境",null],[2,56792,154,-4781.25,-727.375,"w",8,[78],0,"秘境",null],[2,50067,154,-4938.75,-653,"w",8,[78],0,"秘境",null],[2,50057,154,-5448.75,-1626.25,"w",8,[],0,"秘境",null],[2,50034,154,-5477.25,476.5,"w",8,[],0,"秘境",null],[2,46534,154,-6498.75,2527.75,"w",4,[23],0,"秘境",null],[2,46533,154,-6799,2395.25,"w",4,[],0,"秘境",null],[2,46532,154,-6280.5,1932.75,"w",4,[],0,"秘境",null],[2,46531,154,-6893.5,1396,"w",4,[],0,"秘境",null],[2,41818,154,-5167.25,3065,"w",4,[13],0,"秘境",null],[2,41817,154,-5742,2719,"w",4,[],0,"秘境",null],[2,41694,154,-5042.7378102542325,3731.683398785568,"w",4,[],0,"秘境",null],[2,41009,154,-3292.5,2843.2520911280017,"w",4,[],0,"秘境",null],[2,36705,154,-6028.5,4577.5,"w",4,[60],0,"秘境",null],[2,36704,154,-6411,4152.5,"w",4,[],0,"秘境",null],[2,36703,154,-5166.75,4359,"w",4,[1],0,"秘境",null],[2,28757,154,-4220,4071.25,"w",4,[],0,"秘境",null],[2,28756,154,-3980,4161.5,"w",4,[36],0,"秘境",null],[2,28755,154,-3716.25,3777.75,"w",4,[],0,"秘境",null],[2,28754,154,-4094.25,3145.25,"w",4,[108],0,"秘境",null],[2,28753,154,-3759,2419.75,"w",4,[],0,"秘境",null],[2,28752,154,-2955.25,2887,"w",4,[],0,"秘境",null],[2,28751,154,-2936.5,1844.5,"w",4,[],0,"秘境",null],[2,24907,154,-2646.6241067408714,2798.381964769672,"w",2,[],0,"秘境",null],[2,24906,154,3653.5,4803.5,"w",3,[],0,"秘境",null],[2,20369,154,3466.75,6617.5,"w",3,[67],0,"秘境",null],[2,18667,154,1796.5,7294.000030517578,"w",3,[],0,"秘境",null],[2,18048,154,-2511,1701,"w",2,[],0,"秘境",null],[2,17223,154,3815.5,5677.000030517578,"w",3,[],0,"秘境",null],[2,15949,154,380.5,5935,"w",3,[70],0,"秘境",null],[2,12794,154,1482.25,6320,"w",3,[],0,"秘境",null],[2,12791,154,1628.5,6093,"w",3,[],0,"秘境",null],[2,12788,154,2477,6202.5,"w",3,[],0,"秘境",null],[2,12784,154,3185.25,5531,"w",3,[],0,"秘境",null],[2,12781,154,3656.75,4726.75,"w",3,[],0,"秘境",null],[2,12778,154,3721,4512,"w",3,[20],0,"秘境",null],[2,10009,154,-431,859,"w",1,[],0,"秘境",null],[2,9778,154,-1275,2219,"w",2,[],0,"秘境",null],[2,7220,154,-1636.5,2896.5,"w",2,[],0,"秘境",null],[2,7218,154,-1004.5,3227,"w",2,[],0,"秘境",null],[2,7215,154,219,2609,"w",2,[],0,"秘境",null],[2,7210,154,1127,993,"w",1,[],0,"秘境",null],[2,7206,154,890.5,156,"w",1,[],0,"秘境",null],[2,7201,154,814.5,-173.5,"w",1,[],0,"秘境",null],[2,7190,154,-927.5,1936.5,"w",2,[],0,"秘境",null],[2,7186,154,690,655,"w",1,[],0,"秘境",null],[2,7173,154,-335,1600,"w",2,[],0,"秘境",null],[2,7164,154,74.5,1286,"w",1,[],0,"秘境",null],[2,7157,154,425.5,183.5,"w",1,[],0,"秘境",null],[2,7149,154,143,658.5,"w",1,[],0,"秘境",null],[2,7137,154,-81,620,"w",1,[],0,"秘境",null],[2,7121,154,-1142.5,632,"w",2,[],0,"秘境",null],[2,7116,154,-1918.5,1666.5,"w",2,[],0,"秘境",null],[2,7114,154,-2174,1032,"w",2,[],0,"秘境",null],[2,7111,154,-873.5,-331.5,"w",1,[],0,"秘境",null],[2,7092,154,-508.5,65,"w",1,[],0,"秘境",null]]);
  const maps=WorldData.maps,tags=WorldData.tags,artIds=new Set(D.points.map(p=>p.id)),points=[],byKey=new Map(),oldMobs=new Set([93362, 56009, 56010, 65142, 89158, 101953, 54047, 53603, 53604, 56011, 79729, 72513, 104420, 105114, 104421, 93481, 57115, 56876, 51668, 53321, 95673, 95674, 96943, 96944, 51239, 56394, 51649, 107751, 67484, 67459, 107752, 82377, 67483, 2306, 107816, 65582, 107811, 2305, 85815, 9141, 87873, 85819, 9142, 85820, 3014, 6865, 8729, 6823, 2315, 87937, 7005, 6852, 7028, 2898, 86376, 7032, 8752, 85307, 9305, 8715, 87848, 30128, 78922, 8783, 8751, 42843, 79264, 30129, 46178, 2288, 25086, 46177, 79849, 25088, 47876, 82385, 42850, 42845, 25085, 42844, 26395, 85503, 46175, 46176, 36412, 38050, 34672, 34671, 38051, 87878, 13853, 87957, 83322, 52071, 13845, 13723, 13724, 14123, 17602, 16702, 17483, 19633, 19864, 19492, 107102, 107101, 107100, 101952, 101951]);
  const region={1:'モンド',2:'璃月',3:'稲妻',4:'スメール',8:'フォンテーヌ',11:'ナタ',13:'ナド・クライ',16:'スネージナヤ'};
@@ -1123,7 +1127,7 @@ const HistoryPlus=(()=>{
  function dashboard(){
   const all=events(),period=$('hubPeriod').value,days=period==='month'?new Date().getDate():Number(period);
   const rows=all.filter(e=>e.at!=null&&e.at>=dayStart(1-days)&&e.at<dayStart(1));
-  $('hubAccount').textContent='テイワットナビゲーション 0.9.17 β　/　'+scope().account+' ・ '+scope().world;
+  $('hubAccount').textContent='テイワットナビゲーション 0.9.23 β　/　'+scope().account+' ・ '+scope().world;
   $('hubReset').value=String(hist().tz);
   const progress=worldUI.currentTour();
   $('hubPlan').textContent=progress.name+'　'+progress.n+' / '+progress.total+(progress.label?'　次は '+progress.label:'　完了');
@@ -1470,7 +1474,7 @@ function createWorld(restart,pause,isLocked,setFollow){
   for(const q of warps103(p)){
    if(!q||q.kind!=='w'||q.uncertain||q.map!==p.map||(!sameLevel(p,q)&&q!==approach103(p)&&q!==gate110(p)))continue;
    const direct=len(landing112(q),p);if(direct>=d)continue;
-   const water=crossing110(q,p),dist=direct+.85*water;
+   const at=landing112(q),water=crossing110(at,p),dist=direct+Math.max(detour110(at,p,direct),.85*water);
    if(dist<d){via=q;d=dist;crossing=water}
   }
   const best={via,d,crossing};nearest109.set(p,best);return best
@@ -1490,7 +1494,7 @@ function createWorld(restart,pause,isLocked,setFollow){
   const via=ride<walk&&!atGate&&!atTravel111(from,best.via)?best.via:null;
   const foot=Number.isFinite(walk)?walk/scale:sameShip?len(from,p)+50:atGate?len(from,p):2000;
   return {p,via,change,entry109:!!best&&!best.via&&(!from||change),auto109:enabled,candidate109:!from&&!!via,
-   splitFrom110:split?last:null,saved109:via&&!split&&Number.isFinite(direct)?Math.max(0,Math.floor((direct-ride)/speed109)):0,
+   splitFrom110:split?last:null,saved109:via&&!split&&Number.isFinite(direct)?Math.max(0,Math.floor((walk-ride)/speed109)):0,
    water110:!!crossing&&(!via||best.crossing<crossing),cost:(via?ride/scale:foot)+over}
  }
  function relayText109(r){
@@ -3357,7 +3361,7 @@ function createWorld(restart,pause,isLocked,setFollow){
   const W=canvas.clientWidth,V=canvas.clientHeight,dpr=Math.min(canvas.ownerDocument.defaultView.devicePixelRatio||1,quality70.value==='eco'?1:2);
   if(!W||!V)return;
   if(canvas.width!==Math.round(W*dpr)||canvas.height!==Math.round(V*dpr)){canvas.width=Math.round(W*dpr);canvas.height=Math.round(V*dpr)}
-  const g=canvas.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#102731';g.fillRect(0,0,W,V);
+  const g=canvas.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#558e95';g.fillRect(0,0,W,V);
   const base=detail?(via||fix||goal):(goal||fix),id=base?.map||map,level=base?.level??Math.max(layer,0);
   const all=[fix,via,goal].filter(q=>q?.map===id);
   const xs=all.map(q=>q.x),ys=all.map(q=>q.y);
@@ -3769,7 +3773,16 @@ function createWorld(restart,pause,isLocked,setFollow){
     }
    }
   }
-  ctx.globalAlpha=1;ctx.lineWidth=1.5;ctx.font='bold 11px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.globalAlpha=1;
+  if(layer<=0){
+   ctx.save();
+   ctx.globalCompositeOperation='lighten';
+   const water117=ctx.createLinearGradient(0,0,0,h);
+   water117.addColorStop(0,'#366675');water117.addColorStop(1,'#234b5a');
+   ctx.fillStyle=water117;ctx.fillRect(0,0,w,h);
+   ctx.restore()
+  }
+  ctx.lineWidth=1.5;ctx.font='bold 11px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
   if(!mixed&&(quiet||type.value!=='w'&&type.value!==''||!!plan||!!pick))marks84(ctx,map,layer,pt,z,w,h);
   if(mixed)mixDraw();else if(quiet&&!plan){hit=[]}else{
   const bins=new Map(),step=z>.9?35:49;hit=[];
@@ -4340,7 +4353,7 @@ function createWorld(restart,pause,isLocked,setFollow){
     const span=Math.max(96,w-left-right);
     z=bound(Math.min(span/(u+60),Math.max(80,h-12-safe)/(v+60))*.975,.001,4);
     if(auto100&&!ps&&quiet&&!mixed&&!plan&&map===2&&layer<=0){
-     z=bound(Math.max(z,Math.min(span*.94/(u+60),z*1.92)),.001,4)
+     z=Math.min(z,Math.max(80,h-12-safe)*.975/(v+60))
     }
     x+=(right-left)/(2*z);y+=safe/(2*z)
    }
@@ -4616,12 +4629,13 @@ function createWorld(restart,pause,isLocked,setFollow){
  for(const name of ['gesturestart','gesturechange','gestureend'])c.addEventListener(name,e=>e.preventDefault(),{passive:false});
  const cue=$('navCue'),panel=$('turnInfo');
  try{cue.value=localStorage.getItem('airCue1')||'speech'}catch{cue.value='speech'}
+ if(window.navApp81.desktop&&cue.value==='chibi')cue.value='speech';
  let prevCue='',said='',lastVoice=0,refreshCue=0;
  function hideCue(){panel.hidden=true;prevCue='';said='';clearTimeout(refreshCue)}
  function say(text){
   if(mobileUI)return false;
   if(!soundOn)return false;
-  if(cue.value==='chibi')return speak91(text);
+  if(cue.value==='chibi'&&!window.navApp81.desktop)return speak91(text);
   const voice=window.speechSynthesis?.getVoices().find(v=>v.localService&&v.lang.startsWith('ja'));
   if(!voice)return false;
   const u=new SpeechSynthesisUtterance(text);u.lang='ja-JP';u.voice=voice;u.volume=airGain96();stopClip();speechSynthesis.cancel();utterance72(u);speechSynthesis.speak(u);return true
@@ -5436,7 +5450,7 @@ function createWorld(restart,pause,isLocked,setFollow){
  function observe(t,owner,now){
  let best=Infinity,next=Infinity,p;
  for(const a of groups.get(t.map_id)||[]){
- if(!allowed(a,t.layer_id)||(!a.ls.length&&a.height)||a.key==='2/24676')continue;
+ if(!allowed(a,t.layer_id)||a.ls.length>1||(!a.ls.length&&a.height)||a.key==='2/24676')continue;
  if(Math.abs(a.x-t.x)>25||Math.abs(a.y-t.y)>25)continue;
  const d=display70(a,t);if(d<best){next=best;best=d;p=a}else if(d<next)next=d
  }
@@ -5470,7 +5484,7 @@ function createWorld(restart,pause,isLocked,setFollow){
   },
   goals80(){
    const row=plan&&(plan.manual||nextStop());
-   return [transfer?.p===selected?transfer?.via:row?.via,selected||row?.p].filter(Boolean).map(q=>[q.map,q.level,q.x,q.y])
+   return [transfer?.p===selected?transfer?.via:row?.via,selected||row?.p].filter(q=>q&&!q.uncertain).map(landing112).map(q=>[q.map,q.level,q.x,q.y])
   },
   currentTour(){
    refreshTour();
@@ -10307,7 +10321,7 @@ let reader=null,nextRead=0,watch=0,lastArrival=0,videoTime=-1,videoCount=-1;
 let flow='待機中',lastMode='',measured=0;
 function feedLabel(t){
  if(flow===t&&$('feedState').textContent)return;
- flow=t;$('feedState').textContent=t+' ・ v0.9.17'
+ flow=t;$('feedState').textContent=t+' ・ v0.9.23'
 }
 function stopReader(){
  const old=reader;reader=null;
@@ -10555,7 +10569,7 @@ $('atlasTab').onclick=()=>{
  isMora=false;atlasMode=true;$('app').hidden=$('moraHost').hidden=true;$('atlas').hidden=false;
  $('atlasTab').setAttribute('aria-pressed','true');$('rewardBadge').hidden=true;
  if(!mora)mora=makeMora(selectedChanged,()=>{});
- document.title='テイワットナビゲーション 0.9.17 β ｜ 全域マップ';worldUI.sync();worldUI.size();spot=null;layout();
+ document.title='テイワットナビゲーション 0.9.23 β ｜ 全域マップ';worldUI.sync();worldUI.size();spot=null;layout();
  signal('全域 ・ 回転対応 ・ 追従中は中央固定')
 };
 window.addEventListener('resize',layout);
@@ -10584,11 +10598,11 @@ window.progress98?.(93);
  const app=window.navApp81,el=id=>document.getElementById(id),panel=el('pwa81');
  if(!app){el('add81').hidden=true;return}
  const install=el('install81'),offline=el('offline81'),note=el('note81');
- const base=new URL('./',location.href),files=['./','map98.webmanifest','airu98-192.png','airu98-512.png','airu98-180.png','teyvat-091.js?v=20'].map(f=>new URL(f,base).href);
+ const base=new URL('./',location.href),files=['./','manifest.webmanifest','airu-192.png','airu-512.png','apple-touch-icon.png','teyvat-091.js?v=21'].map(f=>new URL(f,base).href);
  const cacheName='teyvat-navi-081-offline';
  app.refresh=()=>{
   const installed=app.standalone()||app.installed;
-  el('device81').textContent='v0.9.17 β 軽量版　・　'+(app.standalone()?'アプリで起動中':installed?'追加しました':'ブラウザで使用中');
+  el('device81').textContent='v0.9.23 β 軽量版　・　'+(app.standalone()?'アプリで起動中':installed?'追加しました':'ブラウザで使用中');
   install.hidden=installed||!app.prompt;
   el('how81').textContent=installed?'アイルのアイコンから起動できます。更新はオンラインで開き直すと反映されます。':
    app.prompt?'専用ウィンドウで地図を開けます。Windows用の実行ファイルは不要です。':
@@ -10625,6 +10639,7 @@ window.progress98?.(93);
   const prior89=new URL('teyvat-089.js',base).href;
   const prior90=new URL('teyvat-090.js',base).href;
   const prior91=new URL('teyvat-091.js',base).href;
+  const prior117=new URL('teyvat-091.js?v=20',base).href;
   const prior112=new URL('teyvat-091.js?v=19',base).href;
   const prior111=new URL('teyvat-091.js?v=18',base).href;
   const prior110=new URL('teyvat-091.js?v=17',base).href;
@@ -10643,9 +10658,9 @@ window.progress98?.(93);
   const prior95=new URL('teyvat-091.js?v=4',base).href;
   const prior93=new URL('teyvat-091.js?v=3',base).href;
   const prior92=new URL('teyvat-091.js?v=2',base).href;
-  if(await cache.match(prior112)||await cache.match(prior111)||await cache.match(prior110)||await cache.match(prior109)||await cache.match(prior108)||await cache.match(prior107)||await cache.match(prior106)||await cache.match(prior105)||await cache.match(prior104)||await cache.match(prior103)||await cache.match(prior102)||await cache.match(prior99)||await cache.match(prior98)||await cache.match(prior97)||await cache.match(prior96)||await cache.match(prior95)||await cache.match(prior93)||await cache.match(prior92)||await cache.match(prior91)||await cache.match(prior90)||await cache.match(prior89)||await cache.match(prior88)||await cache.match(prior87)||await cache.match(legacy)||await cache.match(prior83)||await cache.match(prior84)||await cache.match(prior86)){
+  if(await cache.match(prior117)||await cache.match(prior112)||await cache.match(prior111)||await cache.match(prior110)||await cache.match(prior109)||await cache.match(prior108)||await cache.match(prior107)||await cache.match(prior106)||await cache.match(prior105)||await cache.match(prior104)||await cache.match(prior103)||await cache.match(prior102)||await cache.match(prior99)||await cache.match(prior98)||await cache.match(prior97)||await cache.match(prior96)||await cache.match(prior95)||await cache.match(prior93)||await cache.match(prior92)||await cache.match(prior91)||await cache.match(prior90)||await cache.match(prior89)||await cache.match(prior88)||await cache.match(prior87)||await cache.match(legacy)||await cache.match(prior83)||await cache.match(prior84)||await cache.match(prior86)){
    await cache.addAll(files.map((url,i)=>new Request(url,{cache:'no-cache',referrerPolicy:'no-referrer'})));
-   await cache.delete(legacy);await cache.delete(prior83);await cache.delete(prior84);await cache.delete(prior86);await cache.delete(prior87);await cache.delete(prior88);await cache.delete(prior89);await cache.delete(prior90);await cache.delete(prior91);await cache.delete(prior92);await cache.delete(prior93);await cache.delete(prior95);await cache.delete(prior96);await cache.delete(prior97);await cache.delete(prior98);await cache.delete(prior112);await cache.delete(prior111);await cache.delete(prior110);await cache.delete(prior109);await cache.delete(prior108);await cache.delete(prior107);await cache.delete(prior106);await cache.delete(prior105);await cache.delete(prior104);await cache.delete(prior103);await cache.delete(prior102);await cache.delete(prior99);for(const n of ['map93.webmanifest', 'airu93-180.png', 'airu93-192.png', 'airu93-512.png'])await cache.delete(new URL(n,base).href);for(const file of ["manifest.webmanifest", "airu-192.png", "airu-512.png", "apple-touch-icon.png"])await cache.delete(new URL(file,base).href)
+   await cache.delete(legacy);await cache.delete(prior83);await cache.delete(prior84);await cache.delete(prior86);await cache.delete(prior87);await cache.delete(prior88);await cache.delete(prior89);await cache.delete(prior90);await cache.delete(prior91);await cache.delete(prior92);await cache.delete(prior93);await cache.delete(prior95);await cache.delete(prior96);await cache.delete(prior97);await cache.delete(prior98);await cache.delete(prior117);await cache.delete(prior112);await cache.delete(prior111);await cache.delete(prior110);await cache.delete(prior109);await cache.delete(prior108);await cache.delete(prior107);await cache.delete(prior106);await cache.delete(prior105);await cache.delete(prior104);await cache.delete(prior103);await cache.delete(prior102);await cache.delete(prior99);for(const n of ['map93.webmanifest', 'airu93-180.png', 'airu93-192.png', 'airu93-512.png'])await cache.delete(new URL(n,base).href);for(const file of ["manifest.webmanifest", "airu-192.png", "airu-512.png", "apple-touch-icon.png"])await cache.delete(new URL(file,base).href)
   }
   return true
  })().catch(()=>false);
