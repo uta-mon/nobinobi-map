@@ -25,7 +25,7 @@ window.addEventListener('hashchange',cleanLegacyLink83);
 })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#e7f6f2"><title>テイワットナビゲーション 0.9.24 β ｜ 全域マップ</title>
+<meta name="theme-color" content="#e7f6f2"><title>テイワットナビゲーション 0.9.25 β ｜ 全域マップ</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0b3943;color:#143b43;font:14px/1.55 system-ui,"Hiragino Sans","Yu Gothic",sans-serif;overflow:hidden;--gold:#efc775;--paper:#fffdf6;--teal:#00695e;--line:#d9e1d9;--ink:#103942}
 button,select,a,input{font:inherit;color:inherit;touch-action:manipulation}button,select{cursor:pointer;font-weight:650;background:white;border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 14px}button:hover{filter:brightness(.96)}button:active{transform:scale(.98)}button:disabled{opacity:.42}button:focus-visible,select:focus-visible{outline:3px solid #eb9952}svg{height:22px;width:22px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.row{display:flex;align-items:center;gap:8px}.grow{flex:1;min-width:0}h1,h2,p{margin:0}h1{font-size:19px;letter-spacing:.045em}h2{font-size:17px}small,.small{font-size:12px;color:#537173}#app{display:flex;height:100vh;height:100dvh;padding-top:env(safe-area-inset-top)}aside{display:flex;flex-direction:column;width:354px;background:var(--paper);z-index:4;box-shadow:0 0 18px #002b3830}
@@ -1311,6 +1311,7 @@ html.mobileUI #toolbox #win117{display:none}
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg"><symbol id="compass" viewBox="0 0 40 40"><circle cx="20" cy="20" r="15"/><path d="M20 1v6m0 26v6M1 20h6m26 0h6M9 31l7-15 15-7-7 15zM16 16l8 8"/><path d="M31 9l-7 15-8-8z" fill="currentColor"/></symbol><symbol id="menu" viewBox="0 0 24 24"><path d="M3 6h5m4 0h9M3 12h11m4 0h3M3 18h3m4 0h11"/><circle cx="10" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></symbol></svg>
 <nav id="switcher" aria-label="メインメニュー"><button id="menu100" aria-expanded="false" type="button"><svg class="uiIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg><span>メニュー</span></button>
 <div class="brand"><svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 1 14.5 9.5 23 12 14.5 14.5 12 23 9.5 14.5 1 12 9.5 9.5Z M5 5 7 7M19 5 17 7M5 19 7 17M19 19 17 17"/></svg><b>テイワットナビゲーション</b></div>
+<button type="button" id="artifactTab" aria-haspopup="dialog">聖遺物</button>
 <button id="mxMoney"><svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6 17 15H7Z M12 10v8"/></svg>モラ一覧</button>
 <button id="hubButton"><svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 19V9m6 10V4m6 15v-7m5 7H2"/></svg>探索記録</button>
 <button id="castToggle" aria-label="画面共有" hidden aria-pressed="false" title="ゲーム画面を共有して現在地を追従"><svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 4h20v13H2z M12 17v4m-5 0h10"/></svg><span>画面共有</span></button>
@@ -1336,6 +1337,7 @@ html.mobileUI #toolbox #win117{display:none}
    <option value="pad">5秒後に開始（コントローラー）</option>
    <option value="manual">映像だけ表示</option>
   </select>
+ <label id="sceneChoice"><input id="autoScene" type="checkbox" checked><span>聖遺物診断に自動で切り替える<small>日本語の★5詳細・バッグ（1080p / 1440p）に対応。保存は確認後のみ。未保存の候補は共有終了時に消えます。</small></span></label>
  <div class="monitorGroup">
   <div class="row"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-5 0h10"/></svg><strong>フルスクリーンで遊ぶ</strong></div>
   <p>地図は別のモニターに置きます。次の画面で「画面全体」から<b>原神を映すモニター</b>を選んでください。原神が最小化中でも選べます。</p>
@@ -1697,7 +1699,7 @@ html.mobileUI #toolbox #win117{display:none}
 </dialog>
 <dialog class="nvPanel" id="terrainTerms" aria-labelledby="termsTitle">
 <header><h2 id="termsTitle">利用規約・データの扱い</h2><button data-exit aria-label="閉じる">×</button></header>
-<small>テイワットナビゲーション 0.9.24 β ｜ 地形学習・共有に関する規約</small>
+<small>テイワットナビゲーション 0.9.25 β ｜ 地形学習・共有に関する規約</small>
 <h3>非公式の探索補助ツール</h3><p>この地図はどなたでも開けます。回収履歴やマイルートはブラウザ内に保存され、公開URLを共有しても相手には送られません。原神の地図・画像の権利は各権利者に帰属します。© HoYoverse</p>
 <p>ゲームの画面共有はご本人が開始してください。アプリは端末内で映像を解析し、ゲームを操作しません。判定には誤りがあります。ゲームの規約への適合を保証するものではありません。ゲームの地図、画像などの権利は各権利者に帰属します。</p>
 <h3>自動記録（試験）</h3>
@@ -1796,7 +1798,7 @@ a.androidGuide:focus-visible{outline:3px solid #147caf;outline-offset:2px}
 </style>
 <dialog id="pwa81" class="nvPanel">
 <header><h2 class="grow">Web版とオフライン</h2><button data-exit aria-label="閉じる">×</button></header>
-<div class="badge81"><img src="./airu-192.png" alt="アイル"><div><b>テイワットナビゲーション</b><small id="device81">v0.9.24 β</small></div></div>
+<div class="badge81"><img src="./airu-192.png" alt="アイル"><div><b>テイワットナビゲーション</b><small id="device81">v0.9.25 β</small></div></div>
 <section>
 <p id="how81"></p>
 <a class="androidGuide" href="https://uta-mon.github.io/nobinobi-map/android/" target="_blank" rel="noopener noreferrer">Androidで原神のプレイ中に案内を受ける ↗</a>
@@ -1840,7 +1842,7 @@ a.androidGuide:focus-visible{outline:3px solid #147caf;outline-offset:2px}
 <button class="menuItem" id="rewardOpen">獲得認識 β <svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="m8 6 6 6-6 6"/></svg></button>
 <h3>討伐記録</h3><small id="huntTotal"></small>
 <div class="nvChoice"><button id="mExport">全マップのモラ一覧をCSVで保存</button><button id="mReset">テイワットの討伐チェックをリセット（従来の109地点）</button></div>
-<button id="termsMenu" class="menuItem" data-terms>利用規約・データの扱い　›</button><div class="version">テイワットナビゲーション　0.9.24 β</div></dialog>
+<button id="termsMenu" class="menuItem" data-terms>利用規約・データの扱い　›</button><div class="version">テイワットナビゲーション　0.9.25 β</div></dialog>
 <dialog id="treasure99" class="nvPanel hunt99" aria-labelledby="title99">
 <header><h2 id="title99">宝箱と探索アイテム</h2><button data-exit aria-label="閉じる">×</button></header>
 <div id="kinds99"></div>
@@ -1958,7 +1960,7 @@ a.androidGuide:focus-visible{outline:3px solid #147caf;outline-offset:2px}
 
   <button id="calibrate">範囲調整</button>
  </div>
- <div id="padRow"><button id="padMode" aria-pressed="false">コントローラー</button><button id="rewardBadge">獲得認識 β</button><span hidden id="feedState"></span></div>
+ <button type="button" id="sceneMode" aria-pressed="true">聖遺物の自動切替　オン</button><div id="padRow"><button id="padMode" aria-pressed="false">コントローラー</button><button id="rewardBadge">獲得認識 β</button><span hidden id="feedState"></span></div>
  <button id="reacquire" hidden>現在地を再探索</button><button id="open90" hidden>大地図で補正 β</button><button id="fixNow" hidden>現在地を補正</button><div id="signal" role="status">ミニマップの回転に対応</div>
 </div>
 </div>
@@ -2004,7 +2006,7 @@ a.androidGuide:focus-visible{outline:3px solid #147caf;outline-offset:2px}
 </details>
 </dialog>
 <dialog id="journal" aria-labelledby="jtitle">
-<div class="jhead"><div><div class="cap">テイワットナビゲーション　/　開発版 0.9.24 β</div><h2 id="jtitle">アカウント・バックアップ</h2></div><button id="jclose" aria-label="記録を閉じる">×</button></div>
+<div class="jhead"><div><div class="cap">テイワットナビゲーション　/　開発版 0.9.25 β</div><h2 id="jtitle">アカウント・バックアップ</h2></div><button id="jclose" aria-label="記録を閉じる">×</button></div>
 <div class="jbody">
 <div class="pair">
 <label>アカウント<span><select id="accountPick"></select><button id="accountNew" aria-label="アカウント追加">＋</button></span></label>
@@ -2128,4 +2130,261 @@ function progress98(value){
  }catch{script(src)}
 })();
 </script>
-</body></html>
+<style>
+    #sceneChoice{display:flex;gap:10px;align-items:flex-start;margin-top:12px;color:#114f4a;font-size:14px;line-height:1.5;font-weight:700;cursor:pointer}
+    #sharePicker #sceneChoice input{flex:0 0 18px;min-height:18px;width:18px;height:18px;margin:2px 0 0;accent-color:#117267}
+    #sharePicker #sceneChoice small{font-weight:400;margin-top:3px}
+    #gps #sceneMode{display:block;width:100%;min-height:30px;margin:6px 0;font-size:12px;border-radius:8px}
+    #gps #sceneMode[aria-pressed=true]{color:#124c49;background:#d2f3e8}
+    #switcher #artifactTab{font:inherit;font-weight:700;min-height:34px;padding:4px 10px;border-radius:10px;color:#0a524c;background:#d0f1e8;border:1px solid #83c7b9;flex:none}
+    #artifactWorkspace{background:#edf5f2;position:fixed;inset:0;max-width:none;max-height:none;width:100%;height:100%;border:0;padding:0;margin:0}
+    #artifactWorkspace iframe{border:none;width:100%;height:100%;display:block}
+    #dismissArtifact{position:absolute;right:10px;top:10px;z-index:2;width:40px;height:40px;border-radius:50%;font-size:22px;background:#fff;color:#145049;border:1px solid #c9d7d2}
+    @media(max-width:1150px){body #switcher .brand{display:none!important}body #switcher #artifactTab{font-size:12px;padding:4px 6px}}
+    @media(max-width:720px){body #switcher{overflow-x:auto;scrollbar-width:none}}
+    </style>
+    <dialog id="artifactWorkspace" aria-label="聖遺物"><button id="dismissArtifact" aria-label="地図に戻る">×</button></dialog>
+    <script>// Sample only two HUD strips and the item card. No OCR or full-frame buffer here.
+function makeSceneProbe(){
+ const c=document.createElement('canvas');c.width=960;c.height=322;
+ const g=c.getContext('2d',{willReadFrequently:true,alpha:false});
+ const cream=(r,b,v)=>r>200 && b>192 && v>162 && r-v>9 && r-v<53 && Math.abs(r-b)<22;
+ const amber=(r,b,v)=>r>132 && r-b>36 && b-v>24 && v<122;
+ const ink=(r,b,v)=>r<157 && b<165 && v<185 && v>r+3;
+ const white=(r,b,v)=>r>225 && b>225 && v>225;
+ const gold=(r,b,v)=>r>222 && b>168 && b<244 && v<151 && b-v>60;
+ const aqua=(r,b,v)=>v>183 && b>150 && r<108 && v>r+98 && b-r>86;
+ function region(x0,y0,w,h){
+  const p=g.getImageData(x0,y0,w,h).data;
+  function is(x,y,test){
+   const i=((y-y0)*w+(x-x0))*4;
+   return test(p[i],p[i+1],p[i+2]);
+  }
+  function count(x,y,width,height,test){
+   let n=0;
+   for(let j=y;j<y+height;j++)for(let i=x;i<x+width;i++)if(is(i,j,test))n++;
+   return n;
+  }
+  return {is,count};
+ }
+ function field(){
+  const tl=region(0,0,200,100);
+  // Arrow may overlap a waypoint. Require both the menu icon and the separated white HUD controls.
+  if(tl.count(5,7,69,48,white)<52)return false;
+  const tr=region(650,0,322,67);
+  let controls=0;
+  for(let x=660;x<932;x+=32)if(tr.count(x,9,30,42,white)>32)controls++;
+  if(controls<3)return false;
+  for(let y=42;y<=78;y+=6)for(let x=62;x<=120;x+=6)
+   if(tl.count(x,y,12,12,aqua)>=9)return true;
+  return false;
+ }
+ function artifact(){
+  const a=region(316,20,644,302);
+  // Look for the cream separator below the stars. Test the whole card, not its dominant colour.
+  for(let y=152;y<225;y++){
+   let left=0;
+   for(let x=328;x<=959;x++){
+    if(x<959&&a.is(x,y,cream)){if(!left)left=x;continue}
+    const width=x-left,x0=left;left=0;
+    if(!x0||width<195||width>255||!(x0>=594||Math.abs(x0+width/2-480)<12))continue;
+    const size=width<224?410:492,k=size/410/2;
+    if(Math.abs(width-size/2)>4)continue;
+    const n=(u,v,w,h,fn)=>a.count(Math.round(x0+u*k),Math.round(y+v*k),Math.round(w*k),Math.round(h*k),fn)/(k*k);
+    if(n(9,-229,384,32,amber)<6000||n(14,-229,300,32,white)<105)continue;
+    if(n(12,-41,147,37,gold)<284||n(125,-41,29,37,gold)<45||n(16,20,62,28,ink)<180)continue;
+    if(n(8,59,250,93,cream)<13500)continue;
+    let rows=0;
+    for(let i=0;i<3;i++)if(n(36,63+i*32,192,24,ink)>77)rows++;
+    if(rows<3)continue;
+    let l=x0*2,t=Math.round(2*y-236*size/410);
+    if(size===410&&Math.abs(t-132)<=5){
+     t=132;
+     for(const p of [1382,1350])if(Math.abs(l-p)<=4)l=p;
+    }
+    const roi={x:l,y:t,w:size,h:Math.round(size*430/410)};
+    return {kind:'artifact',roi};
+   }
+  }
+  return null;
+ }
+ return video=>{
+  const w=video.videoWidth||video.width,h=video.videoHeight||video.height;
+  if(!((w===1920&&h===1080)||(w===2560&&h===1440)))return {kind:'unsupported'};
+  // Prefer HUD-only crops on the field, where the tracker is already processing frames.
+  const r=w/960;
+  g.drawImage(video,0,0,200*r,100*r,0,0,200,100);
+  g.drawImage(video,650*r,0,310*r,67*r,650,0,310,67);
+  if(field())return {kind:'field'};
+  g.drawImage(video,316*r,20*r,644*r,302*r,316,20,644,302);
+  const m=artifact();
+  if(!m)return {kind:'unknown'};
+  for(const key of ['x','y','w','h'])m.roi[key]=Math.round(m.roi[key]*w/1920);
+  return m;
+ };
+}
+
+;// The map is the single owner of a shared session. The reader can borrow, never clone it.
+(()=>{
+ const by=id=>document.getElementById(id),button=by('artifactTab'),dialog=by('artifactWorkspace');
+ const video=by('castVideo'),track=by('track'),toggle=by('castToggle'),choice=by('autoScene'),mode=by('sceneMode');
+ const key='teyvat.scene.1';
+ let probe=null;
+ // The unchanged v0.9.24 terrain bundle also writes the shell version on map changes.
+ for(const el of [document.querySelector('title'),by('device81'),by('feedState')]){
+   if(!el)continue;
+   const sync=()=>{if(el.textContent.includes('0.9.24'))el.textContent=el.textContent.replace('0.9.24','0.9.25')};
+   new MutationObserver(sync).observe(el,{childList:true});sync();
+ }
+ let enabled=true,frame=null,resume=null,session=null,watch=0,last='',n=0,held=false,automatic=false;
+ let fromReader=false,delay=0,pausedByUs=false;
+ try{enabled=localStorage.getItem(key)!=='off'}catch{}
+ function stream(){return video.srcObject}
+ function child(){try{return frame?.contentWindow?.sceneClient}catch{return null}}
+ function settings(on,label){
+   enabled=on;choice.checked=on;
+   mode.setAttribute('aria-pressed',String(on));
+   const text=label||(on?'聖遺物の自動切替　オン':'聖遺物の自動切替　オフ');
+   if(mode.textContent!==text)mode.textContent=text;
+ }
+ function setAuto(on){
+   settings(on);held=false;last='';n=0;
+   try{localStorage.setItem(key,on?'on':'off')}catch{}
+   if(!on&&dialog.open){child()?.pause();automatic=false}
+   if(on&&dialog.open&&child()?.canJoin())automatic=true;
+   child()?.update();
+ }
+ choice.onchange=()=>setAuto(choice.checked);
+ mode.onclick=()=>setAuto(!enabled);
+ settings(enabled);
+ function badge(){
+   const count=child()?.count()||0;
+   button.textContent='聖遺物'+(count?' · '+count:'');
+   button.title=count?'未保存の候補 '+count+'件。共有停止前に確認してください。':'聖遺物の読み取り・一覧・診断';
+ }
+ function releaseFrame(){
+   clearTimeout(delay);
+   const f=frame;frame=null;
+   try{f?.contentWindow?.releaseArtifact?.()}catch{}
+   f?.remove();badge()
+ }
+ function pauseMap(){
+   if(!stream())return;
+   if(track.getAttribute('aria-pressed')==='true'){
+     resume=stream();pausedByUs=true;
+     if(by('centerPin').getAttribute('aria-pressed')==='false')resumeCenter=false;
+     track.click();
+   }else if(!by('armed').hidden){
+     resume=stream();pausedByUs=true;resumePad=by('pickStart').value==='pad';by('armCancel').click();
+   }
+ }
+ let resumeCenter=true,resumePad=false;
+ function close(auto=false,force=false){
+   if(!frame)return;
+   if(!force&&child()?.saving())return;
+   if(!force&&child()?.editing()){
+     if(!confirm('編集中の内容を閉じて地図に戻りますか？'))return;
+     child().cancelEdit();
+   }
+   if(!auto&&!force&&stream()?.active)held=true;
+   if(!force&&stream()?.active&&child()?.count()&&!child()?.editing()){
+     child().pause();badge()
+   }else releaseFrame();
+   clearTimeout(delay);
+   if(dialog.open)dialog.close();
+   automatic=false;fromReader=false;
+   if(pausedByUs&&resume&&resume===stream()&&resume.active&&track.getAttribute('aria-pressed')!=='true'){
+     if(resumePad&&by('padMode').getAttribute('aria-pressed')!=='true')by('padMode').click();else track.click();
+     if(!resumeCenter&&by('centerPin').getAttribute('aria-pressed')==='true')by('centerPin').click();
+   }
+   resume=null;pausedByUs=false;resumeCenter=true;resumePad=false;
+   if(!auto&&!force)button.focus({preventScroll:true});
+ }
+ function open(auto){
+   if(dialog.open||toggle.disabled)return;
+   pauseMap();automatic=auto;
+   if(!frame){
+     frame=document.createElement('iframe');
+     frame.title='聖遺物の登録と管理';frame.src='./artifacts-b1.html?v=925';
+     frame.allow="display-capture 'self'";
+     frame.addEventListener('load',()=>{if(frame&&!child())failed()},{once:true});
+     dialog.append(frame);
+     delay=setTimeout(()=>{if(frame&&!child())failed()},25000);
+   }
+   dialog.showModal();child()?.update();
+ }
+ function failed(){
+   close(false,true);held=true;
+   settings(enabled,'聖遺物を開けません。接続を確認');
+ }
+ function endSession(){
+   const previous=session;
+   clearInterval(watch);watch=0;session=null;resume=null;pausedByUs=false;resumePad=false;resumeCenter=true;probe=null;
+   last='';n=0;held=false;fromReader=false;
+   if(previous&&frame){
+     if(!dialog.open||automatic&&!child()?.editing())close(false,true);
+     else child()?.stopped(previous);
+   }
+   automatic=false;badge();settings(enabled);child()?.update();
+ }
+ function sample(){
+   if(session!==stream()||!session?.active){endSession();return}
+   if(!enabled)return;
+   const vt=session.getVideoTracks()[0];
+   if(!vt||vt.readyState!=='live'){endSession();return}
+   if(dialog.open&&fromReader&&child()){
+     fromReader=false;pauseMap();automatic=true;child().join(session);
+   }
+   if(!dialog.open&&document.querySelector('dialog[open]')){last='';n=0;return}
+   if(dialog.open&&!automatic)return;
+   let s={kind:'unknown'};
+   if(!vt.muted&&!video.paused&&video.readyState>=2){
+     try{probe??=makeSceneProbe();s=probe(video)}catch{}
+   }
+   // A single miss can stop OCR, but never changes the visible workspace.
+   const id=s.kind+(s.roi?':'+[Math.round(s.roi.x/16),Math.round(s.roi.y/16),s.roi.w].join(','):'');
+   n=id===last?Math.min(n+1,3):1;last=id;
+   if(dialog.open&&(s.kind!=='artifact'||n<3))child()?.pause();
+   if(n<3)return;
+   if(s.kind==='unsupported'){
+     settings(true,'自動切替は1080p・1440p対応');
+     if(dialog.open&&automatic&&!child()?.protected())close(true);
+     return;
+   }
+   if(s.kind==='field'){
+     held=false;settings(true);
+     if(dialog.open&&automatic&&!child()?.protected())close(true);
+   }else if(s.kind==='artifact'&&!held){
+     if(!dialog.open)open(true);
+     if(dialog.open&&automatic){
+       pauseMap();
+       child()?.accept(s.roi,session);
+     }
+   }
+ }
+ function start(){
+   const s=stream();
+   if(!s?.active||s===session)return;
+   if(session)endSession();
+   session=s;last='';n=0;held=false;
+   s.addEventListener('inactive',()=>{if(session===s)endSession()},{once:true});
+   watch=setInterval(sample,240);
+ }
+ toggle.addEventListener('click',e=>{
+   if(e.isTrusted&&stream()&&child()?.count()&&!confirm('未保存の聖遺物候補があります。破棄して共有を停止しますか？'))e.stopImmediatePropagation();
+ },true);
+ video.addEventListener('playing',start);
+ video.addEventListener('emptied',()=>{if(session&&!stream())endSession()});
+ button.onclick=()=>open(false);
+ window.artifactHost=Object.freeze({
+   stream,enabled:()=>enabled,active:()=>automatic&&dialog.open,
+   request:()=>{if(!enabled||stream()||toggle.disabled)return false;fromReader=true;toggle.click();return true},
+   enable:setAuto,badge,manual:()=>{automatic=false;fromReader=false;child()?.update()},
+   end:s=>{if(s&&s===stream()){resume=null;automatic=false;toggle.click()}},
+   close:()=>close()
+ });
+ by('dismissArtifact').onclick=()=>close();
+ dialog.addEventListener('cancel',e=>{e.preventDefault();close()});
+ window.addEventListener('pagehide',()=>{if(session)endSession();resume=null;close(false,true)});
+})();
+</script></body></html>
