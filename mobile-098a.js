@@ -1127,7 +1127,7 @@ const HistoryPlus=(()=>{
  function dashboard(){
   const all=events(),period=$('hubPeriod').value,days=period==='month'?new Date().getDate():Number(period);
   const rows=all.filter(e=>e.at!=null&&e.at>=dayStart(1-days)&&e.at<dayStart(1));
-  $('hubAccount').textContent='テイワットナビゲーション 0.9.23 β　/　'+scope().account+' ・ '+scope().world;
+  $('hubAccount').textContent='テイワットナビゲーション 0.9.24 β　/　'+scope().account+' ・ '+scope().world;
   $('hubReset').value=String(hist().tz);
   const progress=worldUI.currentTour();
   $('hubPlan').textContent=progress.name+'　'+progress.n+' / '+progress.total+(progress.label?'　次は '+progress.label:'　完了');
@@ -3361,7 +3361,7 @@ function createWorld(restart,pause,isLocked,setFollow){
   const W=canvas.clientWidth,V=canvas.clientHeight,dpr=Math.min(canvas.ownerDocument.defaultView.devicePixelRatio||1,quality70.value==='eco'?1:2);
   if(!W||!V)return;
   if(canvas.width!==Math.round(W*dpr)||canvas.height!==Math.round(V*dpr)){canvas.width=Math.round(W*dpr);canvas.height=Math.round(V*dpr)}
-  const g=canvas.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#558e95';g.fillRect(0,0,W,V);
+  const g=canvas.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#102731';g.fillRect(0,0,W,V);
   const base=detail?(via||fix||goal):(goal||fix),id=base?.map||map,level=base?.level??Math.max(layer,0);
   const all=[fix,via,goal].filter(q=>q?.map===id);
   const xs=all.map(q=>q.x),ys=all.map(q=>q.y);
@@ -3773,16 +3773,7 @@ function createWorld(restart,pause,isLocked,setFollow){
     }
    }
   }
-  ctx.globalAlpha=1;
-  if(layer<=0){
-   ctx.save();
-   ctx.globalCompositeOperation='lighten';
-   const water117=ctx.createLinearGradient(0,0,0,h);
-   water117.addColorStop(0,'#366675');water117.addColorStop(1,'#234b5a');
-   ctx.fillStyle=water117;ctx.fillRect(0,0,w,h);
-   ctx.restore()
-  }
-  ctx.lineWidth=1.5;ctx.font='bold 11px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.globalAlpha=1;ctx.lineWidth=1.5;ctx.font='bold 11px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
   if(!mixed&&(quiet||type.value!=='w'&&type.value!==''||!!plan||!!pick))marks84(ctx,map,layer,pt,z,w,h);
   if(mixed)mixDraw();else if(quiet&&!plan){hit=[]}else{
   const bins=new Map(),step=z>.9?35:49;hit=[];
@@ -10321,7 +10312,7 @@ let reader=null,nextRead=0,watch=0,lastArrival=0,videoTime=-1,videoCount=-1;
 let flow='待機中',lastMode='',measured=0;
 function feedLabel(t){
  if(flow===t&&$('feedState').textContent)return;
- flow=t;$('feedState').textContent=t+' ・ v0.9.23'
+ flow=t;$('feedState').textContent=t+' ・ v0.9.24'
 }
 function stopReader(){
  const old=reader;reader=null;
@@ -10569,7 +10560,7 @@ $('atlasTab').onclick=()=>{
  isMora=false;atlasMode=true;$('app').hidden=$('moraHost').hidden=true;$('atlas').hidden=false;
  $('atlasTab').setAttribute('aria-pressed','true');$('rewardBadge').hidden=true;
  if(!mora)mora=makeMora(selectedChanged,()=>{});
- document.title='テイワットナビゲーション 0.9.23 β ｜ 全域マップ';worldUI.sync();worldUI.size();spot=null;layout();
+ document.title='テイワットナビゲーション 0.9.24 β ｜ 全域マップ';worldUI.sync();worldUI.size();spot=null;layout();
  signal('全域 ・ 回転対応 ・ 追従中は中央固定')
 };
 window.addEventListener('resize',layout);
@@ -10598,11 +10589,11 @@ window.progress98?.(93);
  const app=window.navApp81,el=id=>document.getElementById(id),panel=el('pwa81');
  if(!app){el('add81').hidden=true;return}
  const install=el('install81'),offline=el('offline81'),note=el('note81');
- const base=new URL('./',location.href),files=['./','manifest.webmanifest','airu-192.png','airu-512.png','apple-touch-icon.png','teyvat-091.js?v=21'].map(f=>new URL(f,base).href);
+ const base=new URL('./',location.href),files=['./','manifest.webmanifest','airu-192.png','airu-512.png','apple-touch-icon.png','teyvat-091.js?v=22'].map(f=>new URL(f,base).href);
  const cacheName='teyvat-navi-081-offline';
  app.refresh=()=>{
   const installed=app.standalone()||app.installed;
-  el('device81').textContent='v0.9.23 β 軽量版　・　'+(app.standalone()?'アプリで起動中':installed?'追加しました':'ブラウザで使用中');
+  el('device81').textContent='v0.9.24 β 軽量版　・　'+(app.standalone()?'アプリで起動中':installed?'追加しました':'ブラウザで使用中');
   install.hidden=installed||!app.prompt;
   el('how81').textContent=installed?'アイルのアイコンから起動できます。更新はオンラインで開き直すと反映されます。':
    app.prompt?'専用ウィンドウで地図を開けます。Windows用の実行ファイルは不要です。':
@@ -10639,6 +10630,7 @@ window.progress98?.(93);
   const prior89=new URL('teyvat-089.js',base).href;
   const prior90=new URL('teyvat-090.js',base).href;
   const prior91=new URL('teyvat-091.js',base).href;
+  const prior118=new URL('teyvat-091.js?v=21',base).href;
   const prior117=new URL('teyvat-091.js?v=20',base).href;
   const prior112=new URL('teyvat-091.js?v=19',base).href;
   const prior111=new URL('teyvat-091.js?v=18',base).href;
@@ -10658,9 +10650,9 @@ window.progress98?.(93);
   const prior95=new URL('teyvat-091.js?v=4',base).href;
   const prior93=new URL('teyvat-091.js?v=3',base).href;
   const prior92=new URL('teyvat-091.js?v=2',base).href;
-  if(await cache.match(prior117)||await cache.match(prior112)||await cache.match(prior111)||await cache.match(prior110)||await cache.match(prior109)||await cache.match(prior108)||await cache.match(prior107)||await cache.match(prior106)||await cache.match(prior105)||await cache.match(prior104)||await cache.match(prior103)||await cache.match(prior102)||await cache.match(prior99)||await cache.match(prior98)||await cache.match(prior97)||await cache.match(prior96)||await cache.match(prior95)||await cache.match(prior93)||await cache.match(prior92)||await cache.match(prior91)||await cache.match(prior90)||await cache.match(prior89)||await cache.match(prior88)||await cache.match(prior87)||await cache.match(legacy)||await cache.match(prior83)||await cache.match(prior84)||await cache.match(prior86)){
+  if(await cache.match(prior118)||await cache.match(prior117)||await cache.match(prior112)||await cache.match(prior111)||await cache.match(prior110)||await cache.match(prior109)||await cache.match(prior108)||await cache.match(prior107)||await cache.match(prior106)||await cache.match(prior105)||await cache.match(prior104)||await cache.match(prior103)||await cache.match(prior102)||await cache.match(prior99)||await cache.match(prior98)||await cache.match(prior97)||await cache.match(prior96)||await cache.match(prior95)||await cache.match(prior93)||await cache.match(prior92)||await cache.match(prior91)||await cache.match(prior90)||await cache.match(prior89)||await cache.match(prior88)||await cache.match(prior87)||await cache.match(legacy)||await cache.match(prior83)||await cache.match(prior84)||await cache.match(prior86)){
    await cache.addAll(files.map((url,i)=>new Request(url,{cache:'no-cache',referrerPolicy:'no-referrer'})));
-   await cache.delete(legacy);await cache.delete(prior83);await cache.delete(prior84);await cache.delete(prior86);await cache.delete(prior87);await cache.delete(prior88);await cache.delete(prior89);await cache.delete(prior90);await cache.delete(prior91);await cache.delete(prior92);await cache.delete(prior93);await cache.delete(prior95);await cache.delete(prior96);await cache.delete(prior97);await cache.delete(prior98);await cache.delete(prior117);await cache.delete(prior112);await cache.delete(prior111);await cache.delete(prior110);await cache.delete(prior109);await cache.delete(prior108);await cache.delete(prior107);await cache.delete(prior106);await cache.delete(prior105);await cache.delete(prior104);await cache.delete(prior103);await cache.delete(prior102);await cache.delete(prior99);for(const n of ['map93.webmanifest', 'airu93-180.png', 'airu93-192.png', 'airu93-512.png'])await cache.delete(new URL(n,base).href);for(const file of ["manifest.webmanifest", "airu-192.png", "airu-512.png", "apple-touch-icon.png"])await cache.delete(new URL(file,base).href)
+   await cache.delete(legacy);await cache.delete(prior83);await cache.delete(prior84);await cache.delete(prior86);await cache.delete(prior87);await cache.delete(prior88);await cache.delete(prior89);await cache.delete(prior90);await cache.delete(prior91);await cache.delete(prior92);await cache.delete(prior93);await cache.delete(prior95);await cache.delete(prior96);await cache.delete(prior97);await cache.delete(prior98);await cache.delete(prior118);await cache.delete(prior117);await cache.delete(prior112);await cache.delete(prior111);await cache.delete(prior110);await cache.delete(prior109);await cache.delete(prior108);await cache.delete(prior107);await cache.delete(prior106);await cache.delete(prior105);await cache.delete(prior104);await cache.delete(prior103);await cache.delete(prior102);await cache.delete(prior99);for(const n of ['map93.webmanifest', 'airu93-180.png', 'airu93-192.png', 'airu93-512.png'])await cache.delete(new URL(n,base).href);for(const file of ["manifest.webmanifest", "airu-192.png", "airu-512.png", "apple-touch-icon.png"])await cache.delete(new URL(file,base).href)
   }
   return true
  })().catch(()=>false);
