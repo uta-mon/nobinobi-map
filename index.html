@@ -2561,7 +2561,7 @@ function progress98(value){
    const {x,y,z,s,a,probe}=p,{mode,tag}=probe;
    const q=z.deck928||z.data,W=z.W,H=z.H,co=s*Math.cos(a),si=s*Math.sin(a);
    const X=(x-z.r.x)/z.dx,Y=(y-z.r.y)/z.dy,C=co/z.dx,D=si/z.dx,E=si/z.dy,F=co/z.dy;
-   let seen=0,ref=0,both=0,color=0,coverage=0,hit=0;
+   let seen=0,ref=0,both=0,color=0,coverage=0,hit=0,ochre=0,sea=0;
    for(let i=start;i<start+count;i++){
     const k=i*5,u=d[k],v=d[k+1],f=tag[i];
     if(f)seen++;
@@ -2574,12 +2574,13 @@ function progress98(value){
     ref++;
     if(f!==b)continue;
     both++;
+    if(check){if(b===1)ochre++;else sea++}
     color+=1/(1+((q[t]-d[k+2])**2+(q[t+1]-d[k+3])**2+(q[t+2]-d[k+4])**2)/4400);
     if(check)hit|=1<<(Math.floor(Math.atan2(v,u)*4/Math.PI+8)&7)
    }
    if(coverage<count*.93||both<count*.018)return 0;
    if(check){
-    p.cover=both/seen;p.prec=both/ref;p.color=color/both;
+    p.twoTone=ochre>=10&&sea>=10;p.cover=both/seen;p.prec=both/ref;p.color=color/both;
     p.bins=0;for(;hit;hit&=hit-1)p.bins++
    }
    return (1.55*both+.45*color)/(seen+ref)
@@ -2631,9 +2632,13 @@ function progress98(value){
   const rival=candidates.find(p=>p.z!==z||Math.hypot(p.x-x,p.y-y)>s*.16);
   let side=0;
   for(let i=0;i<8;i++)side=Math.max(side,measure({...b,x:x+s*.145*Math.cos(i*tau/8),y:y+s*.145*Math.sin(i*tau/8)},n-560,560));
+  // On a thin bridge, require agreement on both the stone and the
+  // blue landing, plus a distinct spatial peak and a second frame.
+  const bridge=probe.mode===3&&b.twoTone&&q>.658&&b.color>.70&&b.cover>.623&&b.prec>.73&&b.bins>=5&&q-side>.22&&(!rival||q-rival.q>.165);
   const isolated=probe.mode===2&&q>.92&&b.color>.78&&b.cover>.91&&b.prec>.90&&b.bins>=6;
-  if(q<.74||rival&&q-rival.q<.08||q-side<(isolated?.062:.085)||b.cover<.65||b.prec<.64||b.color<.56||b.bins<3)return;
-  return {x,y,s,a,z,q,method:'shape928',confidence:Math.min(.86,q+.02),isolated:true}
+  if(!bridge&&(q<.74||rival&&q-rival.q<.08||q-side<(isolated?.062:.085)||b.cover<.65||b.prec<.64||b.color<.56||b.bins<3))return;
+  const rechecked=bridge&&track&&prev.z===z&&Math.hypot(x-prev.x,y-prev.y)<s*.11;
+  return {x,y,s,a,z,q,method:'shape928',confidence:Math.min(.86,Math.max(q+.02,rechecked?.77:0)),isolated:true}
  }
 
  function terrace927(pic,w,h,c){
@@ -2752,9 +2757,13 @@ function progress98(value){
 `],
 [73690342,73690439,`   refs.push({deck928,sharp107,key,map,layer,W,H,r,dx:r.w/W,dy:r.h/H,data:c.getImageData(0,0,W,H).data})
 `],
+[73695559,73695587,`   function core107(x,y,strict=false){
+`],
+[73695829,73695860,`    return strict?n>=44&&outer<n*.62:n>=12&&outer<n*1.45
+`],
 [73695919,73696031,`   // Do not use a smaller cyan landmark as the HUD when the actual
    // player arrow has a strong core in the normalized desktop frame.
-   if(c&&!c.pad&&c.r<72&&near(168,124,49)&&core107(168,124))c={x:168,y:124,r:106};
+   if(c&&!c.pad&&c.r<72&&core107(168,124,!near(168,124,49)))c={x:168,y:124,r:106};
    else if(near(168,124,28)&&(!c||Math.abs(c.r-106)>9||Math.abs(c.y-124)>8)&&core107(168,124))c={x:168,y:124,r:106};
 `],
 [73700952,73701020,`   const p=spin.local926(pic,w,h,c)||spin.terrain926(pic,w,h,c,null,d.seed90)||!d.seed90&&spin.shape928(pic,w,h,c)||spin.rimSearch86(pic,w,h,c)||spin.recover107(pic,w,h,c);
@@ -2790,7 +2799,7 @@ function progress98(value){
   }
   source926.push(bundle.slice(from926));
   const updated926=new Blob(source926,{type:'text/javascript'});
-  script(URL.createObjectURL(updated926),true,'sha384-BiU10EY22U2Q2d0jLPpS7hfnJg1dgK0btFkRNpJ6aNcmqJLawlD/mANGoIuSCSuq')
+  script(URL.createObjectURL(updated926),true,'sha384-653QHcER8IFlol3O15wsqi2a2mYR1n4mW6VHgwASelchWMgpjjrsmpg6DpymhJMB')
  }catch{script(src)}
 })();
 </script>
