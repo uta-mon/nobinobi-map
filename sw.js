@@ -1,23 +1,61 @@
-// This worker handles only the navigation app. Only store public files when offline access has been enabled.
-const base=self.registration.scope,cacheName='teyvat-navi-081-offline';
-const url=f=>new URL(f,base).href;
-const allowed=new Set(['apple-touch-icon.png','airu-192.png','airu-512.png','manifest.webmanifest','nav-065b-335fb23993f0.bin','teyvat-083.js','teyvat-084.js','teyvat-086.js','teyvat-087.js','teyvat-088.js','teyvat-089.js','teyvat-090.js' ,'teyvat-091.js','teyvat-091.js?v=2','teyvat-091.js?v=3','teyvat-091.js?v=4','teyvat-091.js?v=5','teyvat-091.js?v=6','teyvat-091.js?v=7','teyvat-091.js?v=8','teyvat-091.js?v=9','teyvat-091.js?v=10','teyvat-091.js?v=11','teyvat-091.js?v=12','teyvat-091.js?v=13','teyvat-091.js?v=14','teyvat-091.js?v=15','teyvat-091.js?v=16','teyvat-091.js?v=17','teyvat-091.js?v=18','teyvat-091.js?v=19','teyvat-091.js?v=20','teyvat-091.js?v=21','teyvat-091.js?v=22','teyvat-091.js?v=23','map98.webmanifest','airu98-180.png','airu98-192.png','airu98-512.png',"map93.webmanifest", "airu93-192.png", "airu93-512.png", "airu93-180.png"].map(url));
-self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()));
+// A staged, uncommitted set is never consulted by fetch.
+const version='4ccfa008cd557ca4',scope=self.registration.scope;
+const absolute=s=>new URL(s,scope).href,root='teyvat-packs-'+version+'-',marker=absolute('offline-t1.ok');
+let active;
+async function saved(){
+ if(active!==undefined)return active;
+ for(const key of (await caches.keys()).reverse())if(key.startsWith(root)&&await caches.match(marker,{cacheName:key}))return active=key;
+ return active=null
+}
+async function commit(){
+ const res=await fetch(absolute('assets-'+version+'.json'),{integrity:'sha384-Y3uwbwMa6jg8fY+RjbZg3inL7YodCcJYMMYePN0vs+L29l5pUjno6AICFAYF7Jtb',cache:'no-store'});
+ if(!res.ok)throw Error('no manifest');
+ const spec=await res.json();if(spec.releaseId!==version)throw Error('release');
+ const stage=root+Date.now(),store=await caches.open(stage);
+ try{
+  for(let i=0;i<spec.assets.length;i+=12){
+   await store.addAll(spec.assets.slice(i,i+12).map(a=>new Request(absolute(a.path),{cache:'no-store',integrity:a.sri,referrerPolicy:'no-referrer'})))
+  }
+  if((await store.keys()).length!==spec.assets.length)throw Error('incomplete');
+  await store.put(marker,new Response(version));active=stage
+ }catch(e){await caches.delete(stage);throw e}
+}
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+let serial=Promise.resolve();
+self.addEventListener('message',e=>{
+ const {releaseId,op}=e.data||{},port=e.ports[0];if(!port)return;
+ serial=serial.then(async()=>{
+  if(releaseId!==version)throw Error('wrong service worker');
+  if(op==='save'&&!await saved())await commit();
+  if(op==='delete'){
+   active=null;
+   for(const k of await caches.keys())if(k.startsWith(root))await caches.delete(k)
+  }
+  port.postMessage({stored:!!await saved(),bytes:59575161})
+ }).catch(()=>port.postMessage({error:true}));e.waitUntil(serial)
+});
 self.addEventListener('fetch',e=>{
- const req=e.request,u=new URL(req.url);
- if(req.method!=='GET'||req.headers.has('range')||!u.href.startsWith(base))return;
- u.hash='';
- if(req.mode==='navigate'&&[base,url('index.html')].includes(u.origin+u.pathname)){
-  e.respondWith((async()=>{
-   try{
-    const res=await fetch(req,{cache:'no-cache'});
-    if(res.ok||res.status<500)return res;
-   }catch{}
-   const saved=await caches.match(base,{cacheName});
-   return saved||new Response('<!doctype html><html lang="ja"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>テイワットナビ</title><body style="background:#102f39;color:white;font:16px system-ui;padding:12vw"><h2>接続を確認してください</h2><p>この端末には地図が保存されていません。オンラインで開き、設定から地図を保存できます。</p><button style="font:inherit;padding:10px" onclick="location.reload()">再読み込み</button></body></html>',{status:503,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}});
-  })());
- }else if(allowed.has(u.href)){
-  e.respondWith(caches.match(u.href,{cacheName}).then(r=>r||fetch(req)))
- }
+ const r=e.request;
+ if(r.method!=='GET'||r.headers.has('range')||!r.url.startsWith(scope)||r.cache==='no-store')return;
+ const path=r.url.slice(scope.length).split('?')[0],nav=r.mode==='navigate'&&(path===''||path==='index.html');
+ if(!nav&&active===null&&navigator.onLine)return;
+ if(!nav&&!/^(?:t\/[a-zA-Z0-9_-]{43}\.[a-z0-9]+|(?:desktop|mobile)-[a-f0-9]{16}\.js|airu\/[\w-]+\.webp|manifest\.webmanifest|(?:airu-\d+|apple-touch-icon)\.png)$/.test(path))return;
+ e.respondWith((async()=>{
+  if(nav){
+   try{const res=await fetch(r,{cache:'no-cache'});if(res.ok)return res}catch{}
+   for(const k of (await caches.keys()).reverse())if(k.startsWith('teyvat-packs-')&&await caches.match(marker,{cacheName:k})){
+    const page=await caches.match(absolute('index.html'),{cacheName:k});if(page)return page
+   }
+   return Response.error()
+  }
+  const key=await saved();
+  const hit=key&&await caches.match(r,{cacheName:key});
+  if(hit)return hit;
+  try{const res=await fetch(r);if(res.ok)return res}catch{}
+  if(/^(?:t\/|desktop-|mobile-)/.test(path))for(const k of (await caches.keys()).reverse()){
+   if(!k.startsWith('teyvat-packs-')||!await caches.match(marker,{cacheName:k}))continue;
+   const old=await caches.match(r,{cacheName:k});if(old)return old
+  }
+  return Response.error()
+ })())
 });
