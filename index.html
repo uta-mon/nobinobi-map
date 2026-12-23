@@ -21,7 +21,7 @@ window.addEventListener('hashchange',cleanLegacyLink83);
  };
  app.listen();
  app.desktop=location.hostname==='127.0.0.1'&&location.port==='48564';
- app.ready=!app.desktop&&'serviceWorker' in navigator?navigator.serviceWorker.register('./sw.js?v=118',{scope:'./',updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).catch(()=>null):Promise.resolve(null);
+ app.ready=!app.desktop&&'serviceWorker' in navigator?navigator.serviceWorker.register('./sw.js?v=119',{scope:'./',updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).catch(()=>null):Promise.resolve(null);
 })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1817,7 +1817,7 @@ a.androidGuide:focus-visible{outline:3px solid #147caf;outline-offset:2px}
 <button id="copyURL83">コピー</button></div>
 <small role="status" id="copied83"></small></section>
 <section><h3>オフライン地図</h3>
-<p>この版の地図と画面を端末に保存します。約75 MBの空きが必要です。参考サイトの閲覧と更新には通信が必要です。</p>
+<p>この版の地図と画面を端末に保存します。約80 MBの空きが必要です。参考サイトの閲覧と更新には通信が必要です。</p>
 <button id="offline81" disabled>保存状況を確認中…</button>
 <small id="note81" role="status"></small>
 <small>保存した地図を削除しても回収記録は残ります。ブラウザのサイトデータを消すと記録も消えるので、設定からバックアップしておいてください。</small></section>
@@ -1828,8 +1828,8 @@ a.androidGuide:focus-visible{outline:3px solid #147caf;outline-offset:2px}
 <button class="menuItem" id="ledger">アカウント・バックアップ <svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="m8 6 6 6-6 6"/></svg></button>
 <button class="menuItem" id="rSettings">聖遺物の回収設定 <svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="m8 6 6 6-6 6"/></svg></button>
 <h3>現在地と記録</h3><button class="menuItem" id="learnMenu">地形学習と共有　›</button><small>追従時の地形をこの端末に保存します。設定から停止・消去できます。</small>
-<label class="nvCheck"><input type="checkbox" id="airChat">アイルの雑談（音声オンで90秒間動きがないとき）</label><button hidden type="button" id="voice117" class="menuItem">アイルの新しい声を試聴</button><small id="sample117" aria-live="polite"></small><label>次の地点の案内 β<select id="navCue"><option value="off">オフ</option><option value="text">地図上に通知</option><option value="speech">地図 ＋ アイルの声</option><option value="chibi">地図 ＋ 日本語合成（chibi・mio）</option><option value="device">地図 ＋ 端末の読み上げ</option></select></label>
-<small>現在地を照合できたとき、北を基準に方角を案内します。距離は選択中のピンまでの水平距離です。ゲームの任務や高低差は含みません。日本語合成は chibi-runtime を使用します。初回は約11 MBの読込後に端末で合成します。アイルの録音とは別の音声です。</small>
+<label class="nvCheck"><input type="checkbox" id="airChat">アイルの雑談（音声オンで90秒間動きがないとき）</label><button hidden type="button" id="voice117" class="menuItem">アイルの声を試聴</button><small id="sample117" aria-live="polite"></small><label>次の地点の案内 β<select id="navCue"><option value="off">オフ</option><option value="text">地図上に通知</option><option value="speech">地図 ＋ アイルの声（mio）</option><option value="chibi">地図 ＋ アイルの声で詳細を読み上げ（mio）</option><option value="device">地図 ＋ 端末の読み上げ</option></select></label>
+<small>現在地を照合できたとき、北を基準に方角を案内します。距離は選択中のピンまでの水平距離です。ゲームの任務や高低差は含みません。アイルの声は紹介動画と同じ「mio」です。詳細読み上げは初回に約11 MBを読み込み、端末内で合成します。端末の読み上げを選ぶと、道案内には端末の音声を使います。</small>
 <label>追従範囲<select id="axScan" aria-label="追従範囲"><option value="auto">全マップ自動 β</option><option value="map">このマップ内</option><option value="pin">表示階層に固定</option></select></label>
 <small>別マップへの移動を自動で検出するには「全マップ自動 β」を選びます。</small>
 <button id="stats80">周回レポート・追従状況　›</button><button class="menuItem" id="ausOpen">録画検証　›</button>
@@ -2196,7 +2196,7 @@ function progress98(value){
  document.getElementById('win117').hidden=true;
  document.querySelector('#navCue option[value="chibi"]').disabled=true
  }
- const desktop='./teyvat-091.js?v=22',liteFile='./mobile-098a.js?v=14';
+ const desktop='./teyvat-091.js?v=23',liteFile='./mobile-098a.js?v=15';
  const options101=new URLSearchParams(location.search);
  const mobile101=document.documentElement.classList.contains('mobileUI');
  const full101=options101.get('load')==='full';
@@ -2216,7 +2216,7 @@ function progress98(value){
   document.querySelector('#toolbox .version').append('　・　'+label);
   if(!stored101){
    button101.hidden=false;
-   button101.textContent=lite101?'標準版で開く（約54 MB）　›':'自動切り替えに戻す　›';
+   button101.textContent=lite101?'標準版で開く（約58 MB）　›':'自動切り替えに戻す　›';
    button101.onclick=()=>{
     const u=new URL(location.href);
     if(lite101)u.searchParams.set('load','full');else u.searchParams.delete('load');
@@ -2226,10 +2226,10 @@ function progress98(value){
   if(lite101){
    document.getElementById('status').textContent='軽量版の地図を読み込み中…';
    document.getElementById('ausOpen').textContent='録画検証（標準版で開く）　›';
-   document.getElementById('pwa81').querySelector('#note81').before(Object.assign(document.createElement('small'),{textContent:'オフライン用には標準版をダウンロードします（約54 MB）。次回から保存済みの地図を優先します。'}))
+   document.getElementById('pwa81').querySelector('#note81').before(Object.assign(document.createElement('small'),{textContent:'オフライン用には標準版をダウンロードします（約58 MB）。次回から保存済みの地図を優先します。'}))
   }
  }
- const src=lite101?liteFile:desktop,integrity=lite101?'sha384-XKB+Rce27jB7F8Al2KTAZd21jh8c4dVq0o6CeSDLGCT7yPS1X6qCiBhUNGwjMZof':'sha384-ioo66bW/kdITR9GTvjAh8GEQMp0OOnqQx88rzLLAHy+HxZX8lCr05fu7mH1WBvjm',bytes=lite101?10046537:73786064;
+ const src=lite101?liteFile:desktop,integrity=lite101?'sha384-xW2YErKf0DEYLFD2mPMR6OiYeHS4BS0NyYv6Pyft1aE/FiaaAvPRUDZhCcB7y0vb':'sha384-3DoZNIDnHqnZ+boBMJNGBoD7na1RvzqpPgVsgtspirEcVs0WaDTVjRqeDIFUNAUF',bytes=lite101?10491173:78505944;
 
  function script(url,local=false,expected=integrity){
   const app=document.createElement('script');
@@ -2272,22 +2272,22 @@ function progress98(value){
    [162348,162348,0,`  window.navApp81.airu?.record(true);\n`],
    [46157635,6413154,0,`  window.navApp81.airu?.record(!active&&!isOpen(p));\n`],
    [46364252,6619771,0,`  window.navApp81.airu?.record(delta>0&&progress15.counts[i]===n);\n`],
-   [52845796,8752551,1571,` let device72=null,clip72=false;
+   [57565729,9197287,1571,` let device72=null,clip72=false;
  const airu=window.navApp81.airu=window.navApp81.createAiru(frames95,reduce72,()=>miniUI?.face?.ownerDocument);
  function animate72(){
   airu.voice(!reduce72.matches&&soundOn&&(clip72&&!airPlayer.paused&&!airPlayer.ended||!!device72||!!source91))
  }
 `],
-   [52847888,8754643,0,`  animate72();\n`],
-   [52866424,8773226,0,`  airu.lesson(p.id);\n`],
-   [52888609,8795429,0,`airu.route('');`],
-   [52890745,8796806,0,`airu.idle(false);`],
-   [52891248,8797309,0,`  airu.idle(!document.hidden&&atlasMode&&!playing&&!document.querySelector('dialog[open]')&&performance.now()-idleAt>=90000);\n`],
-   [52894189,8799625,0,`;airu.route(msg)`],
-   [53255086,9160305,0,`   airu.record(true);\n`]
+   [57567821,9199379,0,`  animate72();\n`],
+   [57586330,9217888,0,`  airu.lesson(p.id);\n`],
+   [57608515,9240091,0,`airu.route('');`],
+   [57610651,9241468,0,`airu.idle(false);`],
+   [57611154,9241971,0,`  airu.idle(!document.hidden&&atlasMode&&!playing&&!document.querySelector('dialog[open]')&&performance.now()-idleAt>=90000);\n`],
+   [57614095,9244287,0,`;airu.route(msg)`],
+   [57974992,9604967,0,`   airu.record(true);\n`]
   ];
-  const mobileEdits=[6416156,10024465,10037723,10039525].map(n=>[n,n+6,'0.9.31']);
-  // Web 0.9.31. Apply only to the SHA-384 verified desktop v22 data.
+  const mobileEdits=[6416156,10469127,10482385,10484187].map(n=>[n,n+6,'0.9.31']);
+  // Web 0.9.31. Apply only to the SHA-384 verified desktop v23 data.
   // Keep the map payload cached. Browser SRI checks the assembled script.
   const deltas926=[
 [45857401,45857421,`// Only smooth stationary display/measurement noise. Navigation, arrival,
@@ -2606,36 +2606,36 @@ function drawLeg30(a,b,warp,draw){
    }
    if(tmp20===correction90.current()){`],
 [46517737,46517858,`   if(p.map!==map||layer>=0&&p.level!==layer&&!(layer===0&&p.overview928)||land.value&&p.area!==+land.value||cats.value&&cats.value!==p.kind)continue;`],
-[52871603,52871878,`  visible=points.filter(p=>p.map===map&&(layer===-1||p.level===layer||layer===0&&p.overview928)&&(!type.value||type.value===p.kind)&&(!land.value||+land.value===p.area)&&(filter.value==='picked'?pick?.has(p.key):!filter.value||+filter.value===p.label)&&(!f||(f==='open'?H.isOpen(p):H.status(p)===f)));`],
-[52895187,52895240,` const a=m.last;if(!a||now-a.stamp>=5000||mapGate.blocked)return travel30.display();`],
-[52895241,52895313,`  const preview30=travel30.display();if(preview30?.estimate==='地形から推定')return preview30;
+[57591509,57591784,`  visible=points.filter(p=>p.map===map&&(layer===-1||p.level===layer||layer===0&&p.overview928)&&(!type.value||type.value===p.kind)&&(!land.value||+land.value===p.area)&&(filter.value==='picked'?pick?.has(p.key):!filter.value||+filter.value===p.label)&&(!f||(f==='open'?H.isOpen(p):H.status(p)===f)));`],
+[57615093,57615146,` const a=m.last;if(!a||now-a.stamp>=5000||mapGate.blocked)return travel30.display();`],
+[57615147,57615219,`  const preview30=travel30.display();if(preview30?.estimate==='地形から推定')return preview30;
   const age=now-a.stamp,t=Math.min(.55,age/1000,10/Math.max(1,m.speed));`],
-[52899786,52899833,`  const path=turn30(a,p)?.pts||[a,p];
+[57619692,57619739,`  const path=turn30(a,p)?.pts||[a,p];
   return path.slice(1).some((to,i)=>nearSegment30(here,path[i],to,p.key))
  }
  function nearSegment30(here,a,p,key){
   const dx=p.x-a.x,dy=p.y-a.y,span=dx*dx+dy*dy;`],
-[52899993,52900017,`walkingKey===key?24:15`],
-[52904805,52904880,`  return p.map!==map||layer>=0&&p.level!==layer&&!(layer===0&&p.overview928)||u<a.l||v<a.t||u>a.r||v>a.b`],
-[52925102,52925157,`  const fix=live||travel30.display()||(transfer?.p===p?transfer.here:null);`],
-[52927269,52927338,`  if(local)drawLeg30(fix,via||p,!!via,leg);
+[57619899,57619923,`walkingKey===key?24:15`],
+[57624711,57624786,`  return p.map!==map||layer>=0&&p.level!==layer&&!(layer===0&&p.overview928)||u<a.l||v<a.t||u>a.r||v>a.b`],
+[57645008,57645063,`  const fix=live||travel30.display()||(transfer?.p===p?transfer.here:null);`],
+[57647175,57647244,`  if(local)drawLeg30(fix,via||p,!!via,leg);
   if(via&&via!==p)drawLeg30(via,p,false,leg);`],
-[52935740,52935817,`  const turn=!close20&&turn30(here,p),aim30=turn?.next||p;
+[57655646,57655723,`  const turn=!close20&&turn30(here,p),aim30=turn?.next||p;
   const sector=(Math.round(Math.atan2(aim30.x-here.x,here.y-aim30.y)*4/Math.PI)+8)%8;`],
-[52936223,52936281,`  const direct=turn?turn.label+' ・ '+dir+'へ '+metres21(here,turn.next)+'　'+viaDistance31(turn):dir+'へ　水平距離 '+metres21(here,p);
+[57656129,57656187,`  const direct=turn?turn.label+' ・ '+dir+'へ '+metres21(here,turn.next)+'　'+viaDistance31(turn):dir+'へ　水平距離 '+metres21(here,p);
   if(turn)walkKeys.splice(0,walkKeys.length,'mapDir'+sector);`],
-[52936737,52936765,`  if(turn&&!same&&(filmed30[p.key]||turn.label==='入口を経由'&&!via)){
+[57656643,57656671,`  if(turn&&!same&&(filmed30[p.key]||turn.label==='入口を経由'&&!via)){
    transfer=null;heldWarp=null;nearAt=null;pinWarp.remove();
    const msg=turn.label+' ・ '+dir+'へ '+metres21(here,turn.next);
    renderTurn(name,msg);speakTurn(p.key+'/entry30/'+sector,'floor',msg,['mapDir'+sector]);return
   }
   const entry110=gate110(p);`],
-[52941054,52941119,`  if(mapGate.blocked&&!reading)return;
+[57660960,57661025,`  if(mapGate.blocked&&!reading)return;
   if(!reading){
    extra99.fix(t);
    Terrain.paths30.step(t,!paused71&&plan?(plan.manual||nextStop())?.p:null)
   }`],
-[53255649,53255661,`  forecast30(){
+[57975555,57975567,`  forecast30(){
    const row=plan&&(plan.manual||nextStop()),p=row?.p||selected;
    if(!p)return [];
    const out=[],add=w=>{if(isTravel111(w)&&!w.uncertain&&!out.includes(w))out.push(w)};
@@ -2653,7 +2653,7 @@ function drawLeg30(a,b,warp,draw){
    return out.slice(0,4)
   },
   goals80(){`],
-[53257092,53257176,`// Segment records contain a few coordinates only. Never add these to the
+[57976998,57977082,`// Segment records contain a few coordinates only. Never add these to the
 // shared image-signature export. Disconnect on loss, loading or floor change.
 function routeMemory30(){
  let trails=[],line=[],goal='',stamp=0,raw=null;
@@ -2706,30 +2706,30 @@ function routeMemory30(){
 }
 const paths30=routeMemory30();
  const identity=()=>JSON.stringify([Journal.scope().account,Journal.scope().world]);`],
-[53258287,53258339,`tx.objectStore('profiles').put({rows,enabled,paths30:paths30.items()},owner)`],
-[53258435,53258496,`  owner=id;active=false;rows=[];paths30.load([]);enabled=true;const n=++epoch;`],
-[53258773,53258851,`    paths30.load(p?.paths30);rows=(p?.rows||[]).filter(valid).slice(0,limit);enabled=p?.enabled!==false`],
-[53259387,53259418,`  $('learnDetails').textContent+='　通行経路 '+paths30.items().length;
+[57978193,57978245,`tx.objectStore('profiles').put({rows,enabled,paths30:paths30.items()},owner)`],
+[57978341,57978402,`  owner=id;active=false;rows=[];paths30.load([]);enabled=true;const n=++epoch;`],
+[57978679,57978757,`    paths30.load(p?.paths30);rows=(p?.rows||[]).filter(valid).slice(0,limit);enabled=p?.enabled!==false`],
+[57979293,57979324,`  $('learnDetails').textContent+='　通行経路 '+paths30.items().length;
   $('learnOn').checked=enabled;`],
-[53259516,53259565,`  $('learnClear').disabled=!active||(!rows.length&&!paths30.items().length);`],
-[53260713,53260754,`enabled=$('learnOn').checked;paths30.breakLine();commit(true)`],
-[53260757,53260942,` $('learnClear').onclick=()=>{if(confirm('このアカウント・ワールドの地形学習をすべて消去しますか？ 回収記録は残ります。')){rows=[];paths30.load([]);commit(true)}};
+[57979422,57979471,`  $('learnClear').disabled=!active||(!rows.length&&!paths30.items().length);`],
+[57980619,57980660,`enabled=$('learnOn').checked;paths30.breakLine();commit(true)`],
+[57980663,57980848,` $('learnClear').onclick=()=>{if(confirm('このアカウント・ワールドの地形学習をすべて消去しますか？ 回収記録は残ります。')){rows=[];paths30.load([]);commit(true)}};
 `],
-[53263907,53263949,` return {paths30,switchTo,local,bind:f=>refresh=f,`],
-[73589601,73589601,`  index926();
+[57983813,57983855,` return {paths30,switchTo,local,bind:f=>refresh=f,`],
+[78309507,78309507,`  index926();
 `],
-[73592812,73593073,`  const a=t.angle||0,now=performance.now(),v={z,x:t.x,y:t.y,s:t.s,a,at:now,shape928:t.method==='shape928',terrace927:t.method==='terrace927',terrain926:t.method==='terrain926'||t.method==='approach30',sector117:t.method==='sector117',color107:t.method==='color107',arc84:t.method==='arc84',rim86:t.method==='rim86',moon88:t.method==='moon88'&&!z.layer,terrain89:t.method==='terrain89'};
+[78312718,78312979,`  const a=t.angle||0,now=performance.now(),v={z,x:t.x,y:t.y,s:t.s,a,at:now,shape928:t.method==='shape928',terrace927:t.method==='terrace927',terrain926:t.method==='terrain926'||t.method==='approach30',sector117:t.method==='sector117',color107:t.method==='color107',arc84:t.method==='arc84',rim86:t.method==='rim86',moon88:t.method==='moon88'&&!z.layer,terrain89:t.method==='terrain89'};
 `],
-[73593439,73593439,`  v.drift31=t.method==="drift31";v.relief31=t.method==="relief31";
+[78313345,78313345,`  v.drift31=t.method==="drift31";v.relief31=t.method==="relief31";
   if(t.confidence>=.80&&z?.data&&t.s>=45&&t.s<=244&&Number.isFinite(t.x+t.y+a))v.reuse31=true;
 `],
-[73602832,73602989,`   const step=Math.max(1,Math.round((method==='terrain926'?.092:method==='room'?.072:method==='detailSpin'?.053:radius?.09:s<57?.18:.143)*s/dx)),edge=Math.ceil(.65*s/Math.min(dx,dy));
+[78322738,78322895,`   const step=Math.max(1,Math.round((method==='terrain926'?.092:method==='room'?.072:method==='detailSpin'?.053:radius?.09:s<57?.18:.143)*s/dx)),edge=Math.ceil(.65*s/Math.min(dx,dy));
 `],
-[73603302,73603371,`    const o=(x+W*y)*4;if(d[o+3]<100||z.mask&&!z.mask[o>>2]&&method!=='terrain926')continue;
+[78323208,78323277,`    const o=(x+W*y)*4;if(d[o+3]<100||z.mask&&!z.mask[o>>2]&&method!=='terrain926')continue;
 `],
-[73604566,73604589,`  return {scan,finish,queue}
+[78324472,78324495,`  return {scan,finish,queue}
 `],
-[73648872,73648872,` // Map correction and minimap recovery share the same terrain check. Warps
+[78368778,78368778,` // Map correction and minimap recovery share the same terrain check. Warps
  // propose transforms only. Score a separate set of pixels before returning.
  let focus926=[];
  // Sparse terrain and the temple arena. Instead of correlating sky or fog,
@@ -3599,7 +3599,7 @@ function edges30(pic,w,h,c){
  }
 
 `],
-[73651222,73651222,` // Warm-coloured platforms can be surrounded by a translucent sky instead
+[78371128,78371128,` // Warm-coloured platforms can be surrounded by a translucent sky instead
  // of the neutral background in the atlas. Match the footprint, then require
  // independent confirmation at projected warp positions on the same floor.
  // Where the HUD shows the scene through the sky, compare the land silhouette
@@ -3808,7 +3808,7 @@ function edges30(pic,w,h,c){
  }
 
 `],
-[73651263,73651263,`  if(!local&&(!locked||seq||empty||locked.terrace927)){
+[78371169,78371169,`  if(!local&&(!locked||seq||empty||locked.terrace927)){
    const deck=terrace927(pic,w,h,c);
    if(deck)return deck
   }
@@ -3816,14 +3816,14 @@ function edges30(pic,w,h,c){
   const recovered926=local926(pic,w,h,c);
   if(recovered926)return recovered926;
 `],
-[73651409,73651489,`  const v=query(pic,w,h,c);if(!v)return local?undefined:terrain926(pic,w,h,c,null,seed90)||!seed90&&shape928(pic,w,h,c)||rimSearch86(pic,w,h,c);
+[78371315,78371395,`  const v=query(pic,w,h,c);if(!v)return local?undefined:terrain926(pic,w,h,c,null,seed90)||!seed90&&shape928(pic,w,h,c)||rimSearch86(pic,w,h,c);
 `],
-[73659629,73659629,`  if(seq%2===0||v.featurePoor){
+[78379535,78379535,`  if(seq%2===0||v.featurePoor){
    const hit926=terrain926(pic,w,h,c,null,seed90);if(hit926)return hit926;
    if(!seed90){const f=shape928(pic,w,h,c);if(f)return f}
   }
 `],
-[73667334,73667334,` if(map===2||map===36||map===37){
+[78387240,78387240,` if(map===2||map===36||map===37){
   const coast=contour929(pic,w,h,{x:cx,y:cy,r:250},{map,layer});
   if(coast)return coast;
   const match=terrain926(pic,w,h,{x:cx,y:cy,r:layer?125:250},{map,layer});
@@ -3834,32 +3834,32 @@ function edges30(pic,w,h,c){
   }
  }
 `],
-[73673123,73673328,` return {offset31,relief31,edges30,contour929,shape928,local926,terrain926,wide90:wide90,seed90(p){seed90=p},pad89,recover107,setGoals80(a){routeHints80=a||[]},search,rimSearch86,init,train,restore,correct,get totalKeys(){return totalKeys},reset,remember,lost,setDetail,
+[78393029,78393234,` return {offset31,relief31,edges30,contour929,shape928,local926,terrain926,wide90:wide90,seed90(p){seed90=p},pad89,recover107,setGoals80(a){routeHints80=a||[]},search,rimSearch86,init,train,restore,correct,get totalKeys(){return totalKeys},reset,remember,lost,setDetail,
 `],
-[73689849,73689849,`   // Keep the base palette for island outlines. HD tile seams and fine
+[78409755,78409755,`   // Keep the base palette for island outlines. HD tile seams and fine
    // strokes should not separate neighbouring parts of a narrow bridge.
    const deck928=map===37&&!layer?c.getImageData(0,0,W,H).data:null;
 `],
-[73690342,73690439,`   refs.push({deck928,sharp107,key,map,layer,W,H,r,dx:r.w/W,dy:r.h/H,data:c.getImageData(0,0,W,H).data})
+[78410248,78410345,`   refs.push({deck928,sharp107,key,map,layer,W,H,r,dx:r.w/W,dy:r.h/H,data:c.getImageData(0,0,W,H).data})
 `],
-[73695179,73695179,`  // Decode only the suggested surface tile. All tests still use the new frame.
+[78415085,78415085,`  // Decode only the suggested surface tile. All tests still use the new frame.
   const top30=d.project30?.[0];
   if(top30&&!top30[1]&&top30[0]===2&&!d.seed90&&validMap(2,0)){
    try{await neighborhood(top30[0],top30[2],top30[3])}catch{}
   }
 `],
-[73695291,73695328,`  let c=findCenter(pic,w,h,aim,pad),observed31=null;
+[78415197,78415234,`  let c=findCenter(pic,w,h,aim,pad),observed31=null;
 `],
-[73695559,73695587,`   function core107(x,y,strict=false){
+[78415465,78415493,`   function core107(x,y,strict=false){
 `],
-[73695829,73695860,`    return strict?n>=44&&outer<n*.62:n>=12&&outer<n*1.45
+[78415735,78415766,`    return strict?n>=44&&outer<n*.62:n>=12&&outer<n*1.45
 `],
-[73695919,73696031,`   // Do not use a smaller cyan landmark as the HUD when the actual
+[78415825,78415937,`   // Do not use a smaller cyan landmark as the HUD when the actual
    // player arrow has a strong core in the normalized desktop frame.
    if(c&&!c.pad&&c.r<72&&core107(168,124,!near(168,124,49)))c={x:168,y:124,r:106};
    else if(near(168,124,28)&&(!c||Math.abs(c.r-106)>9||Math.abs(c.y-124)>8)&&core107(168,124))c={x:168,y:124,r:106};
 `],
-[73696128,73696128,`   // Wide touch HUD in captured phone clips. Ignore the nearby blue
+[78416034,78416034,`   // Wide touch HUD in captured phone clips. Ignore the nearby blue
    // HUD buttons if the actual arrow and the left menu glyph both agree.
    if(core107(302,158,!near(302,158,26))){
     let rim=0;
@@ -3873,7 +3873,7 @@ function edges30(pic,w,h,c){
     }
    }
 `],
-[73698960,73698960,`  // A clipped circle is not a valid HUD for general tracking. Only
+[78418866,78418866,`  // A clipped circle is not a valid HUD for general tracking. Only
   // allow the visible arena with its three corroborating markers.
   if((!c||c.x<92)&&!aim&&!d.seed90&&w===508&&h===443&&validMap(37,0)){
    // A teammate or combat flash may touch the edge of the arrow.
@@ -3913,7 +3913,7 @@ function edges30(pic,w,h,c){
    }
   }
 `],
-[73699110,73699110,`  if(!aim&&w===508&&h===443){
+[78419016,78419016,`  if(!aim&&w===508&&h===443){
    let light=0,dark=0,detail30=0;
    for(let y=6;y<240;y+=3)for(let x=6;x<348;x+=3){
     const i=(x+y*w)*4;
@@ -3926,7 +3926,7 @@ function edges30(pic,w,h,c){
    }
   }
 `],
-[73699742,73699742,`  }
+[78419648,78419648,`  }
   if(!d.seed90){
    const seeds=d.project30?.slice(0,4)||[];
    for(const [m,l,x,y] of d.project30?[...seeds,...(d.goals80||[])]:[]){
@@ -3962,12 +3962,12 @@ function edges30(pic,w,h,c){
     spin.remember(t,p.z,pic,w,h);postMessage(t);return
    }
 `],
-[73700952,73701020,`   const p=spin.local926(pic,w,h,c)||spin.terrain926(pic,w,h,c,null,d.seed90)||!d.seed90&&spin.shape928(pic,w,h,c)||spin.rimSearch86(pic,w,h,c)||spin.recover107(pic,w,h,c);
+[78420858,78420926,`   const p=spin.local926(pic,w,h,c)||spin.terrain926(pic,w,h,c,null,d.seed90)||!d.seed90&&spin.shape928(pic,w,h,c)||spin.rimSearch86(pic,w,h,c)||spin.recover107(pic,w,h,c);
 `],
-[73702467,73702630,`   if(p&&p.method!=='shape928'&&p.method!=='terrace927'&&p.method!=='terrain926'&&p.method!=='color107'&&p.method!=='relief107'&&p.method!=='terrain89'&&p.method!=='moon88'&&p.method!=='pair'&&p.method!=='rim86'&&!p.z.layer&&p.z.dx>1){
+[78422373,78422536,`   if(p&&p.method!=='shape928'&&p.method!=='terrace927'&&p.method!=='terrain926'&&p.method!=='color107'&&p.method!=='relief107'&&p.method!=='terrain89'&&p.method!=='moon88'&&p.method!=='pair'&&p.method!=='rim86'&&!p.z.layer&&p.z.dx>1){
 `],
-[73735204,73735235,`ways.push(a);if(p.overview928)ways.push([p.map,0,p.x,p.y,p.area,a[5]])}else hints.push(a)`],
-[73742480,73742534,`   // Off-centre arrows are common when the warp description is open.
+[78455110,78455141,`ways.push(a);if(p.overview928)ways.push([p.map,0,p.x,p.y,p.area,a[5]])}else hints.push(a)`],
+[78462386,78462440,`   // Off-centre arrows are common when the warp description is open.
    // Require the selection ring outside the old centre search window.
    if(cx<76||cy<76||cx>w-76||cy>h-76)continue;
    let ring=0;
@@ -3982,17 +3982,17 @@ function edges30(pic,w,h,c){
    }
    if(ring>=10||Math.hypot(cx-w/2,cy-h/2)<192)out.push({cx,cy,ring})
 `],
-[73742538,73742538,`  const marked=out.filter(v=>v.ring>=10);
+[78462444,78462444,`  const marked=out.filter(v=>v.ring>=10);
   if(marked.length===1)return marked[0];
 `],
-[73753544,73753579,`function clearTracking(full=false){
+[78473450,78473485,`function clearTracking(full=false){
  travel30.reset();Terrain.paths30.breakLine();`],
-[73755997,73756061,` // Late results cannot record anything. Keep only an untrusted search
+[78475903,78475967,` // Late results cannot record anything. Keep only an untrusted search
  // hint from the old frame, and require the usual fresh confirmation streak.
  if(advanced()&&performance.now()-measured>1150&&!discardFrame){
   if(atlasMode){travel30.lost();travel30.delayed(t,performance.now()-measured);Terrain.paths30.breakLine()}`],
-[73756826,73756908,`  if(atlasMode&&(t.reason==='boundary87'||t.reason==='obscured30'||t.reason==='blank'||t.reason==='arrow'))`],
-[73756942,73756983,`  if(atlasMode){
+[78476732,78476814,`  if(atlasMode&&(t.reason==='boundary87'||t.reason==='obscured30'||t.reason==='blank'||t.reason==='arrow'))`],
+[78476848,78476889,`  if(atlasMode){
    if(t.reason==='floor31'){
     prior=lock=null;fixStreak=0;rewards?.lost();travel30.lost();Terrain.paths30.breakLine();holdPosition();
     signal('階層を照合中 ・ 直前の位置を保持しています');scheduleSample(120);return
@@ -4002,19 +4002,19 @@ function edges30(pic,w,h,c){
   }
   miss++;
   if(advanced()&&playerPosition`],
-[73760657,73760720,`  if(!playerPosition.verifying&&atlasMode)travel30.remember(playerPosition);
+[78480563,78480626,`  if(!playerPosition.verifying&&atlasMode)travel30.remember(playerPosition);
   if(!playerPosition.verifying){correction90.clear();recentFix=`],
-[73763886,73764009,`function feedLabel(t){
+[78483792,78483915,`function feedLabel(t){
  if(flow===t&&$('feedState').textContent)return;
  flow=t;$('feedState').textContent=t+' ・ v0.9.31'`],
-[73764899,73764921,`  travel30.menu(source,now);Terrain.paths30.breakLine();correction90.menu();`],
-[73766208,73766546,`  worker.postMessage({pic,w,h,aim,pad,fresh:awaitFresh,project30:atlasMode&&(!available||awaitFresh)?travel30.seeds(now):null,seed90:atlasMode?correction90.seed():null,goals80:atlasMode?worldUI.goals80():[],targetId:atlasMode?worldUI.config().target:mora.selected()?.id||0,destination:atlasMode&&worldUI.selected()?((p)=>[p.key,p.map,p.level,p.x,p.y])(worldUI.selected()):null},[pic.buffer]);awaitFresh=false
+[78484805,78484827,`  travel30.menu(source,now);Terrain.paths30.breakLine();correction90.menu();`],
+[78486114,78486452,`  worker.postMessage({pic,w,h,aim,pad,fresh:awaitFresh,project30:atlasMode&&(!available||awaitFresh)?travel30.seeds(now):null,seed90:atlasMode?correction90.seed():null,goals80:atlasMode?worldUI.goals80():[],targetId:atlasMode?worldUI.config().target:mora.selected()?.id||0,destination:atlasMode&&worldUI.selected()?((p)=>[p.key,p.map,p.level,p.x,p.y])(worldUI.selected()):null},[pic.buffer]);awaitFresh=false
 `],
-[73771066,73771119,`   if(allow(37,0))for(const p of HistoryPlus.points)if(p.overview928)ways.push([37,0,p.x,p.y,p.area,false]);
+[78490972,78491025,`   if(allow(37,0))for(const p of HistoryPlus.points)if(p.overview928)ways.push([37,0,p.x,p.y,p.area,false]);
    const hints=HistoryPlus.points.filter(p=>p.kind!==`],
-[73777206,73777341,` document.title='テイワットナビゲーション 0.9.31 β ｜ 全域マップ';worldUI.sync();worldUI.size();spot=null;layout();
+[78497112,78497247,` document.title='テイワットナビゲーション 0.9.31 β ｜ 全域マップ';worldUI.sync();worldUI.size();spot=null;layout();
 `],
-[73779031,73779184,`  el('device81').textContent='v0.9.31 β　・　'+(app.standalone()?'アプリで起動中':installed?'追加しました':'ブラウザで使用中');
+[78498937,78499090,`  el('device81').textContent='v0.9.31 β　・　'+(app.standalone()?'アプリで起動中':installed?'追加しました':'ブラウザで使用中');
 `]
   ];
   const edits=lite101?mobileEdits:deltas926;
@@ -4030,7 +4030,7 @@ function edges30(pic,w,h,c){
   }
   source926.push(bundle.slice(from926));
   const updated926=new Blob(source926,{type:'text/javascript'});
-  script(URL.createObjectURL(updated926),true,lite101?'sha384-j+eCt/VyTH8sqs/AsVWd8C21DlH0vag4UHgWYiM9EW0Hjmev2wJM2/IavK13AQ00':'sha384-IJgM3cORab8WaQ5ibKx3bVVsBHlGduaUy1wtke8darXi+EWgv7Yzmc62R2G4IhIc')
+  script(URL.createObjectURL(updated926),true,lite101?'sha384-Dl2e1UhWkJlUx9FRDl45n4EYdNnlsrNJ3koNoDRphV23CiFkIY3q8hMDaz1aVrQy':'sha384-lJZeCvzizEkNG+Bd4b1Z90AK4aNLaDohyR48/qt5QJ7UpL4m7vwHpGE+6PpBUX47')
  }catch{script(src)}
 })();
 </script>
