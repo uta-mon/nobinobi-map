@@ -25,7 +25,7 @@ window.addEventListener('hashchange',cleanLegacyLink83);
 })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#e7f6f2"><title>テイワットナビゲーション 0.9.29 β ｜ 全域マップ</title>
+<meta name="theme-color" content="#e7f6f2"><title>テイワットナビゲーション 0.9.30 β ｜ 全域マップ</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0b3943;color:#143b43;font:14px/1.55 system-ui,"Hiragino Sans","Yu Gothic",sans-serif;overflow:hidden;--gold:#efc775;--paper:#fffdf6;--teal:#00695e;--line:#d9e1d9;--ink:#103942}
 button,select,a,input{font:inherit;color:inherit;touch-action:manipulation}button,select{cursor:pointer;font-weight:650;background:white;border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 14px}button:hover{filter:brightness(.96)}button:active{transform:scale(.98)}button:disabled{opacity:.42}button:focus-visible,select:focus-visible{outline:3px solid #eb9952}svg{height:22px;width:22px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.row{display:flex;align-items:center;gap:8px}.grow{flex:1;min-width:0}h1,h2,p{margin:0}h1{font-size:19px;letter-spacing:.045em}h2{font-size:17px}small,.small{font-size:12px;color:#537173}#app{display:flex;height:100vh;height:100dvh;padding-top:env(safe-area-inset-top)}aside{display:flex;flex-direction:column;width:354px;background:var(--paper);z-index:4;box-shadow:0 0 18px #002b3830}
@@ -1311,7 +1311,7 @@ html.mobileUI #toolbox #win117{display:none}
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg"><symbol id="compass" viewBox="0 0 40 40"><circle cx="20" cy="20" r="15"/><path d="M20 1v6m0 26v6M1 20h6m26 0h6M9 31l7-15 15-7-7 15zM16 16l8 8"/><path d="M31 9l-7 15-8-8z" fill="currentColor"/></symbol><symbol id="menu" viewBox="0 0 24 24"><path d="M3 6h5m4 0h9M3 12h11m4 0h3M3 18h3m4 0h11"/><circle cx="10" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></symbol></svg>
 <nav id="switcher" aria-label="メインメニュー"><button id="menu100" aria-expanded="false" type="button"><svg class="uiIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg><span>メニュー</span></button>
 <div class="brand"><svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 1 14.5 9.5 23 12 14.5 14.5 12 23 9.5 14.5 1 12 9.5 9.5Z M5 5 7 7M19 5 17 7M5 19 7 17M19 19 17 17"/></svg><b>テイワットナビゲーション</b></div>
-<button type="button" id="artifactTab" aria-haspopup="dialog">聖遺物</button>
+
 <button id="mxMoney"><svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6 17 15H7Z M12 10v8"/></svg>モラ一覧</button>
 <button id="hubButton"><svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 19V9m6 10V4m6 15v-7m5 7H2"/></svg>探索記録</button>
 <button id="castToggle" aria-label="画面共有" hidden aria-pressed="false" title="ゲーム画面を共有して現在地を追従"><svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 4h20v13H2z M12 17v4m-5 0h10"/></svg><span>画面共有</span></button>
@@ -1337,7 +1337,7 @@ html.mobileUI #toolbox #win117{display:none}
    <option value="pad">5秒後に開始（コントローラー）</option>
    <option value="manual">映像だけ表示</option>
   </select>
- <label id="sceneChoice"><input id="autoScene" type="checkbox" checked><span>聖遺物診断に自動で切り替える<small>日本語の★5詳細・バッグ（1080p / 1440p）に対応。保存は確認後のみ。未保存の候補は共有終了時に消えます。</small></span></label>
+ 
  <div class="monitorGroup">
   <div class="row"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-5 0h10"/></svg><strong>フルスクリーンで遊ぶ</strong></div>
   <p>地図は別のモニターに置きます。次の画面で「画面全体」から<b>原神を映すモニター</b>を選んでください。原神が最小化中でも選べます。</p>
@@ -1684,7 +1684,7 @@ html.mobileUI #toolbox #win117{display:none}
 <dialog id="learning" class="nvPanel" aria-labelledby="learnTitle">
 <header><h2 id="learnTitle">地形学習と共有</h2><button data-exit aria-label="閉じる">×</button></header>
 <div class="studyStats"><b id="learnCounts"></b><div id="learnDetails"></div></div>
-<label class="nvCheck"><input id="learnOn" type="checkbox">この端末で地形を学習・利用する</label>
+<label class="nvCheck"><input id="learnOn" type="checkbox">この端末で地形と通行経路を学習する</label><p>案内中に通れた経路をこの端末に最大48件保存し、次の案内に使います。共有データには含みません。「学習を全消去」で削除できます。</p>
 <p>追従中に何度も一致した地形を保存します。保存先は現在のアカウントとワールドです。オフにすると保存済みの候補も検索から外れます。</p>
 <h3>位置が合わないとき</h3>
 <p>追従中に「現在地を補正」を押し、撮影した瞬間の位置を地図上で指定してください。未照合の補正は検索の手がかりとしてだけ残ります。映像と一致するまで位置の確定や共有はできません。</p>
@@ -1699,7 +1699,7 @@ html.mobileUI #toolbox #win117{display:none}
 </dialog>
 <dialog class="nvPanel" id="terrainTerms" aria-labelledby="termsTitle">
 <header><h2 id="termsTitle">利用規約・データの扱い</h2><button data-exit aria-label="閉じる">×</button></header>
-<small>テイワットナビゲーション 0.9.29 β ｜ 地形学習・共有に関する規約</small>
+<small>テイワットナビゲーション 0.9.30 β ｜ 地形学習・共有に関する規約</small>
 <h3>非公式の探索補助ツール</h3><p>この地図はどなたでも開けます。回収履歴やマイルートはブラウザ内に保存され、公開URLを共有しても相手には送られません。原神の地図・画像の権利は各権利者に帰属します。© HoYoverse</p>
 <p>ゲームの画面共有はご本人が開始してください。アプリは端末内で映像を解析し、ゲームを操作しません。判定には誤りがあります。ゲームの規約への適合を保証するものではありません。ゲームの地図、画像などの権利は各権利者に帰属します。</p>
 <h3>自動記録（試験）</h3>
@@ -1798,7 +1798,7 @@ a.androidGuide:focus-visible{outline:3px solid #147caf;outline-offset:2px}
 </style>
 <dialog id="pwa81" class="nvPanel">
 <header><h2 class="grow">Web版とオフライン</h2><button data-exit aria-label="閉じる">×</button></header>
-<div class="badge81"><img src="./airu-192.png" alt="アイル"><div><b>テイワットナビゲーション</b><small id="device81">v0.9.29 β</small></div></div>
+<div class="badge81"><img src="./airu-192.png" alt="アイル"><div><b>テイワットナビゲーション</b><small id="device81">v0.9.30 β</small></div></div>
 <section>
 <p id="how81"></p>
 <a class="androidGuide" href="https://uta-mon.github.io/nobinobi-map/android/" target="_blank" rel="noopener noreferrer">Androidで原神のプレイ中に案内を受ける ↗</a>
@@ -1842,7 +1842,7 @@ a.androidGuide:focus-visible{outline:3px solid #147caf;outline-offset:2px}
 <button class="menuItem" id="rewardOpen">獲得認識 β <svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="m8 6 6 6-6 6"/></svg></button>
 <h3>討伐記録</h3><small id="huntTotal"></small>
 <div class="nvChoice"><button id="mExport">全マップのモラ一覧をCSVで保存</button><button id="mReset">テイワットの討伐チェックをリセット（従来の109地点）</button></div>
-<button id="termsMenu" class="menuItem" data-terms>利用規約・データの扱い　›</button><div class="version">テイワットナビゲーション　0.9.29 β</div></dialog>
+<button id="termsMenu" class="menuItem" data-terms>利用規約・データの扱い　›</button><div class="version">テイワットナビゲーション　0.9.30 β</div></dialog>
 <dialog id="treasure99" class="nvPanel hunt99" aria-labelledby="title99">
 <header><h2 id="title99">宝箱と探索アイテム</h2><button data-exit aria-label="閉じる">×</button></header>
 <div id="kinds99"></div>
@@ -1960,7 +1960,7 @@ a.androidGuide:focus-visible{outline:3px solid #147caf;outline-offset:2px}
 
   <button id="calibrate">範囲調整</button>
  </div>
- <button type="button" id="sceneMode" aria-pressed="true">聖遺物の自動切替　オン</button><div id="padRow"><button id="padMode" aria-pressed="false">コントローラー</button><button id="rewardBadge">獲得認識 β</button><span hidden id="feedState"></span></div>
+ <div id="padRow"><button id="padMode" aria-pressed="false">コントローラー</button><button id="rewardBadge">獲得認識 β</button><span hidden id="feedState"></span></div>
  <button id="reacquire" hidden>現在地を再探索</button><button id="open90" hidden>大地図で補正 β</button><button id="fixNow" hidden>現在地を補正</button><div id="signal" role="status">ミニマップの回転に対応</div>
 </div>
 </div>
@@ -2006,7 +2006,7 @@ a.androidGuide:focus-visible{outline:3px solid #147caf;outline-offset:2px}
 </details>
 </dialog>
 <dialog id="journal" aria-labelledby="jtitle">
-<div class="jhead"><div><div class="cap">テイワットナビゲーション　/　開発版 0.9.29 β</div><h2 id="jtitle">アカウント・バックアップ</h2></div><button id="jclose" aria-label="記録を閉じる">×</button></div>
+<div class="jhead"><div><div class="cap">テイワットナビゲーション　/　開発版 0.9.30 β</div><h2 id="jtitle">アカウント・バックアップ</h2></div><button id="jclose" aria-label="記録を閉じる">×</button></div>
 <div class="jbody">
 <div class="pair">
 <label>アカウント<span><select id="accountPick"></select><button id="accountNew" aria-label="アカウント追加">＋</button></span></label>
@@ -2127,10 +2127,127 @@ function progress98(value){
   const digest=await crypto.subtle.digest('SHA-384',await bundle.arrayBuffer());
   if('sha384-'+btoa(String.fromCharCode(...new Uint8Array(digest)))!==integrity)throw Error();
   progress98(91);
-  if(lite101){script(URL.createObjectURL(bundle),true);return}
-  // Web 0.9.29. Apply only to the SHA-384 verified desktop v22 data.
+  if(lite101){
+   const mobile30=[];let last30=0;
+   for(const n of [6416156, 10024465, 10037723, 10039525]){
+    mobile30.push(bundle.slice(last30,n),'0.9.30');last30=n+6
+   }
+   mobile30.push(bundle.slice(last30));
+   script(URL.createObjectURL(new Blob(mobile30,{type:'text/javascript'})),true,'sha384-eony3rX9wnAf13+nC0i0yL6dltqQfxA1C07/iP/k/BquU5VMwbEp5HQPdkup8Vxi');return
+  }
+  // Web 0.9.30. Apply only to the SHA-384 verified desktop v22 data.
   // Keep the map payload cached. Browser SRI checks the assembled script.
   const deltas926=[
+[45857401,45857421,`// Scope-bound, volatile. Only a multi-frame fix can update this record.
+const travel30=(()=>{
+ let owner=null,last=null,frame=null,until=0,opened=false,missing=0,hint=null,poll=0;
+ const probe=document.createElement('canvas');probe.width=480;probe.height=270;
+ const g=probe.getContext('2d',{willReadFrequently:true});
+ function reset(){last=frame=hint=owner=null;until=poll=missing=0;opened=false}
+ function check(){if(owner!==Journal.scope()){reset();owner=Journal.scope()}}
+ function remember(t){
+  check();if(!t||!Number.isFinite(t.x+t.y+t.confidence+t.at)||t.verifying||t.stale||t.confidence<.75||mapGate.blocked)return;
+  last={map:t.map_id,level:t.layer_id,x:t.x,y:t.y,at:t.at,estimate:'直前の位置'};
+  frame=null;opened=false;hint=null;missing=until=0
+ }
+ function display(){
+  check();
+  return frame&&performance.now()-frame.at<950?frame:last
+ }
+ function obscured(p){
+  check();if(!last||!p||p[0]!==last.map||p[1]!==last.level||performance.now()-last.at>1700||
+    Math.hypot(last.x-p[2],last.y-p[3])>19)return;
+  frame={map:p[0],level:p[1],x:p[2],y:p[3],estimate:'地形から推定',at:performance.now()}
+ }
+ // Score the spacing of other warp symbols around a selected ring on a
+ // north-up map. Ambiguous or absent rings leave the itinerary order intact.
+ function selected(source,points){
+  if(!points.length&& !HistoryPlus.points?.length)return;
+  const f=screenFrames82.get(source)||{x:0,y:0,w:source.displayWidth||source.videoWidth||source.width,h:source.displayHeight||source.videoHeight||source.height};
+  if(!f.w||!f.h)return;
+  const s=Math.min(480/f.w,270/f.h),W=Math.round(f.w*s),H=Math.round(f.h*s);
+  g.drawImage(source,f.x,f.y,f.w,f.h,0,0,W,H);
+  const a=g.getImageData(0,0,W,H).data,icons=[],rings=[];
+  function white(x,y){const j=(x+W*y)*4;return a[j]>190&&a[j+1]>190&&a[j+2]>178}
+  for(let y=12;y<H-12;y++)for(let x=14;x<W-14;x++){
+   const j=4*(x+W*y);
+   if(a[j]>111||a[j+2]<117||a[j+1]<90||a[j+2]-a[j]<63)continue;
+   if(!white(x,y+3)||!white(x-2,y+1)&&!white(x+2,y+1)||!white(x,y-3)&&!white(x,y-4))continue;
+   if(icons.some(p=>Math.abs(x-p.x)<5&&Math.abs(y-p.y)<5))continue;
+   const mark={x,y};icons.push(mark);
+   if(icons.length>85)return;
+   for(const r of [7,8,9,10]){
+    let n=0;
+    for(let k=0;k<16;k++){
+     const t=k*Math.PI/8,dx=Math.cos(t),dy=Math.sin(t);
+     if([r-1,r,r+1].some(b=>white(Math.round(x+dx*b),Math.round(y+dy*b))))n++
+    }
+    if(n>=12){rings.push(mark);break}
+   }
+  }
+  if(rings.length!==1||icons.length<3)return;
+  const [center]=rings;
+  const warps=HistoryPlus.points.filter(t=>t.kind==='w'&&!t.uncertain);
+  if(!points.length&&icons.length<5)return;
+  // With no itinerary, require four other matching neighbours and a unique
+  // best map before using the selection as a search hint.
+  const pool=points.length?points:warps;
+  const scores=pool.map(p=>{
+   const near=warps.filter(q=>q.kind==='w'&&q.map===p.map&&q!==p&&
+     (q.level===p.level||q.level===0)&&Math.hypot(q.x-p.x,q.y-p.y)<1500);
+   let score=0;
+   if(near.length<(points.length?2:4))return {key:p.key,score};
+   for(let z=.04;z<1.7;z*=1.038){
+    const used=new Set([center]);
+    for(const q of near){
+     const x=center.x+(q.x-p.x)*z,y=center.y+(q.y-p.y)*z;
+     const match=icons.find(m=>!used.has(m)&&(m.x-x)**2+(m.y-y)**2<22);
+     if(match)used.add(match)
+    }
+    score=Math.max(score,used.size-1)
+   }
+   return {key:p.key,score}
+  }).sort((a,b)=>b.score-a.score);
+  if(scores[0]?.score>=(points.length?2:4)&&scores[0].score>(scores[1]?.score||0))return scores[0].key
+ }
+ function controller(source,now){
+  if(now<poll||!missing)return false;
+  check();poll=now+450;
+  try{
+   const hit=selected(source,worldUI.forecast30());
+   if(hit){hint=hit;return true}
+  }catch{}
+  return false
+ }
+ function menu(source,now){
+  check();opened=true;frame=null;missing=0;until=now+9000;
+  if(now<poll)return;
+  poll=now+420;
+  try{hint=selected(source,worldUI.forecast30())||hint}catch{}
+ }
+ function lost(){
+  check();if(++missing===2&&performance.now()>until){until=performance.now()+5500;hint=null}
+ }
+ function seeds(now){
+  check();if(opened){opened=false;until=now+9000}
+  if(now>until&&last)return [];
+  const rows=worldUI.forecast30();
+  const seen=hint&&HistoryPlus.byKey.get(hint);if(seen&&!rows.includes(seen))rows.unshift(seen);
+  if(hint)rows.sort((p,q)=>Number(q.key===hint)-Number(p.key===hint));
+  const result=rows.slice(0,2).map(landing112).map(p=>[p.map,p.level,p.x,p.y]);
+  if(last&&now-last.at<120000)result.push([last.map,last.level,last.x,last.y]);
+  // The same entrance is pictured on the overview and on the inner layer.
+  for(const p of rows.slice(0,2)){
+   const alt=p.id===96379?283:p.id===99300?303:null;
+   if(alt!=null)result.push([p.map,alt,p.x,p.y])
+  }
+  return result.slice(0,4)
+ }
+ return {controller,reset,remember,display,menu,lost,seeds,obscured}
+})();
+
+const mapGate=(()=>{`],
+[45858809,45858849,`    if(closeGlyph(source)||travel30.controller(source,now))until=now+600;`],
 [46152981,46153033,`  // The three icons also appear on the overview, but arrival is inside.
   if(map===37&&kind==='w'&&!p.level){
    const destination=id===96381?286:id===96382?290:id===96383?291:0;
@@ -2139,14 +2256,243 @@ function progress98(value){
    }
   }
   Enemy104.attach(p);points.push(p);byKey.set(key,p)`],
+[46160569,46160694,`  $('hubAccount').textContent='テイワットナビゲーション 0.9.30 β　/　'+scope().account+' ・ '+scope().world;
+`],
 [46411619,46411680,`  const inView=p=>p&&p.map===map&&(layer<0||p.level===layer||layer===0&&p.overview928);`],
+[46412063,46412106,`  const line=(a,b,warp)=>drawLeg30(a,b,warp,stroke30);
+  const stroke30=(a,b,warp)=>{
+   if(!inView(a)`],
 [46464322,46464426,`  visible=rows.filter(p=>(layer===-1||p.level===layer||layer===0&&p.overview928)&&(!f||(f==='open'?H.isOpen(p):H.status(p)===f)));`],
+[46485423,46485491,`  drawLeg30(fix,via||goal,!!via,line);if(via&&via!==goal)drawLeg30(via,goal,false,line);`],
+[46487310,46487340,`// Short paths read from the three linked play recordings. Restricted to
+// the approach actually shown and never used to infer a player position.
+const filmed30={
+ '2/77772':[
+  [0,'崖から湿地の洞窟へ滑翔',[[ -9037,4839],[-9054,4854],[-9072,4887],[-9074,4906],[-9067,4916]]],
+  [195,'洞窟の奥のワープへ',[[-9078,4936],[-9092,4957],[-9102,4982]]]],
+ '2/53858':[[0,'水の通路から遺跡へ',[[-4776,-2491],[-4779,-2489],[-4773,-2476],[-4763,-2437],[-4756,-2413],[-4748,-2388],[-4742,-2376],[-4749,-2385],[-4732,-2394]]]],
+ '2/55764':[[140,'遺跡の床から水中へ',[[-4632,-118],[-4651,-114],[-4658,-110],[-4663,-106]]]]
+};
+const detours30=new Map();
+function shore30(a,b){
+ if(!sameLevel(a,b)||a.map!==2||a.level!==0||len(a,b)>850||len(a,b)<95||!crossing110(a,b))return;
+ const key=[Math.round(a.x/10),Math.round(a.y/10),b.key,b.x,b.y].join('/');
+ if(detours30.has(key))return detours30.get(key);
+ const wet=(x,y)=>{
+  const i=Math.floor((x+16583)/16),j=Math.floor((y+9531)/16);
+  return i<0||i>=1351||j<0||j>=1188||!!water110[j*2048+i]
+ };
+ const dry=(p,q)=>{
+  const steps=Math.ceil(Math.hypot(p.x-q.x,p.y-q.y)/7);
+  for(let j=0;j<=steps;j++)if(wet(p.x+(q.x-p.x)*j/steps,p.y+(q.y-p.y)*j/steps))return false;
+  return true
+ };
+ // Bounded eight-neighbour search through dry surface cells. No invented
+ // crossings in deep water. Leave unspecified underwater paths alone.
+ function path(){
+  if(wet(a.x,a.y)||wet(b.x,b.y))return;
+  const heap=[],best=new Map();
+  function push(t){
+   let j=heap.length;
+   while(j&&heap[(j-1)>>1].f>t.f){heap[j]=heap[(j-1)>>1];j=(j-1)>>1}
+   heap[j]=t
+  }
+  function pop(){
+   const t=heap[0],e=heap.pop();
+   if(!heap.length)return t;
+   let i=0;
+   while(2*i+1<heap.length){
+    let j=2*i+1;if(j+1<heap.length&&heap[j+1].f<heap[j].f)j++;
+    if(e.f<=heap[j].f)break;
+    heap[i]=heap[j];i=j
+   }
+   heap[i]=e;return t
+  }
+  const direct=len(a,b);
+  push({x:a.x,y:a.y,i:0,j:0,d:0,f:direct});best.set(0,0);
+  for(let n=0;n<1250&&heap.length;n++){
+   let t=pop();if(t.d>best.get(256*t.i+t.j))continue;
+   if(len(t,b)<32&&dry(t,b)){
+    const full=[b],out=[];for(let u=t;u;u=u.prev)full.unshift(u);
+    for(let i=0;i<full.length-1;){
+     let j=full.length-1;
+     while(j>i+1&&!dry(full[i],full[j]))j--;
+     if(j!==full.length-1)out.push([full[j].x,full[j].y]);i=j
+    }
+    return out.length?out:undefined
+   }
+   for(let v=-1;v<=1;v++)for(let u=-1;u<=1;u++){
+    if(!u&&!v)continue;
+    let i=t.i+u,j=t.j+v,k=256*i+j,d=t.d+16*Math.hypot(u,v);
+    if(d>=(best.get(k)??Infinity))continue;
+    const next={x:t.x+16*u,y:t.y+16*v,i,j,d,prev:t};next.f=d+len(next,b);
+    if(next.f>direct*1.48||!dry(t,next))continue;
+    best.set(k,d);push(next)
+   }
+  }
+ }
+ const via=path();
+ if(detours30.size>=64)detours30.clear();detours30.set(key,via);
+ return via
+}
+function turn30(a,b){
+ if(!a||!b||a.map!==b.map||a.estimate||b.uncertain||len(a,b)*ratio70(a.map)<22)return;
+ const same=sameLevel(a,b),encode=([x,y])=>({map:a.map,level:a.level,x,y});
+ let label='通行履歴',path=same&&Terrain.paths30.get(a,b);
+ if(!path){
+  const take=filmed30[b.key]?.find(q=>q[0]===a.level);
+  if(take){
+   const pts=take[2].map(encode);
+   let j=0;for(let i=1;i<pts.length;i++)if(len(a,pts[i])<len(a,pts[j]))j=i;
+   if(len(a,pts[j])<32){label=take[1];path=take[2].slice(j+(len(a,pts[j])<15?1:0))}
+  }
+ }
+ if(!path&&same&&!access110(b)?.weight){path=shore30(a,b);label='水辺を迂回（推定）'}
+ if(!path?.length)return;
+ const pts=path.map(encode);
+ while(pts.length&&display70(a,pts[0])<12)pts.shift();
+ if(!pts.length)return;
+ return {label,next:pts[0],pts:[a,...pts,...(same?[b]:[])],same}
+}
+function drawLeg30(a,b,warp,draw){
+ const path=!warp&&turn30(a,b);
+ if(!path){draw(a,b,warp);return}
+ for(let i=1;i<path.pts.length;i++)draw(path.pts[i-1],path.pts[i],false)
+}
+
+ function paintDrive(ui=null){`],
+[46487459,46487570,`  const goal=plan?(plan.manual||nextStop())?.p:selected,via=transfer&&transfer.p===goal?transfer.via:activeVia109(goal);`],
+[46488015,46488106,`  const turn=live&&!via&&turn30(fix,goal),aim30=turn?.next||goal;
+  const sector=same?(Math.round(Math.atan2(aim30.x-fix.x,fix.y-aim30.y)*4/Math.PI)+8)%8:null;`],
+[46489143,46489183,`  if(turn){
+   node('dnBasis')&&(node('dnBasis').textContent=turn.label);
+   node('dnHint').textContent=turn.label+' ・ 目印まで '+metres21(fix,turn.next);
+  }
+  if(fix?.estimate){
+   node('dnArrow').style.visibility='hidden';node('dnDir').textContent='再照合中';
+   node('dnOrient')`],
+[46489326,46489379,`   if(turn){node('dnHint').textContent=turn.label+' ・ 入口まで';node('dnDist').textContent=metres21(fix,turn.next)}
+   if(!via&&!turn){node('dnDir').textContent='階層移動';`],
+[46490440,46490521,`   if(!via&&!turn&&live&&same&&sameLevel(fix,goal))ui.dnHint.textContent='水平距離';`],
+[46515051,46515089,`   if(tmp20!==correction90.current()){
+    ctx.fillStyle='#17313ded';ctx.fillRect(u-47,v+15,94,23);
+    ctx.fillStyle='#fff';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText(tmp20.estimate,u,v+31)
+   }
+   if(tmp20===correction90.current()){`],
 [46517737,46517858,`   if(p.map!==map||layer>=0&&p.level!==layer&&!(layer===0&&p.overview928)||land.value&&p.area!==+land.value||cats.value&&cats.value!==p.kind)continue;`],
 [52871603,52871878,`  visible=points.filter(p=>p.map===map&&(layer===-1||p.level===layer||layer===0&&p.overview928)&&(!type.value||type.value===p.kind)&&(!land.value||+land.value===p.area)&&(filter.value==='picked'?pick?.has(p.key):!filter.value||+filter.value===p.label)&&(!f||(f==='open'?H.isOpen(p):H.status(p)===f)));`],
+[52895187,52895240,` const a=m.last;if(!a||now-a.stamp>=5000||mapGate.blocked)return travel30.display();`],
+[52895241,52895313,`  const preview30=travel30.display();if(preview30?.estimate==='地形から推定')return preview30;
+  const age=now-a.stamp,t=Math.min(.55,age/1000,10/Math.max(1,m.speed));`],
+[52899786,52899833,`  const path=turn30(a,p)?.pts||[a,p];
+  return path.slice(1).some((to,i)=>nearSegment30(here,path[i],to,p.key))
+ }
+ function nearSegment30(here,a,p,key){
+  const dx=p.x-a.x,dy=p.y-a.y,span=dx*dx+dy*dy;`],
+[52899993,52900017,`walkingKey===key?24:15`],
 [52904805,52904880,`  return p.map!==map||layer>=0&&p.level!==layer&&!(layer===0&&p.overview928)||u<a.l||v<a.t||u>a.r||v>a.b`],
+[52925102,52925157,`  const fix=live||travel30.display()||(transfer?.p===p?transfer.here:null);`],
+[52927269,52927338,`  if(local)drawLeg30(fix,via||p,!!via,leg);
+  if(via&&via!==p)drawLeg30(via,p,false,leg);`],
+[52935740,52935817,`  const turn=!close20&&turn30(here,p),aim30=turn?.next||p;
+  const sector=(Math.round(Math.atan2(aim30.x-here.x,here.y-aim30.y)*4/Math.PI)+8)%8;`],
+[52936223,52936281,`  const direct=turn?turn.label+' ・ '+dir+'へ '+metres21(here,turn.next)+'　目的地まで水平 '+metres21(here,p):dir+'へ　水平距離 '+metres21(here,p);
+  if(turn)walkKeys.splice(0,walkKeys.length,'mapDir'+sector);`],
+[52936737,52936765,`  if(turn&&!same&&filmed30[p.key]){
+   transfer=null;heldWarp=null;nearAt=null;pinWarp.remove();
+   const msg=turn.label+' ・ '+dir+'へ '+metres21(here,turn.next);
+   renderTurn(name,msg);speakTurn(p.key+'/entry30/'+sector,'floor',msg,['mapDir'+sector]);return
+  }
+  const entry110=gate110(p);`],
+[52941054,52941119,`  if(mapGate.blocked&&!reading)return;
+  if(!reading){
+   extra99.fix(t);
+   Terrain.paths30.step(t,!paused71&&plan?(plan.manual||nextStop())?.p:null)
+  }`],
+[53255649,53255661,`  forecast30(){
+   const row=plan&&(plan.manual||nextStop()),p=row?.p||selected;
+   if(!p)return [];
+   const out=[],add=w=>{if(isTravel111(w)&&!w.uncertain&&!out.includes(w))out.push(w)};
+   if(transfer?.p===p)add(transfer.via);
+   add(row?.via);add(p);
+   if(!out.length&&p.kind!=='w'&&plan?.allowWarp!==false)add(closest109(p).via);
+   if(!paused71){
+    const next=getNextLeg(p);
+    if(next){
+     if(plan)add(stops()[next.i]?.via);
+     add(next.p);
+     if(next.p.kind!=='w'&&plan?.allowWarp!==false)add(closest109(next.p).via)
+    }
+   }
+   return out.slice(0,4)
+  },
+  goals80(){`],
+[53257092,53257176,`// Segment records contain a few coordinates only. Never add these to the
+// shared image-signature export. Disconnect on loss, loading or floor change.
+function routeMemory30(){
+ let trails=[],line=[],goal='',stamp=0,raw=null;
+ const ok=()=>enabled&&active&&owner===identity();
+ function load(items){
+  line=[];goal='';stamp=0;raw=null;
+  trails=Array.isArray(items)?items.filter(o=>{
+   const t=HistoryPlus.byKey.get(o?.key);
+   return t&&t.map===o.m&&t.level===o.l&&maps[t.map].version===o.ver&&Array.isArray(o.xy)&&o.xy.length<=100&&o.xy.length>=3&&
+    o.xy.every(x=>Array.isArray(x)&&x.length===2&&x.every(Number.isFinite))
+  }).slice(0,48):[]
+ }
+ function breakLine(){raw=null;line=[];stamp=0;goal=''}
+ function step(t,dst){
+  if(!ok()||playerPosition?.verifying||playerPosition?.stale||!Number.isFinite(t.x+t.y+t.confidence)||!dst||dst.uncertain||t.confidence<.80||t.map_id!==dst.map||t.layer_id!==dst.level||mapGate.blocked){breakLine();return}
+  const now=performance.now(),dt=(now-stamp)/1000,x=t.x,y=t.y;
+  const a=ratio70(dst.map);
+  if(raw&&(dt>1.95||Math.hypot(x-raw.x,y-raw.y)*a>6+dt*20||goal!==dst.key))breakLine();
+  goal=dst.key;stamp=now;raw={x,y};
+  const prev=line.at(-1);
+  if(!prev||Math.hypot(x-prev[0],y-prev[1])*a>=7){
+   line.push([Math.round(x),Math.round(y)]);if(line.length>100)line.shift()
+  }
+  if(line.length<5||Math.hypot(x-dst.x,y-dst.y)*a>9||Math.hypot(x-line[0][0],y-line[0][1])*a<35)return;
+  // Keep a simple path. Do not teach loops, teleports or large tracking gaps.
+  let length=0;
+  for(let j=1;j<line.length;j++){
+   const d=Math.hypot(line[j][0]-line[j-1][0],line[j][1]-line[j-1][1])*a;
+   if(d>29)return;
+   length+=d
+  }
+  if(length>1.95*Math.hypot(x-line[0][0],y-line[0][1])*a)return;
+  const entry={key:goal,m:dst.map,l:dst.level,ver:maps[dst.map].version,xy:line.slice()};
+  trails=trails.filter(q=>q.key!==goal||Math.hypot(q.xy[0][0]-line[0][0],q.xy[0][1]-line[0][1])>25);
+  trails.unshift(entry);trails.length=Math.min(48,trails.length);
+  breakLine();persist();render()
+ }
+ function get(a,b){
+  if(!ok())return;
+  let best=16/ratio70(a.map),result;
+  for(const o of trails)if(o.key===b.key&&o.m===a.map&&o.l===a.level){
+   for(let j=0;j<o.xy.length-2;j++){
+    const d=Math.hypot(o.xy[j][0]-a.x,o.xy[j][1]-a.y);
+    if(d<best){best=d;result=o.xy.slice(j+1)}
+   }
+  }
+  return result
+ }
+ return {load,step,breakLine,get,items:()=>trails}
+}
+const paths30=routeMemory30();
+ const identity=()=>JSON.stringify([Journal.scope().account,Journal.scope().world]);`],
+[53258287,53258339,`tx.objectStore('profiles').put({rows,enabled,paths30:paths30.items()},owner)`],
+[53258435,53258496,`  owner=id;active=false;rows=[];paths30.load([]);enabled=true;const n=++epoch;`],
+[53258773,53258851,`    paths30.load(p?.paths30);rows=(p?.rows||[]).filter(valid).slice(0,limit);enabled=p?.enabled!==false`],
+[53259387,53259418,`  $('learnDetails').textContent+='　通行経路 '+paths30.items().length;
+  $('learnOn').checked=enabled;`],
+[53259516,53259565,`  $('learnClear').disabled=!active||(!rows.length&&!paths30.items().length);`],
+[53260713,53260754,`enabled=$('learnOn').checked;paths30.breakLine();commit(true)`],
+[53260757,53260942,` $('learnClear').onclick=()=>{if(confirm('このアカウント・ワールドの地形学習をすべて消去しますか？ 回収記録は残ります。')){rows=[];paths30.load([]);commit(true)}};
+`],
+[53263907,53263949,` return {paths30,switchTo,local,bind:f=>refresh=f,`],
 [73589601,73589601,`  index926();
 `],
-[73592812,73593073,`  const a=t.angle||0,now=performance.now(),v={z,x:t.x,y:t.y,s:t.s,a,at:now,shape928:t.method==='shape928',terrace927:t.method==='terrace927',terrain926:t.method==='terrain926',sector117:t.method==='sector117',color107:t.method==='color107',arc84:t.method==='arc84',rim86:t.method==='rim86',moon88:t.method==='moon88'&&!z.layer,terrain89:t.method==='terrain89'};
+[73592812,73593073,`  const a=t.angle||0,now=performance.now(),v={z,x:t.x,y:t.y,s:t.s,a,at:now,shape928:t.method==='shape928',terrace927:t.method==='terrace927',terrain926:t.method==='terrain926'||t.method==='approach30',sector117:t.method==='sector117',color107:t.method==='color107',arc84:t.method==='arc84',rim86:t.method==='rim86',moon88:t.method==='moon88'&&!z.layer,terrain89:t.method==='terrain89'};
 `],
 [73602832,73602989,`   const step=Math.max(1,Math.round((method==='terrain926'?.092:method==='room'?.072:method==='detailSpin'?.053:radius?.09:s<57?.18:.143)*s/dx)),edge=Math.ceil(.65*s/Math.min(dx,dy));
 `],
@@ -2182,6 +2528,68 @@ function progress98(value){
   }
   a={z,flags,W,ox:z.r.x+(u-r)*z.dx,oy:z.r.y+(v-r)*z.dy};plates929.set(M,a);return a
  }
+// Landmarks at three otherwise feature-poor entrances. Sparse colour
+// differences only, no screenshot. Fit translation, scale and rotation
+// against a new frame. Reject a lone patch or non-unique alignment.
+const banks30=[[40,0,390.5,-4,106,[[-85,-40,4,4,21,31,49,31,65,112],[-88,-19,5,0,24,44,72,38,71,124],[-91,8,4,-4,24,43,69,37,66,115],[-88,17,5,0,27,48,75,40,72,119],[-88,32,5,0,26,38,57,36,65,109],[-67,-64,4,4,23,38,60,38,69,114],[-70,-58,4,4,27,43,74,56,89,146],[-70,-37,5,0,35,62,108,69,101,157],[-70,-19,5,0,41,69,112,77,107,160],[-70,-7,5,0,44,73,122,72,105,153],[-70,17,5,0,43,70,114,76,108,161],[-70,32,5,0,38,66,110,73,103,152],[-70,62,4,-4,21,30,43,50,80,120],[-67,65,4,-4,18,30,44,43,75,111],[-52,-76,4,4,31,44,68,63,99,152],[-61,-55,5,0,55,88,143,33,64,108],[-61,-37,5,0,66,99,154,34,63,107],[-46,-25,0,5,37,64,109,77,101,144],[-46,23,0,5,112,117,123,69,93,130],[-61,44,4,4,64,93,139,45,72,113],[-58,62,4,-4,31,58,94,61,93,141],[-55,65,0,5,60,91,141,30,56,91],[-40,-85,0,5,26,35,54,43,72,115],[-31,-67,0,5,68,105,163,32,63,110],[-31,-49,0,5,42,71,125,28,60,105],[-43,-28,0,5,31,63,110,70,96,136],[-34,-22,0,5,27,62,107,90,115,153],[-34,8,4,-4,88,108,130,103,125,163],[-40,20,4,4,165,164,162,84,108,143],[-28,41,4,4,79,103,140,33,64,108],[-37,62,4,4,69,98,145,37,66,110],[-40,65,0,5,65,96,145,35,65,104],[-37,86,4,-4,22,35,49,38,67,106],[-10,-82,5,0,39,72,121,95,127,165],[-13,-67,0,5,61,97,153,33,64,110],[-13,-49,0,5,41,72,125,27,59,104],[-16,-28,5,0,45,79,132,32,61,107],[-22,-16,0,5,38,70,119,103,131,170],[-16,23,4,4,103,127,159,28,58,104],[-16,29,4,4,105,129,164,40,71,118],[-22,62,4,-4,34,65,103,52,84,134],[-22,65,0,5,59,91,141,34,63,104],[-13,92,0,5,48,77,118,29,42,60],[5,-82,4,4,127,150,175,43,75,125],[8,-79,4,4,129,156,187,49,80,135],[2,-55,5,0,31,62,111,47,79,129],[-1,-40,0,5,42,74,124,31,64,106],[8,26,5,0,33,61,104,40,68,118],[-7,41,5,0,30,61,104,40,71,121],[-1,53,0,5,30,58,103,64,98,149],[-4,65,0,5,55,88,139,33,63,103],[5,92,0,5,45,79,123,30,45,65],[23,-91,0,5,29,40,59,39,68,111],[23,-76,0,5,42,73,121,68,103,165],[23,-49,0,5,50,84,139,42,75,117],[14,-40,0,5,49,84,138,31,63,109],[26,-10,5,0,32,63,107,40,71,123],[26,8,5,0,33,63,107,38,72,118],[26,23,5,0,33,62,107,39,73,119],[14,29,0,5,44,74,125,34,65,106],[14,53,0,5,28,58,102,69,105,155],[14,65,0,5,68,103,155,44,74,120],[26,89,4,4,45,75,119,35,49,69],[35,-85,4,-4,50,82,132,35,50,73],[44,-76,4,-4,69,106,163,37,62,94],[44,-46,5,0,45,75,118,50,86,139],[32,-40,0,5,49,83,136,32,66,109],[35,-19,5,0,31,61,104,41,74,127],[41,-7,0,5,30,63,108,41,73,125],[41,11,0,5,34,63,111,41,74,123],[41,38,0,5,42,74,125,33,64,105],[32,53,0,5,30,58,102,72,104,157],[44,80,4,4,42,70,111,28,45,65],[44,83,4,4,40,68,105,27,39,53],[53,-76,4,-4,59,90,140,28,42,59],[62,-46,4,-4,27,62,111,60,95,145],[62,-43,4,-4,35,70,120,65,102,157],[62,-10,5,0,31,61,108,56,92,145],[62,-7,4,-4,35,69,118,61,98,152],[62,14,4,4,31,61,109,54,90,139],[62,41,5,0,35,66,112,56,89,143],[50,53,0,5,30,59,106,71,105,157],[56,74,4,4,41,71,112,28,42,58],[68,-64,4,-4,53,87,133,22,34,49],[71,-61,5,0,54,88,132,20,36,54],[80,-28,4,4,28,60,108,61,105,147],[77,-10,5,0,34,66,116,107,158,203],[77,-7,5,0,33,66,113,103,155,195],[77,14,5,0,31,65,114,105,152,194],[80,29,4,-4,36,69,117,102,150,188],[68,62,4,4,65,99,149,29,44,66],[65,65,4,4,52,82,129,29,45,67],[89,-28,4,-4,74,117,158,19,31,48],[89,-25,4,-4,90,137,174,24,41,60],[92,8,5,0,92,141,179,45,63,88],[89,26,5,0,98,146,183,48,63,88],[86,35,4,4,92,131,166,23,40,55]]],[2,184,-9293.5,5360.25,94,[[-85,-40,4,4,43,88,131,13,39,48],[-91,-22,5,0,52,93,128,26,50,54],[-91,-7,4,4,59,71,83,24,46,45],[-91,23,5,0,47,86,119,24,45,45],[-88,32,4,-4,49,88,122,24,45,46],[-64,-67,4,4,30,79,116,15,37,47],[-76,-55,4,4,40,87,138,14,39,48],[-79,-43,4,4,24,59,85,11,40,45],[-79,-16,0,5,11,42,49,59,53,41],[-70,-1,0,5,59,53,37,23,47,42],[-79,44,4,-4,36,68,85,25,48,42],[-73,59,4,-4,52,95,132,25,48,45],[-67,65,4,-4,53,88,124,25,47,45],[-55,-76,4,4,36,84,134,15,38,49],[-61,-61,4,4,15,43,59,13,40,47],[-46,-10,4,-4,56,54,36,11,41,45],[-46,-7,0,5,22,54,54,57,54,38],[-46,26,4,4,22,45,40,60,79,75],[-46,29,5,0,24,46,41,61,80,76],[-49,47,4,-4,36,57,52,49,70,65],[-61,68,4,-4,41,69,92,26,49,42],[-40,-85,4,4,36,84,135,14,39,48],[-43,-79,4,4,24,57,85,13,39,47],[-43,-10,4,-4,58,54,37,11,38,43],[-28,-1,4,-4,57,54,37,13,38,42],[-28,20,4,4,20,39,38,87,103,98],[-40,29,4,4,25,47,42,64,83,79],[-31,50,4,-4,46,67,62,61,80,76],[-43,80,4,-4,29,50,67,27,49,44],[-37,86,4,-4,29,58,91,25,47,42],[-10,-82,5,0,14,39,46,69,91,96],[-10,-76,4,-4,13,40,47,75,98,104],[-10,-28,0,5,13,36,42,46,66,69],[-16,-22,4,4,14,35,42,111,123,118],[-25,14,5,0,20,34,31,93,102,100],[-25,38,4,-4,64,81,77,80,96,93],[-10,47,0,5,77,91,89,61,80,76],[-22,65,4,-4,37,59,50,50,69,63],[-19,92,0,5,25,45,41,28,58,91],[5,-82,4,4,112,131,136,14,37,45],[8,-79,4,4,114,133,139,14,39,44],[5,-46,4,4,13,36,40,57,53,41],[5,-43,5,0,15,35,45,57,53,40],[8,29,4,-4,89,102,100,140,147,143],[-7,47,0,5,78,92,89,62,80,75],[-4,65,0,5,53,73,65,40,62,55],[8,92,0,5,25,46,42,30,61,87],[23,-91,4,-4,14,39,49,38,91,135],[26,-67,0,5,14,40,47,50,53,40],[11,-55,4,4,13,37,42,53,56,37],[14,-37,4,4,57,53,39,22,45,41],[26,-10,0,5,21,44,39,109,120,117],[26,8,5,0,85,111,107,160,161,149],[23,17,4,4,70,96,97,163,163,152],[26,32,0,5,161,161,152,33,54,49],[26,47,5,0,60,79,75,25,47,39],[23,65,4,4,46,68,60,34,55,48],[17,92,0,5,26,45,41,32,67,100],[32,-88,4,-4,17,47,54,40,89,126],[44,-79,0,5,43,70,85,12,39,46],[38,-52,5,0,54,55,40,12,41,45],[44,-37,4,-4,57,53,40,12,38,44],[29,-10,0,5,21,44,39,108,120,116],[44,5,4,-4,165,163,153,24,45,40],[44,11,0,5,92,103,95,165,165,154],[35,38,4,-4,24,46,40,157,165,152],[29,47,5,0,58,79,73,24,46,38],[44,80,4,4,27,48,41,28,54,76],[29,89,4,4,24,45,42,31,65,97],[59,-73,4,-4,14,38,47,37,91,139],[62,-61,4,-4,12,38,46,17,48,69],[50,-28,4,-4,54,54,41,12,41,45],[59,-22,4,4,22,53,61,66,80,56],[53,8,4,-4,165,167,156,22,46,39],[62,14,4,-4,169,167,153,25,47,40],[56,32,0,5,166,167,156,27,50,45],[62,62,4,4,25,47,40,29,58,66],[62,68,4,4,26,47,44,48,84,117],[68,-64,4,-4,12,38,47,41,89,138],[80,-49,4,-4,13,39,49,48,93,145],[80,-43,4,-4,14,38,44,32,71,101],[65,8,4,-4,73,91,84,30,48,39],[65,23,5,0,166,167,157,23,45,42],[65,29,4,4,153,157,149,26,45,38],[77,53,4,4,25,47,46,54,95,138],[65,65,4,4,25,47,44,48,82,112],[83,-43,4,-4,15,39,45,46,92,137],[92,17,4,4,73,70,48,51,94,137],[83,44,4,4,24,47,43,72,104,143]]],[37,0,453.25,-105.75,168,[[-82,-37,4,4,170,178,184,128,144,154],[-88,-19,5,0,170,178,183,135,149,161],[-91,8,4,4,171,182,187,107,141,154],[-91,23,5,0,167,185,191,88,143,164],[-88,32,4,-4,159,180,189,99,136,154],[-64,-67,4,4,172,184,185,129,145,156],[-70,-55,4,4,164,175,179,118,137,147],[-79,-43,4,4,170,179,181,126,141,152],[-79,-25,5,0,141,153,164,114,136,147],[-79,-7,5,0,135,149,163,119,137,150],[-79,26,0,5,122,144,156,85,130,143],[-79,41,5,0,118,170,185,91,125,141],[-76,47,4,-4,165,170,176,89,124,141],[-64,65,5,0,161,171,179,131,144,154],[-52,-73,4,4,166,177,186,118,136,148],[-61,-61,4,4,151,160,169,110,129,141],[-49,8,4,4,112,140,152,81,124,138],[-49,14,5,0,112,136,150,74,120,135],[-61,62,4,-4,151,161,169,111,128,140],[-55,71,4,-4,164,174,178,119,133,147],[-37,-82,4,4,170,179,182,116,140,149],[-43,-79,4,4,172,180,185,116,139,151],[-43,8,0,5,105,138,147,76,122,137],[-43,20,0,5,79,123,139,105,135,145],[-43,80,4,-4,170,177,181,125,139,150],[-37,83,4,-4,170,177,180,126,140,151],[-22,-88,0,5,170,181,184,119,145,158],[-10,-76,4,-4,94,129,142,136,166,177],[-25,11,4,-4,92,135,144,76,144,156],[-10,53,4,-4,100,132,144,88,136,145],[-25,80,4,-4,138,147,160,112,128,141],[-22,89,0,5,133,144,154,172,179,182],[5,-82,4,4,170,192,200,89,133,142],[8,-79,4,4,163,189,199,85,132,142],[5,62,4,-4,101,130,143,89,137,146],[8,80,0,5,103,132,143,124,142,153],[2,92,0,5,130,145,155,172,183,183],[26,-88,4,-4,107,145,152,167,185,187],[26,-79,0,5,110,148,155,79,136,144],[26,-28,0,5,68,141,148,115,173,176],[20,-22,0,5,68,142,145,123,178,182],[26,8,0,5,110,163,157,123,177,181],[20,20,4,-4,72,141,147,124,177,181],[26,29,4,-4,73,143,149,113,172,177],[23,80,0,5,98,132,144,126,146,157],[23,89,0,5,122,144,155,172,181,184],[41,-82,4,-4,95,148,153,168,185,186],[44,-79,4,-4,91,147,153,155,178,180],[41,-46,4,4,66,143,149,82,157,161],[29,-31,0,5,65,141,146,109,171,173],[29,-25,4,4,72,142,147,110,169,174],[32,5,4,-4,121,180,184,103,152,149],[29,26,4,-4,71,144,149,110,172,177],[29,29,0,5,114,173,178,73,149,153],[44,47,4,-4,74,146,152,82,160,164],[44,80,4,4,106,143,151,165,179,181],[41,83,0,5,113,145,153,170,181,186],[56,-73,4,-4,92,149,157,170,190,192],[62,-61,4,-4,74,148,155,123,165,169],[47,-43,4,4,69,145,151,81,155,162],[47,-19,4,-4,100,169,171,86,162,166],[56,2,5,0,93,168,174,110,195,178],[56,17,4,4,93,167,172,76,165,167],[47,44,0,5,84,163,166,73,149,155],[62,62,4,4,78,150,155,127,166,172],[59,71,4,4,97,151,159,169,188,189],[65,-64,4,-4,82,152,158,159,184,186],[77,-52,4,-4,84,155,160,170,194,195],[80,-43,4,-4,73,156,160,145,180,181],[80,44,4,4,75,157,163,146,180,182],[74,56,4,4,87,158,164,168,190,191],[65,65,4,4,93,153,159,162,186,187],[83,-43,4,-4,84,158,161,172,196,195],[83,41,4,4,79,158,165,159,186,189]]]];
+function edges30(pic,w,h,c){
+ if(c.r<52||c.x<c.r*.87||c.y<c.r*.87||c.x+c.r*.87>=w||c.y+c.r*.87>=h)return;
+ for(const [m,l,X,Y,S,pts]of banks30){
+  if(!validMap(m,l))continue;
+  let nn=0,hit=0;
+  for(let k=0;k<160;k++){
+   const a=k*2.39996,d=c.r*Math.sqrt(.1+k*.0037);
+   const j=4*(Math.floor(c.x+d*Math.cos(a))+w*Math.floor(c.y+d*Math.sin(a)));
+   const r=pic[j],g=pic[j+1],b=pic[j+2];nn++;
+   if(m===40?b>r+47&&b>g+23&&g<116:m===2?r<52&&b<74&&b>r+12:g>112&&g>r+28&&b>g-9&&b<g+33)hit++
+  }
+  if(hit<nn*(m===2?.26:.47))continue;
+  function score(dx,dy,a,f,start,step,strict=false){
+   const co=Math.cos(a)*f*c.r/106,si=Math.sin(a)*f*c.r/106;
+   let sum=0,good=0,count=0,bins=0,both=0;
+   for(let i=start;i<pts.length;i+=step){
+    const p=pts[i],x=p[0]-dx,y=p[1]-dy,u=c.x+x*co+y*si,v=c.y+y*co-x*si;
+    const ix=p[2]*co+p[3]*si,iy=p[3]*co-p[2]*si;
+    if(u<6||v<6||u>=w-6||v>=h-6||Math.hypot(x,y)*f>101)continue;
+    const j=4*(Math.floor(u-ix)+w*Math.floor(v-iy)),k=4*(Math.floor(u+ix)+w*Math.floor(v+iy));
+    let error=0,delta=0,strength=0;
+    for(let q=0;q<3;q++){
+     const L=pic[j+q]-p[4+q],H=pic[k+q]-p[7+q];
+     error+=(L+H)**2;delta+=(L-H)**2;strength+=(p[4+q]-p[7+q])**2
+    }
+    const t=1/(1+error/3400+delta/(350+strength*.28));
+    count++;sum+=t;
+    if(t>.64&&strength>560){
+     good++;bins|=1<<(Math.floor(4*Math.atan2(y,x)/Math.PI+8)&7);
+     if(strength>1150)both|=p[0]<0?1:2
+    }
+   }
+   if(strict&&(good<6||both!==3||bins.toString(2).split('1').length<4))return 0;
+   return count>=pts.length/step*.64?sum/count:0
+  }
+  let best={q:.28},other=0;
+  for(let j=0;j<32;j++)for(let y=-18;y<=18;y+=6)for(let x=-18;x<=18;x+=6){
+   const a=j*Math.PI/16,q=score(x,y,a,1,0,3);
+   if(q>best.q)best={x,y,a,f:1,q}
+  }
+  if(!best.f)continue;
+  for(const step of [3,1.5,.75]){
+   const p=best;best.q=0;
+   for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++)for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++){
+    const X=p.x+x*step,Y=p.y+y*step,a=p.a+j*step*.02,f=p.f+k*step*.017;
+    const q=score(X,Y,a,f,0,2);
+    if(q>best.q)best={x:X,y:Y,a,f,q}
+   }
+  }
+  const {x,y,a,f}=best,q=score(x,y,a,f,1,2,true);
+  if(q<.51||best.q<.51)continue;
+  for(let j=0;j<8;j++)other=Math.max(other,score(x+11*Math.cos(j*.7854),y+11*Math.sin(j*.7854),a,f,1,2));
+  if(q-other<.105)continue;
+  const z=stacked.find(t=>t.map===m&&t.layer===l)||atlas.find(t=>t.map===m&&t.layer===l);
+  if(z)return {z,x:X+x*S/106,y:Y+y*S/106,s:S/f,a,method:'edges30',confidence:Math.min(.87,.6+.27*q),isolated:true}
+ }
+}
+
  function contour929(pic,w,h,c,wide){
   const R=c.r;if(R<48||c.x<0||c.y<0)return;
   const last=!wide&&!empty&&!seq&&locked&&performance.now()-locked.at<1700?locked:null;
@@ -2528,7 +2936,13 @@ function progress98(value){
   const snowline=[],seeds=[],warm=seed&&Number.isFinite(seed.x+seed.y);
   const sizes=wide?[.37,.44,.52,.62,.74,.88,1.04,1.23,1.46,1.72,2.03,2.41,2.85,3.36,3.97].map(s=>s*R):[60,89,171,74,105,121,147,51,201];
   const moving=warm&&seed.z;
-  const choices=moving?[seed]:warm?focus926.filter(p=>p.z.map===seed.map&&p.z.layer===seed.layer).slice(0,1):focus926;
+  // Route and last-good fixes bound a search, never the result.
+  const candidates=seed?.project30;
+  const choices=candidates?candidates.flatMap(([m,l,x,y])=>{
+   const hd30=!l&&detail?.map===m&&Math.hypot(detail.cx-x,detail.cy-y)<135;
+   const z=hd30?detail:stacked.find(t=>t.map===m&&t.layer===l)||atlas.find(t=>t.map===m&&t.layer===l);
+   return z&&validMap(m,l)&&Number.isFinite(x+y)?[{z,x,y,kind:0}]:[]
+  }):moving?[seed]:warm?focus926.filter(p=>p.z.map===seed.map&&p.z.layer===seed.layer).slice(0,1):focus926;
   function add(z,x,y,s,a){
    const q=fit(z,x,y,s,a,68);
    if(q>.23&&(seeds.length<145||q>seeds[0].q))heap(seeds,{x,y,z,s,a,q},145)
@@ -2555,13 +2969,21 @@ function progress98(value){
   for(const p of ridge?[]:choices){
    const z=p.z;
    if(!validMap(z.map,z.layer)||wide&&(p.kind===2||z.map!==wide.map||z.layer!==wide.layer))continue;
-   if(!wide&&!warm){
+   if(!wide&&!warm&&!candidates){
     if(z.map===36&&!mountain||z.map!==36&&(!sky&&!snow&&!dark||red>green+22&&red>blue+30))continue;
     if(z.layer&&!dark&&blue>172)continue;
     if(z.map===2&&!z.layer&&(!snow||cyan>n*.52))continue;
     if(z.map===37&&snow&&blue>green+15&&!dark||z.map===2&&green>blue-12&&cyan>n*.36)continue;
    }
    const x=warm?seed.x:p.x,y=warm?seed.y:p.y;
+   if(candidates){
+    for(const s of [60,89,178,120,147,74,105,52,165,201]){
+     for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++)add(z,x+.078*s*i,y+.078*s*j,s,0);
+     for(let i=1;i<32;i++)add(z,x,y,s,i*tau/32);
+     if(coarse)coarse.scan(z,s,x,y,Math.min(32,s*.26),'terrain926')
+    }
+    continue
+   }
    if(moving){
     // Never extrapolate a map reading. Align this frame independently,
     // with the prior transform only defining a bounded search window.
@@ -2626,7 +3048,7 @@ function progress98(value){
     for(const s of [60,89,171])for(let i=0;i<16;i++)add(z,x,y,s,i*turn)
    }
   }
-  if(!ridge&&!wide&&!warm&&cyan>n*.44&&validMap(37,0)&&icons.length){
+  if(!candidates&&!ridge&&!wide&&!warm&&cyan>n*.44&&validMap(37,0)&&icons.length){
    for(const p of choices)if(p.z.map===37&&!p.z.layer&&!p.kind)
     for(const s of [60,89,120,178])for(const b of icons)for(let i=0;i<48;i++){
      const a=tau*i/48,co=Math.cos(a),si=Math.sin(a);
@@ -2695,7 +3117,7 @@ function progress98(value){
     if(z.mask?.[t])fg+=weight
    }
    if(p.iceIcon929&&m>490&&aa>m*18&&bb>m*36)return ab/Math.sqrt(aa*bb);
-   return m>680&&(fg>80||ridge&&!z.layer)&&aa>m*36&&bb>m*36?ab/Math.sqrt(aa*bb):-1
+   return m>680&&(fg>80||(ridge||candidates)&&!z.layer)&&aa>m*36&&bb>m*36?ab/Math.sqrt(aa*bb):-1
   }
   if(!wide&&dark&&red+blue<166&&green>red){
    // The light corridor and its darker rug must agree independently.
@@ -2747,6 +3169,10 @@ function progress98(value){
   side.sort((a,b)=>b-a);
   if(q-side[0]<.047||q-side[3]<.117)return;
   if(warm&&Math.hypot(x-seed.x,y-seed.y)>Math.min(42,s*.32))return;
+  if(candidates){
+   if(!candidates.some(([m,l,u,v])=>m===z.map&&l===z.layer&&Math.hypot(u-x,v-y)<=Math.min(40,.32*s)))return;
+   if(q<.59||outline(best)<.21)return;
+  }
   if(wide)return {map:z.map,layer:z.layer,x,y,s:s/R,kind:z.layer?'階層の輪郭':'ワープ周辺の地形'};
   const stableIce=glare&&moving&&z.map===2&&!z.layer&&q-side[0]>.125&&Math.hypot(x-seed.x,y-seed.y)<s*.12;
   return {...best,method:'terrain926',isolated:true,confidence:Math.min(.88,.44+q*.60+(stableIce?.044:0))}
@@ -2988,13 +3414,19 @@ function progress98(value){
   }
  }
 `],
-[73673123,73673328,` return {contour929,shape928,local926,terrain926,wide90:wide90,seed90(p){seed90=p},pad89,recover107,setGoals80(a){routeHints80=a||[]},search,rimSearch86,init,train,restore,correct,get totalKeys(){return totalKeys},reset,remember,lost,setDetail,
+[73673123,73673328,` return {edges30,contour929,shape928,local926,terrain926,wide90:wide90,seed90(p){seed90=p},pad89,recover107,setGoals80(a){routeHints80=a||[]},search,rimSearch86,init,train,restore,correct,get totalKeys(){return totalKeys},reset,remember,lost,setDetail,
 `],
 [73689849,73689849,`   // Keep the base palette for island outlines. HD tile seams and fine
    // strokes should not separate neighbouring parts of a narrow bridge.
    const deck928=map===37&&!layer?c.getImageData(0,0,W,H).data:null;
 `],
 [73690342,73690439,`   refs.push({deck928,sharp107,key,map,layer,W,H,r,dx:r.w/W,dy:r.h/H,data:c.getImageData(0,0,W,H).data})
+`],
+[73695179,73695179,`  // Decode only the suggested surface tile. All tests still use the new frame.
+  const top30=d.project30?.[0];
+  if(top30&&!top30[1]&&top30[0]===2&&!d.seed90&&validMap(2,0)){
+   try{await neighborhood(top30[0],top30[2],top30[3])}catch{}
+  }
 `],
 [73695559,73695587,`   function core107(x,y,strict=false){
 `],
@@ -3004,6 +3436,17 @@ function progress98(value){
    // player arrow has a strong core in the normalized desktop frame.
    if(c&&!c.pad&&c.r<72&&core107(168,124,!near(168,124,49)))c={x:168,y:124,r:106};
    else if(near(168,124,28)&&(!c||Math.abs(c.r-106)>9||Math.abs(c.y-124)>8)&&core107(168,124))c={x:168,y:124,r:106};
+`],
+[73696128,73696128,`   // Wide touch HUD in captured phone clips. Ignore the nearby blue
+   // HUD buttons if the actual arrow and the left menu glyph both agree.
+   if(core107(302,158,!near(302,158,26))){
+    let rim=0;
+    for(let y=43;y<=88;y+=2)for(let x=138;x<=187;x+=2){
+     const j=4*(x+y*w);
+     if(pic[j]>205&&pic[j+1]>204&&pic[j+2]>190)rim++
+    }
+    if(rim>53&&(!c||!near(168,124,17)||!core107(168,124)))c={x:302,y:158,r:142}
+   }
 `],
 [73698960,73698960,`  // A clipped circle is not a valid HUD for general tracking. Only
   // allow the visible arena with its three corroborating markers.
@@ -3036,10 +3479,40 @@ function progress98(value){
     }
    }
   }
+  if(!c&&!aim&&hud&&hud.w===w&&hud.h===h&&t0-hud.at<1350&&failures<2){
+   // An occluded arrow is not proof of a location. Permit a short display-only
+   // bridge when the previously fixed terrain matches the current pixels.
+   const probe=spin.local926(pic,w,h,hud)||spin.contour929(pic,w,h,hud);
+   if(probe&&probe.confidence>=.79&&anchor&&Math.hypot(hud.x-anchor.x,hud.y-anchor.y)<5){
+    failures++;postMessage({reason:'obscured30',preview30:[probe.z.map,probe.z.layer,probe.x,probe.y],ms:performance.now()-t0});return
+   }
+  }
+`],
+[73699110,73699110,`  if(!aim&&w===508&&h===443){
+   let light=0,dark=0,detail30=0;
+   for(let y=6;y<240;y+=3)for(let x=6;x<348;x+=3){
+    const i=(x+y*w)*4;
+    if(Math.min(pic[i],pic[i+1],pic[i+2])>191)light++;
+    if(Math.max(pic[i],pic[i+1],pic[i+2])<90)dark++;
+    if(Math.abs(pic[i+1]-pic[i+9])+Math.abs(pic[i+1]-pic[i+8*w+1])>38)detail30++
+   }
+   if(detail30<45&&(!dark||light<24||detail30<15)){
+    spin.lost();previous=previousFine=null;retries=0;if(++failures>3)anchor=null;postMessage({reason:'blank'});return
+   }
+  }
 `],
 [73699742,73699742,`  }
   if(!d.seed90){
-   let p=spin.contour929(pic,w,h,c);
+   const seeds=d.project30?.slice(0,4)||[];
+   for(const [m,l,x,y] of d.project30?[...seeds,...(d.goals80||[])]:[]){
+    if(m!==2)continue;
+    const gate=l===195&&Math.hypot(x+9095,y-4993)<35?[2,195,-9067,4919]:
+     l===141&&Math.hypot(x+4676,y+97)<35?[2,140,-4625,-121]:null;
+    if(gate&&seeds.length<4&&!seeds.some(v=>v[1]===gate[1]&&Math.hypot(v[2]-gate[2],v[3]-gate[3])<20))seeds.push(gate)
+   }
+   let p=seeds?.length&&(spin.local926(pic,w,h,c)||spin.terrain926(pic,w,h,c,null,{project30:seeds}));
+   if(p)p.method='approach30';
+   else p=spin.edges30(pic,w,h,c)||spin.contour929(pic,w,h,c);
    // Under strong flashes the circle fit may shrink by a few pixels.
    // Re-test the standard HUD only if its arrow is still centred.
    if(!p&&!aim&&w===508&&h===443&&Math.abs(c.x-168)<5&&Math.abs(c.y-124)<5&&Math.abs(c.r-106)>3&&Math.abs(c.r-106)<11){
@@ -3077,8 +3550,33 @@ function progress98(value){
 [73742538,73742538,`  const marked=out.filter(v=>v.ring>=10);
   if(marked.length===1)return marked[0];
 `],
+[73753544,73753579,`function clearTracking(full=false){
+ travel30.reset();Terrain.paths30.breakLine();`],
+[73755997,73756061,` // Late results cannot record anything. Keep only an untrusted search
+ // hint from the old frame, and require the usual fresh confirmation streak.
+ if(advanced()&&performance.now()-measured>1150&&!discardFrame){
+  if(atlasMode)travel30.lost();`],
+[73756826,73756908,`  if(atlasMode&&(t.reason==='boundary87'||t.reason==='obscured30'||t.reason==='blank'||t.reason==='arrow'))`],
+[73756942,73756983,`  if(atlasMode){
+   if(t.reason==='obscured30')travel30.obscured(t.preview30);
+   travel30.lost();Terrain.paths30.breakLine();
+  }
+  miss++;
+  if(advanced()&&playerPosition`],
+[73760657,73760720,`  if(!playerPosition.verifying&&atlasMode)travel30.remember(playerPosition);
+  if(!playerPosition.verifying){correction90.clear();recentFix=`],
+[73763886,73764009,`function feedLabel(t){
+ if(flow===t&&$('feedState').textContent)return;
+ flow=t;$('feedState').textContent=t+' ・ v0.9.30'`],
+[73764899,73764921,`  travel30.menu(source,now);Terrain.paths30.breakLine();correction90.menu();`],
+[73766208,73766546,`  worker.postMessage({pic,w,h,aim,pad,fresh:awaitFresh,project30:atlasMode&&(!available||awaitFresh)?travel30.seeds(now):null,seed90:atlasMode?correction90.seed():null,goals80:atlasMode?worldUI.goals80():[],targetId:atlasMode?worldUI.config().target:mora.selected()?.id||0,destination:atlasMode&&worldUI.selected()?((p)=>[p.key,p.map,p.level,p.x,p.y])(worldUI.selected()):null},[pic.buffer]);awaitFresh=false
+`],
 [73771066,73771119,`   if(allow(37,0))for(const p of HistoryPlus.points)if(p.overview928)ways.push([37,0,p.x,p.y,p.area,false]);
-   const hints=HistoryPlus.points.filter(p=>p.kind!==`]
+   const hints=HistoryPlus.points.filter(p=>p.kind!==`],
+[73777206,73777341,` document.title='テイワットナビゲーション 0.9.30 β ｜ 全域マップ';worldUI.sync();worldUI.size();spot=null;layout();
+`],
+[73779031,73779184,`  el('device81').textContent='v0.9.30 β　・　'+(app.standalone()?'アプリで起動中':installed?'追加しました':'ブラウザで使用中');
+`]
   ];
   let from926=0;
   const source926=[];
@@ -3087,265 +3585,8 @@ function progress98(value){
   }
   source926.push(bundle.slice(from926));
   const updated926=new Blob(source926,{type:'text/javascript'});
-  script(URL.createObjectURL(updated926),true,'sha384-C+SF5ChfkPqagqYMi9OWE/J7FyhOvTihwKw5l/Qe8MlClHcFfwi6wyq7NWmAWSIB')
+  script(URL.createObjectURL(updated926),true,'sha384-ueZyK+K2H6QcexlUrvxYK6Mwy/AYfMh4UPs6bKyxLQXPRP1Dmc29RconC/ggZork')
  }catch{script(src)}
 })();
 </script>
-<style>
-    #sceneChoice{display:flex;gap:10px;align-items:flex-start;margin-top:12px;color:#114f4a;font-size:14px;line-height:1.5;font-weight:700;cursor:pointer}
-    #sharePicker #sceneChoice input{flex:0 0 18px;min-height:18px;width:18px;height:18px;margin:2px 0 0;accent-color:#117267}
-    #sharePicker #sceneChoice small{font-weight:400;margin-top:3px}
-    #gps #sceneMode{display:block;width:100%;min-height:30px;margin:6px 0;font-size:12px;border-radius:8px}
-    #gps #sceneMode[aria-pressed=true]{color:#124c49;background:#d2f3e8}
-    #switcher #artifactTab{font:inherit;font-weight:700;min-height:34px;padding:4px 10px;border-radius:10px;color:#0a524c;background:#d0f1e8;border:1px solid #83c7b9;flex:none}
-    #artifactWorkspace{background:#edf5f2;position:fixed;inset:0;max-width:none;max-height:none;width:100%;height:100%;border:0;padding:0;margin:0}
-    #artifactWorkspace iframe{border:none;width:100%;height:100%;display:block}
-    #dismissArtifact{position:absolute;right:10px;top:10px;z-index:2;width:40px;height:40px;border-radius:50%;font-size:22px;background:#fff;color:#145049;border:1px solid #c9d7d2}
-    @media(max-width:1150px){body #switcher .brand{display:none!important}body #switcher #artifactTab{font-size:12px;padding:4px 6px}}
-    @media(max-width:720px){body #switcher{overflow-x:auto;scrollbar-width:none}}
-    </style>
-    <dialog id="artifactWorkspace" aria-label="聖遺物"><button id="dismissArtifact" aria-label="地図に戻る">×</button></dialog>
-    <script>// Sample only two HUD strips and the item card. No OCR or full-frame buffer here.
-function makeSceneProbe(){
- const c=document.createElement('canvas');c.width=960;c.height=322;
- const g=c.getContext('2d',{willReadFrequently:true,alpha:false});
- const cream=(r,b,v)=>r>200 && b>192 && v>162 && r-v>9 && r-v<53 && Math.abs(r-b)<22;
- const amber=(r,b,v)=>r>132 && r-b>36 && b-v>24 && v<122;
- const ink=(r,b,v)=>r<157 && b<165 && v<185 && v>r+3;
- const white=(r,b,v)=>r>225 && b>225 && v>225;
- const gold=(r,b,v)=>r>222 && b>168 && b<244 && v<151 && b-v>60;
- const aqua=(r,b,v)=>v>183 && b>150 && r<108 && v>r+98 && b-r>86;
- function region(x0,y0,w,h){
-  const p=g.getImageData(x0,y0,w,h).data;
-  function is(x,y,test){
-   const i=((y-y0)*w+(x-x0))*4;
-   return test(p[i],p[i+1],p[i+2]);
-  }
-  function count(x,y,width,height,test){
-   let n=0;
-   for(let j=y;j<y+height;j++)for(let i=x;i<x+width;i++)if(is(i,j,test))n++;
-   return n;
-  }
-  return {is,count};
- }
- function field(){
-  const tl=region(0,0,200,100);
-  // Arrow may overlap a waypoint. Require both the menu icon and the separated white HUD controls.
-  if(tl.count(5,7,69,48,white)<52)return false;
-  const tr=region(650,0,322,67);
-  let controls=0;
-  for(let x=660;x<932;x+=32)if(tr.count(x,9,30,42,white)>32)controls++;
-  if(controls<3)return false;
-  for(let y=42;y<=78;y+=6)for(let x=62;x<=120;x+=6)
-   if(tl.count(x,y,12,12,aqua)>=9)return true;
-  return false;
- }
- function artifact(){
-  const a=region(316,20,644,302);
-  // Look for the cream separator below the stars. Test the whole card, not its dominant colour.
-  for(let y=152;y<225;y++){
-   let left=0;
-   for(let x=328;x<=959;x++){
-    if(x<959&&a.is(x,y,cream)){if(!left)left=x;continue}
-    const width=x-left,x0=left;left=0;
-    if(!x0||width<195||width>255||!(x0>=594||Math.abs(x0+width/2-480)<12))continue;
-    const size=width<224?410:492,k=size/410/2;
-    if(Math.abs(width-size/2)>4)continue;
-    const n=(u,v,w,h,fn)=>a.count(Math.round(x0+u*k),Math.round(y+v*k),Math.round(w*k),Math.round(h*k),fn)/(k*k);
-    if(n(9,-229,384,32,amber)<6000||n(14,-229,300,32,white)<105)continue;
-    if(n(12,-41,147,37,gold)<284||n(125,-41,29,37,gold)<45||n(16,20,62,28,ink)<180)continue;
-    if(n(8,59,250,93,cream)<13500)continue;
-    let rows=0;
-    for(let i=0;i<3;i++)if(n(36,63+i*32,192,24,ink)>77)rows++;
-    if(rows<3)continue;
-    let l=x0*2,t=Math.round(2*y-236*size/410);
-    if(size===410&&Math.abs(t-132)<=5){
-     t=132;
-     for(const p of [1382,1350])if(Math.abs(l-p)<=4)l=p;
-    }
-    const roi={x:l,y:t,w:size,h:Math.round(size*430/410)};
-    return {kind:'artifact',roi};
-   }
-  }
-  return null;
- }
- return video=>{
-  const w=video.videoWidth||video.width,h=video.videoHeight||video.height;
-  if(!((w===1920&&h===1080)||(w===2560&&h===1440)))return {kind:'unsupported'};
-  // Prefer HUD-only crops on the field, where the tracker is already processing frames.
-  const r=w/960;
-  g.drawImage(video,0,0,200*r,100*r,0,0,200,100);
-  g.drawImage(video,650*r,0,310*r,67*r,650,0,310,67);
-  if(field())return {kind:'field'};
-  g.drawImage(video,316*r,20*r,644*r,302*r,316,20,644,302);
-  const m=artifact();
-  if(!m)return {kind:'unknown'};
-  for(const key of ['x','y','w','h'])m.roi[key]=Math.round(m.roi[key]*w/1920);
-  return m;
- };
-}
-
-;// The map is the single owner of a shared session. The reader can borrow, never clone it.
-(()=>{
- const by=id=>document.getElementById(id),button=by('artifactTab'),dialog=by('artifactWorkspace');
- const video=by('castVideo'),track=by('track'),toggle=by('castToggle'),choice=by('autoScene'),mode=by('sceneMode');
- const key='teyvat.scene.1';
- let probe=null;
- // The unchanged v0.9.24 terrain bundle also writes the shell version on map changes.
- for(const el of [document.querySelector('title'),by('device81'),by('feedState')]){
-   if(!el)continue;
-   const sync=()=>{if(el.textContent.includes('0.9.24'))el.textContent=el.textContent.replace('0.9.24','0.9.29')};
-   new MutationObserver(sync).observe(el,{childList:true});sync();
- }
- let enabled=true,frame=null,resume=null,session=null,watch=0,last='',n=0,held=false,automatic=false;
- let fromReader=false,delay=0,pausedByUs=false;
- try{enabled=localStorage.getItem(key)!=='off'}catch{}
- function stream(){return video.srcObject}
- function child(){try{return frame?.contentWindow?.sceneClient}catch{return null}}
- function settings(on,label){
-   enabled=on;choice.checked=on;
-   mode.setAttribute('aria-pressed',String(on));
-   const text=label||(on?'聖遺物の自動切替　オン':'聖遺物の自動切替　オフ');
-   if(mode.textContent!==text)mode.textContent=text;
- }
- function setAuto(on){
-   settings(on);held=false;last='';n=0;
-   try{localStorage.setItem(key,on?'on':'off')}catch{}
-   if(!on&&dialog.open){child()?.pause();automatic=false}
-   if(on&&dialog.open&&child()?.canJoin())automatic=true;
-   child()?.update();
- }
- choice.onchange=()=>setAuto(choice.checked);
- mode.onclick=()=>setAuto(!enabled);
- settings(enabled);
- function badge(){
-   const count=child()?.count()||0;
-   button.textContent='聖遺物'+(count?' · '+count:'');
-   button.title=count?'未保存の候補 '+count+'件。共有停止前に確認してください。':'聖遺物の読み取り・一覧・診断';
- }
- function releaseFrame(){
-   clearTimeout(delay);
-   const f=frame;frame=null;
-   try{f?.contentWindow?.releaseArtifact?.()}catch{}
-   f?.remove();badge()
- }
- function pauseMap(){
-   if(!stream())return;
-   if(track.getAttribute('aria-pressed')==='true'){
-     resume=stream();pausedByUs=true;
-     if(by('centerPin').getAttribute('aria-pressed')==='false')resumeCenter=false;
-     track.click();
-   }else if(!by('armed').hidden){
-     resume=stream();pausedByUs=true;resumePad=by('pickStart').value==='pad';by('armCancel').click();
-   }
- }
- let resumeCenter=true,resumePad=false;
- function close(auto=false,force=false){
-   if(!frame)return;
-   if(!force&&child()?.saving())return;
-   if(!force&&child()?.editing()){
-     if(!confirm('編集中の内容を閉じて地図に戻りますか？'))return;
-     child().cancelEdit();
-   }
-   if(!auto&&!force&&stream()?.active)held=true;
-   if(!force&&stream()?.active&&child()?.count()&&!child()?.editing()){
-     child().pause();badge()
-   }else releaseFrame();
-   clearTimeout(delay);
-   if(dialog.open)dialog.close();
-   automatic=false;fromReader=false;
-   if(pausedByUs&&resume&&resume===stream()&&resume.active&&track.getAttribute('aria-pressed')!=='true'){
-     if(resumePad&&by('padMode').getAttribute('aria-pressed')!=='true')by('padMode').click();else track.click();
-     if(!resumeCenter&&by('centerPin').getAttribute('aria-pressed')==='true')by('centerPin').click();
-   }
-   resume=null;pausedByUs=false;resumeCenter=true;resumePad=false;
-   if(!auto&&!force)button.focus({preventScroll:true});
- }
- function open(auto){
-   if(dialog.open||toggle.disabled)return;
-   pauseMap();automatic=auto;
-   if(!frame){
-     frame=document.createElement('iframe');
-     frame.title='聖遺物の登録と管理';frame.src='./artifacts-b1.html?v=925';
-     frame.allow="display-capture 'self'";
-     frame.addEventListener('load',()=>{if(frame&&!child())failed()},{once:true});
-     dialog.append(frame);
-     delay=setTimeout(()=>{if(frame&&!child())failed()},25000);
-   }
-   dialog.showModal();child()?.update();
- }
- function failed(){
-   close(false,true);held=true;
-   settings(enabled,'聖遺物を開けません。接続を確認');
- }
- function endSession(){
-   const previous=session;
-   clearInterval(watch);watch=0;session=null;resume=null;pausedByUs=false;resumePad=false;resumeCenter=true;probe=null;
-   last='';n=0;held=false;fromReader=false;
-   if(previous&&frame){
-     if(!dialog.open||automatic&&!child()?.editing())close(false,true);
-     else child()?.stopped(previous);
-   }
-   automatic=false;badge();settings(enabled);child()?.update();
- }
- function sample(){
-   if(session!==stream()||!session?.active){endSession();return}
-   if(!enabled)return;
-   const vt=session.getVideoTracks()[0];
-   if(!vt||vt.readyState!=='live'){endSession();return}
-   if(dialog.open&&fromReader&&child()){
-     fromReader=false;pauseMap();automatic=true;child().join(session);
-   }
-   if(!dialog.open&&document.querySelector('dialog[open]')){last='';n=0;return}
-   if(dialog.open&&!automatic)return;
-   let s={kind:'unknown'};
-   if(!vt.muted&&!video.paused&&video.readyState>=2){
-     try{probe??=makeSceneProbe();s=probe(video)}catch{}
-   }
-   // A single miss can stop OCR, but never changes the visible workspace.
-   const id=s.kind+(s.roi?':'+[Math.round(s.roi.x/16),Math.round(s.roi.y/16),s.roi.w].join(','):'');
-   n=id===last?Math.min(n+1,3):1;last=id;
-   if(dialog.open&&(s.kind!=='artifact'||n<3))child()?.pause();
-   if(n<3)return;
-   if(s.kind==='unsupported'){
-     settings(true,'自動切替は1080p・1440p対応');
-     if(dialog.open&&automatic&&!child()?.protected())close(true);
-     return;
-   }
-   if(s.kind==='field'){
-     held=false;settings(true);
-     if(dialog.open&&automatic&&!child()?.protected())close(true);
-   }else if(s.kind==='artifact'&&!held){
-     if(!dialog.open)open(true);
-     if(dialog.open&&automatic){
-       pauseMap();
-       child()?.accept(s.roi,session);
-     }
-   }
- }
- function start(){
-   const s=stream();
-   if(!s?.active||s===session)return;
-   if(session)endSession();
-   session=s;last='';n=0;held=false;
-   s.addEventListener('inactive',()=>{if(session===s)endSession()},{once:true});
-   watch=setInterval(sample,240);
- }
- toggle.addEventListener('click',e=>{
-   if(e.isTrusted&&stream()&&child()?.count()&&!confirm('未保存の聖遺物候補があります。破棄して共有を停止しますか？'))e.stopImmediatePropagation();
- },true);
- video.addEventListener('playing',start);
- video.addEventListener('emptied',()=>{if(session&&!stream())endSession()});
- button.onclick=()=>open(false);
- window.artifactHost=Object.freeze({
-   stream,enabled:()=>enabled,active:()=>automatic&&dialog.open,
-   request:()=>{if(!enabled||stream()||toggle.disabled)return false;fromReader=true;toggle.click();return true},
-   enable:setAuto,badge,manual:()=>{automatic=false;fromReader=false;child()?.update()},
-   end:s=>{if(s&&s===stream()){resume=null;automatic=false;toggle.click()}},
-   close:()=>close()
- });
- by('dismissArtifact').onclick=()=>close();
- dialog.addEventListener('cancel',e=>{e.preventDefault();close()});
- window.addEventListener('pagehide',()=>{if(session)endSession();resume=null;close(false,true)});
-})();
-</script></body></html>
+</body></html>
