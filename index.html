@@ -1274,7 +1274,12 @@ html.mobileUI #toolbox #win117{display:none}
 #voyage{position:fixed;inset:0;z-index:99999;background:radial-gradient(ellipse at 50% 42%,#0a2849 0%,#061735 46%,#020d24 100%);color:#f1fbff;display:grid;place-items:center;overflow:auto;text-align:center;font-family:var(--font91);padding:max(16px,env(safe-area-inset-top)) max(15px,env(safe-area-inset-right)) max(15px,env(safe-area-inset-bottom)) max(15px,env(safe-area-inset-left))}
 #voyage .stage93{display:flex;flex-direction:column;align-items:center;gap:clamp(16px,3dvh,31px)}
 #voyage .portrait93{width:min(67vw,38dvh,292px);aspect-ratio:1;position:relative;isolation:isolate;display:grid;place-items:center}
-.portrait93 img{width:87%;height:87%;object-fit:contain;display:block;border-radius:38%;mask-image:radial-gradient(ellipse 65% 65%,#000 68%,transparent 96%)}
+.portrait93 img{width:94%;height:94%;object-fit:contain;display:block}
+img.emote72[data-expression]:not([data-expression="rest"]){animation:none!important}
+@media(prefers-reduced-motion:no-preference){
+ #atlas #axButtons #airGuide img[data-expression]{transition:scale .2s ease;scale:1.12}
+ #atlas #axButtons #airGuide img:is([data-expression=clear],[data-expression=left],[data-expression=right],[data-expression=hello]){scale:1.28}
+}
 .portrait93 svg{width:100%;height:100%;position:absolute;inset:0;overflow:visible;filter:drop-shadow(0 0 8px #19dbff82)}
 .portrait93 .orbit93{transform-origin:center;animation:orbit93 12s linear infinite}
 @keyframes orbit93{to{transform:rotate(360deg)}}
@@ -1298,7 +1303,7 @@ html.mobileUI #toolbox #win117{display:none}
 }
 @media(prefers-reduced-motion:reduce){#voyage *{animation:none!important}}
 </style>
-<div id="voyage"><div class="stage93"><div class="portrait93"><img src="./airu-512.png" width="512" height="512" fetchpriority="high" alt="アイル">
+<div id="voyage"><div class="stage93"><div class="portrait93"><img src="./airu-192.png" width="192" height="192" fetchpriority="high" alt="アイル">
 <svg viewBox="0 0 256 256" aria-hidden="true">
 <circle cx="128" cy="128" r="124" fill="none" stroke="#5ccff4" stroke-opacity=".25"/>
 <circle cx="128" cy="128" r="119" fill="none" stroke="#83edff" stroke-opacity=".24" stroke-dasharray="1 8"/>
@@ -2042,10 +2047,144 @@ a.androidGuide:focus-visible{outline:3px solid #147caf;outline-offset:2px}
 <script>
 
 function showLoadError83(){
+ const portrait=document.querySelector('#voyage .portrait93 img');
+ if(portrait){portrait.dataset.failed='true';portrait.src='./airu-192.png';delete portrait.dataset.motion}
  document.getElementById('status').textContent='地図の読み込みに失敗しました';
  const btn=document.createElement('button');btn.textContent='再読み込み';btn.onclick=()=>location.reload();
  document.getElementById('help').replaceChildren(btn);
 }
+</script>
+<script>
+// Keep the small poster visible while the optional animation downloads.
+(()=>{
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ let timer,request;
+ function play(name){
+  clearTimeout(timer);
+  const img=document.querySelector('#voyage .portrait93 img');
+  if(!img||img.dataset.failed)return;
+  if(request){request.onload=request.onerror=null;request.removeAttribute('src');request=null}
+  if(reduced.matches||navigator.onLine===false){
+   img.src='./airu-192.png';delete img.dataset.motion;return
+  }
+  const clip=request=new Image();
+  clip.fetchPriority='low';
+  clip.onload=()=>{
+   request=null;
+   if(!img.isConnected||img.dataset.failed)return;
+   img.src=clip.src;img.dataset.motion=name;
+   if(name==='loading')timer=setTimeout(()=>play('typing'),8000)
+  };
+  clip.onerror=()=>{request=null;img.src='./airu-192.png';delete img.dataset.motion};
+  clip.src='./airu/'+name+'.webp'
+ }
+ function start(){play(navigator.connection?.saveData?'typing':'loading')}
+ reduced.addEventListener?.('change',start);
+ start()
+})();
+
+// One controller for the map, walkthrough, captions and picture-in-picture.
+// Keep the embedded portraits available when offline or when WebP is unsupported.
+window.navApp81.createAiru=(frames,reduced,miniDocument)=>{
+ const guide=document.getElementById('airGuide'),panel=document.getElementById('turnInfo');
+ const unavailable=new Set();
+ const duration={hello:3000,left:2000,right:2000,idea:2500,atlas:3000,clear:3000,alert:2500,think:3000};
+ let talking=false,sleeping=false,lesson='',turn='',reaction='',until=0,timeout;
+ let blink=performance.now()+4100;
+ function pose(img,now){
+  if(reduced.matches||navigator.onLine===false)return 'smile';
+  if(document.hidden&&img.ownerDocument===document)return 'rest';
+  if(img.closest('#talk91'))return talking?'talk':'rest';
+  if(img.closest('#turnInfo'))return turn||'atlas';
+  if(talking&&!(reaction==='clear'&&img.parentElement===guide))return 'talk';
+  if(img.id==='airGreeting')return img.closest('dialog').open?'hello':'rest';
+  if(img.closest('#face71'))return document.getElementById('tour71').open?lesson||'hello':'rest';
+  if(reaction)return reaction;
+  if(sleeping&&img.parentElement===guide)return 'nap';
+  if(turn&&!panel.hidden)return turn;
+  return now>=blink?'blink':'rest'
+ }
+ function paint(img,key){
+  if(unavailable.has(key))key='smile';
+  if(img.dataset.expression!==key){
+   img.dataset.expression=key;
+   img.src=key==='smile'?frames.smile:new URL('./airu/'+key+'.webp',document.baseURI).href
+  }
+  img.classList.toggle('speaking72',talking)
+ }
+ function render(){
+  clearTimeout(timeout);
+  const now=performance.now();
+  if(now>=until||reduced.matches)reaction='';
+  if(now>=blink+140)blink=now+4200+Math.random()*2100;
+  const mini=miniDocument();
+  for(const doc of new Set([document,mini])){
+   if(!doc)continue;
+   if(doc!==document)doc.addEventListener('error',fallback,true);
+   for(const img of doc.querySelectorAll('img.emote72'))paint(img,pose(img,now))
+  }
+  if(reduced.matches||navigator.onLine===false||document.hidden&&!mini)return;
+  const next=now<blink?blink:blink+140;
+  timeout=setTimeout(render,Math.max(16,(reaction?Math.min(until,next):next)-now))
+ }
+ function fallback(e){
+  const img=e.target;
+  if(!img.matches?.('img.emote72'))return;
+  const key=img.dataset.expression;
+  if(key&&key!=='smile'){unavailable.add(key);paint(img,'smile')}
+ }
+ document.addEventListener('error',fallback,true);
+ function react(key){
+  if(reduced.matches)return;
+  sleeping=false;
+  reaction=key;until=performance.now()+duration[key];
+  render()
+ }
+ function wake(){
+  if(sleeping){sleeping=false;render()}
+ }
+ const actions={
+  airGuide:'hello',airPlan:'atlas',airPins:'idea',choosePins:'idea',planOpen:'atlas',
+  mxRun:'atlas',startPlan:'atlas',nearPins:'atlas',nvAll:'atlas',mxRange:'atlas',navigatePin:'atlas',legendOpen:'idea',
+  goBack:'left',rPrev:'left',dnPrev:'left',prev72:'left',
+  goPoint:'right',mxNext:'right',dnNext:'right',next72:'right'
+ };
+ document.addEventListener('click',e=>{
+  const id=e.target.closest?.('button')?.id;
+  if(Object.prototype.hasOwnProperty.call(actions,id))react(actions[id])
+ });
+ for(const type of ['pointerenter','focus'])guide.addEventListener(type,()=>react('hello'));
+ for(const type of ['pointerdown','keydown','wheel','pointermove'])document.addEventListener(type,wake,{passive:true,capture:true});
+ for(const id of ['guideDialog','tour71'])document.getElementById(id).addEventListener('close',render);
+ window.addEventListener('pageshow',render);
+ window.addEventListener('offline',render);
+ window.addEventListener('online',()=>{unavailable.clear();render()});
+ return {
+  voice(active){talking=active;render()},
+  record(added){
+   if(added)react('clear');
+   else if(reaction==='clear'){reaction='';render()}
+  },
+  lesson(id){
+   lesson=({choosePins:'hello',filterOpen:'idea',mxRun:'atlas',castToggle:'think',
+    driveBtn:'atlas',pause71:'alert',miniNav:'idea',full71:'idea',hubButton:'clear',
+    navTools:'think',airGuide:'hello'})[id]||'atlas';
+   render()
+  },
+  route(msg){
+   // Read only the instruction, never the point name or a distance.
+   const next=!msg?'':/注意|一時停止|保留/.test(msg)?'alert':
+    /到着しました|到着！/.test(msg)?'clear':/確認中|再照合/.test(msg)?'think':
+    /左[上下]?へ/.test(msg)?'left':/右[上下]?へ/.test(msg)?'right':'atlas';
+   if(turn!==next){turn=next;render()}
+   // renderTurn replaces the image even for a distance-only update.
+   else if(panel.firstElementChild?.matches('img.emote72'))paint(panel.firstElementChild,pose(panel.firstElementChild,performance.now()))
+  },
+  idle(idle){
+   if(idle!==sleeping){sleeping=idle;if(idle)reaction='';render()}
+  }
+ }
+};
 </script>
 <script>
 function progress98(value){
@@ -2127,14 +2266,27 @@ function progress98(value){
   const digest=await crypto.subtle.digest('SHA-384',await bundle.arrayBuffer());
   if('sha384-'+btoa(String.fromCharCode(...new Uint8Array(digest)))!==integrity)throw Error();
   progress98(91);
-  if(lite101){
-   const mobile30=[];let last30=0;
-   for(const n of [6416156, 10024465, 10037723, 10039525]){
-    mobile30.push(bundle.slice(last30,n),'0.9.30');last30=n+6
-   }
-   mobile30.push(bundle.slice(last30));
-   script(URL.createObjectURL(new Blob(mobile30,{type:'text/javascript'})),true,'sha384-eony3rX9wnAf13+nC0i0yL6dltqQfxA1C07/iP/k/BquU5VMwbEp5HQPdkup8Vxi');return
-  }
+  // These are byte offsets in the original verified files, before the map patches.
+  // Each entry supplies [desktop start, mobile start, bytes replaced, source].
+  const motionEdits=[
+   [162348,162348,0,`  window.navApp81.airu?.record(true);\n`],
+   [46157635,6413154,0,`  window.navApp81.airu?.record(!active&&!isOpen(p));\n`],
+   [46364252,6619771,0,`  window.navApp81.airu?.record(delta>0&&progress15.counts[i]===n);\n`],
+   [52845796,8752551,1571,` let device72=null,clip72=false;
+ const airu=window.navApp81.airu=window.navApp81.createAiru(frames95,reduce72,()=>miniUI?.face?.ownerDocument);
+ function animate72(){
+  airu.voice(!reduce72.matches&&soundOn&&(clip72&&!airPlayer.paused&&!airPlayer.ended||!!device72||!!source91))
+ }
+`],
+   [52847888,8754643,0,`  animate72();\n`],
+   [52866424,8773226,0,`  airu.lesson(p.id);\n`],
+   [52888609,8795429,0,`airu.route('');`],
+   [52890745,8796806,0,`airu.idle(false);`],
+   [52891248,8797309,0,`  airu.idle(!document.hidden&&atlasMode&&!playing&&!document.querySelector('dialog[open]')&&performance.now()-idleAt>=90000);\n`],
+   [52894189,8799625,0,`;airu.route(msg)`],
+   [53255086,9160305,0,`   airu.record(true);\n`]
+  ];
+  const mobileEdits=[6416156,10024465,10037723,10039525].map(n=>[n,n+6,'0.9.30']);
   // Web 0.9.30. Apply only to the SHA-384 verified desktop v22 data.
   // Keep the map payload cached. Browser SRI checks the assembled script.
   const deltas926=[
@@ -3578,14 +3730,20 @@ function edges30(pic,w,h,c){
 [73779031,73779184,`  el('device81').textContent='v0.9.30 β　・　'+(app.standalone()?'アプリで起動中':installed?'追加しました':'ブラウザで使用中');
 `]
   ];
+  const edits=lite101?mobileEdits:deltas926;
+  for(const [full,mobile,length,source] of motionEdits){
+   const start=lite101?mobile:full;
+   edits.push([start,start+length,source])
+  }
+  edits.sort((a,b)=>a[0]-b[0]);
   let from926=0;
   const source926=[];
-  for(const [start,end,source] of deltas926){
+  for(const [start,end,source] of edits){
    source926.push(bundle.slice(from926,start),source);from926=end
   }
   source926.push(bundle.slice(from926));
   const updated926=new Blob(source926,{type:'text/javascript'});
-  script(URL.createObjectURL(updated926),true,'sha384-ueZyK+K2H6QcexlUrvxYK6Mwy/AYfMh4UPs6bKyxLQXPRP1Dmc29RconC/ggZork')
+  script(URL.createObjectURL(updated926),true,lite101?'sha384-nAkh7/H/6bblLLMgXJnZcUDc6+F9xZ4d2FqQWUz83y6UVUHqADpWRDJpNDKC13f0':'sha384-pgwpnzyqVXjduhl0Zcaex5O18Klxy65Ftey4cwKW4UFWubFLyiycO66dI9haCFD7')
  }catch{script(src)}
 })();
 </script>
