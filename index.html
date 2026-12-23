@@ -21,7 +21,7 @@ window.addEventListener('hashchange',cleanLegacyLink83);
  };
  app.listen();
  app.desktop=location.hostname==='127.0.0.1'&&location.port==='48564';
- app.ready=!app.desktop&&'serviceWorker' in navigator?navigator.serviceWorker.register('./sw.js?v=26df09ac4bf4c967',{scope:'./',updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).catch(()=>null):Promise.resolve(null);
+ app.ready=!app.desktop&&'serviceWorker' in navigator?navigator.serviceWorker.register('./sw.js?v=119',{scope:'./',updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).catch(()=>null):Promise.resolve(null);
 })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2047,7 +2047,6 @@ a.androidGuide:focus-visible{outline:3px solid #147caf;outline-offset:2px}
 <script>
 
 function showLoadError83(){
- try{sessionStorage.setItem('retryT1:'+location.pathname,'1')}catch{}
  const portrait=document.querySelector('#voyage .portrait93 img');
  if(portrait){portrait.dataset.failed='true';portrait.src='./airu-192.png';delete portrait.dataset.motion}
  document.getElementById('status').textContent='地図の読み込みに失敗しました';
@@ -2079,7 +2078,7 @@ function showLoadError83(){
   clip.onerror=()=>{request=null;img.src='./airu-192.png';delete img.dataset.motion};
   clip.src='./airu/'+name+'.webp'
  }
- function start(){play('rest')}
+ function start(){play(navigator.connection?.saveData?'typing':'loading')}
  reduced.addEventListener?.('change',start);
  start()
 })();
@@ -2197,19 +2196,27 @@ function progress98(value){
  document.getElementById('win117').hidden=true;
  document.querySelector('#navCue option[value="chibi"]').disabled=true
  }
- const desktop='./desktop-26df09ac4bf4c967.js',liteFile='./mobile-26df09ac4bf4c967.js';
+ const desktop='./teyvat-091.js?v=23',liteFile='./mobile-098a.js?v=15';
  const options101=new URLSearchParams(location.search);
  const mobile101=document.documentElement.classList.contains('mobileUI');
  const full101=options101.get('load')==='full';
  let lite101=!window.navApp81.desktop&&mobile101&&!full101&&location.protocol!=='file:';
  let stored101=false;
+ if(lite101&&'caches' in window)try{
+  const key='teyvat-navi-081-offline';
+  if(await caches.has(key)){
+   const existing=await (await caches.open(key)).match(desktop);
+   stored101=existing?.ok?existing:null;
+   if(stored101)lite101=false
+  }
+ }catch{}
  const button101=document.getElementById('loadMode101');
  if(mobile101){
   const label=stored101?'端末に保存した地図':lite101?'軽量版':'標準版';
   document.querySelector('#toolbox .version').append('　・　'+label);
   if(!stored101){
    button101.hidden=false;
-   button101.textContent=lite101?'標準版で開く　›':'自動切り替えに戻す　›';
+   button101.textContent=lite101?'標準版で開く（約58 MB）　›':'自動切り替えに戻す　›';
    button101.onclick=()=>{
     const u=new URL(location.href);
     if(lite101)u.searchParams.set('load','full');else u.searchParams.delete('load');
@@ -2219,15 +2226,15 @@ function progress98(value){
   if(lite101){
    document.getElementById('status').textContent='軽量版の地図を読み込み中…';
    document.getElementById('ausOpen').textContent='録画検証（標準版で開く）　›';
-   document.getElementById('pwa81').querySelector('#note81').before(Object.assign(document.createElement('small'),{textContent:'オフライン保存には両方の表示と地図を含みます。'}))
+   document.getElementById('pwa81').querySelector('#note81').before(Object.assign(document.createElement('small'),{textContent:'オフライン用には標準版をダウンロードします（約58 MB）。次回から保存済みの地図を優先します。'}))
   }
  }
- const src=lite101?liteFile:desktop,integrity=lite101?'sha384-92b/AZEVdgBI+qQT7ACzV8LOIhEChQTCIQLlfHwHh/a5ZdJp9CK4HKg4pEynXC90':'sha384-PAVME68QaoCibM4Y5R9KJCb/WbLuJhddQA07JAcmosfCym8kotneXyCc/aIOSN3b',bytes=lite101?2247397:2168778;
+ const src=lite101?liteFile:desktop,integrity=lite101?'sha384-xW2YErKf0DEYLFD2mPMR6OiYeHS4BS0NyYv6Pyft1aE/FiaaAvPRUDZhCcB7y0vb':'sha384-3DoZNIDnHqnZ+boBMJNGBoD7na1RvzqpPgVsgtspirEcVs0WaDTVjRqeDIFUNAUF',bytes=lite101?10491173:78505944;
+
  function script(url,local=false,expected=integrity){
   const app=document.createElement('script');
   app.integrity=expected;app.src=url;
-  app.onload=()=>{try{sessionStorage.removeItem('retryT1:'+location.pathname)}catch{}
-   if(local)URL.revokeObjectURL(url);
+  app.onload=()=>{if(local)URL.revokeObjectURL(url);
    if(full101&&options101.get('audit')==='1'){
     const u=new URL(location.href);u.searchParams.delete('audit');history.replaceState(null,'',u.href);
     let tries=0;const timer=setInterval(()=>{if(++tries>120){clearInterval(timer);return}
@@ -2236,32 +2243,1806 @@ function progress98(value){
     },250)
    }
   };
-  app.onerror=()=>{if(local){URL.revokeObjectURL(url);showLoadError83()}else showLoadError83()};
+  app.onerror=()=>{if(local){URL.revokeObjectURL(url);script(src)}else showLoadError83()};
   document.body.append(app)
  }
  if(!window.fetch||!window.ReadableStream||!window.crypto?.subtle||location.protocol==='file:'){script(src);return}
  try{
-  let refresh=false;
-  try{refresh=!!sessionStorage.getItem('retryT1:'+location.pathname)}catch{refresh=true}
-  const res=await fetch(src,{cache:refresh?'reload':'default'});
+  const res=stored101||await fetch(src);
   if(!res.ok||!res.body?.getReader)throw Error();
-  const reader=res.body.getReader();
+  const reader=res.body.getReader(),parts=[];
   let n=0;
-  const stream=new ReadableStream({
-   async pull(controller){
-    const {value,done}=await reader.read();
-    if(done){controller.close();return}
-    n+=value.byteLength;
-    if(n>bytes){reader.cancel();throw Error('oversize')}
-    progress98(Math.floor(n/bytes*89));controller.enqueue(value)
-   },
-   cancel(){return reader.cancel()}
-  });
-  const blob=await new Response(stream,{headers:{'Content-Type':'text/javascript'}}).blob();
-  if(blob.size!==bytes)throw Error('size');
+  while(true){
+   const {done,value}=await reader.read();
+   if(done)break;
+   n+=value.byteLength;
+   if(n>bytes){reader.cancel();throw Error()}
+   parts.push(value);
+   progress98(Math.floor(n/bytes*89))
+  }
+  if(n!==bytes)throw Error();
+  const bundle=new Blob(parts,{type:'text/javascript'});parts.length=0;
+  document.getElementById('status').textContent='地図データを確認中…';
+  const digest=await crypto.subtle.digest('SHA-384',await bundle.arrayBuffer());
+  if('sha384-'+btoa(String.fromCharCode(...new Uint8Array(digest)))!==integrity)throw Error();
   progress98(91);
-  script(URL.createObjectURL(blob),true,integrity)
- }catch{showLoadError83()}
+  // These are byte offsets in the original verified files, before the map patches.
+  // Each entry supplies [desktop start, mobile start, bytes replaced, source].
+  const motionEdits=[
+   [162348,162348,0,`  window.navApp81.airu?.record(true);\n`],
+   [46157635,6413154,0,`  window.navApp81.airu?.record(!active&&!isOpen(p));\n`],
+   [46364252,6619771,0,`  window.navApp81.airu?.record(delta>0&&progress15.counts[i]===n);\n`],
+   [57565729,9197287,1571,` let device72=null,clip72=false;
+ const airu=window.navApp81.airu=window.navApp81.createAiru(frames95,reduce72,()=>miniUI?.face?.ownerDocument);
+ function animate72(){
+  airu.voice(!reduce72.matches&&soundOn&&(clip72&&!airPlayer.paused&&!airPlayer.ended||!!device72||!!source91))
+ }
+`],
+   [57567821,9199379,0,`  animate72();\n`],
+   [57586330,9217888,0,`  airu.lesson(p.id);\n`],
+   [57608515,9240091,0,`airu.route('');`],
+   [57610651,9241468,0,`airu.idle(false);`],
+   [57611154,9241971,0,`  airu.idle(!document.hidden&&atlasMode&&!playing&&!document.querySelector('dialog[open]')&&performance.now()-idleAt>=90000);\n`],
+   [57614095,9244287,0,`;airu.route(msg)`],
+   [57974992,9604967,0,`   airu.record(true);\n`]
+  ];
+  const mobileEdits=[6416156,10469127,10482385,10484187].map(n=>[n,n+6,'0.9.33']);
+  // Web 0.9.33. Apply only to the SHA-384 verified desktop v23 data.
+  // Keep the map payload cached. Browser SRI checks the assembled script.
+  const deltas926=[
+[45857401,45857421,`// Only smooth stationary display/measurement noise. Navigation, arrival,
+// heading and every record continue to use the unmodified confirmed fix.
+function settled31(){
+ let fixes=[];
+ const reset=()=>{fixes=[]};
+ function push(t){
+  const p=fixes.at(-1);
+  if(!t||t.stale||t.verifying||!(t.confidence>=.8)||!Number.isFinite(t.x+t.y+t.at))return reset();
+  if(p&&(t.at<=p.at||t.at-p.at>750||t.map_id!==p.map_id||t.layer_id!==p.layer_id||
+    Math.hypot(t.x-p.x,t.y-p.y)*ratio70(t.map_id)>5))reset();
+  fixes.push({x:t.x,y:t.y,map_id:t.map_id,layer_id:t.layer_id,at:t.at});
+  while(fixes.length>5||t.at-fixes[0].at>1100)fixes.shift()
+ }
+ function read(p,now){
+  const z=fixes.at(-1);
+  if(fixes.length<3||!p||p.estimate||p.map!==z.map_id||p.level!==z.layer_id||now-z.at>750||
+     Math.hypot(p.x-z.x,p.y-z.y)>.1)return p;
+  const scale=ratio70(p.map);
+  // Do not lag behind continuous movement.
+  if(Math.hypot(z.x-fixes[0].x,z.y-fixes[0].y)*scale>2.6)return p;
+  const mid=k=>fixes.map(f=>f[k]).sort((a,b)=>a-b)[fixes.length>>1];
+  const x=mid('x'),y=mid('y');
+  return Math.hypot(p.x-x,p.y-y)*scale<=2?{...p,x,y}:p
+ }
+ return {reset,push,read}
+}
+// Scope-bound, volatile. Only a multi-frame fix can update this record.
+const travel30=(()=>{
+ const meter=settled31();
+ let late=null,forecastAt=0;
+ let owner=null,last=null,frame=null,until=0,opened=false,missing=0,hint=null,poll=0;
+ const probe=document.createElement('canvas');probe.width=480;probe.height=270;
+ const g=probe.getContext('2d',{willReadFrequently:true});
+ function reset(){meter.reset();last=frame=hint=owner=late=null;forecastAt=0;until=poll=missing=0;opened=false}
+ function check(){if(owner!==Journal.scope()){reset();owner=Journal.scope()}}
+ function remember(t){
+  check();if(!t||!Number.isFinite(t.x+t.y+t.confidence+t.at)||t.verifying||t.stale||t.confidence<.75||mapGate.blocked)return;
+  meter.push(t);last={map:t.map_id,level:t.layer_id,x:t.x,y:t.y,at:t.at,estimate:'直前の位置'};
+  late=frame=null;opened=false;hint=null;missing=until=0
+ }
+ function delayed(t,age){
+  check();
+  if(t.reason||!(age>1150&&age<4200)||!(t.confidence>=.80)||!Number.isFinite(t.x+t.y)||mapGate.blocked||!HistoryPlus.maps?.[t.map_id]?.layers[t.layer_id])return;
+  const now=performance.now();
+  late={v:[t.map_id,t.layer_id,t.x,t.y],until:now+2200};until=Math.max(until,late.until)
+ }
+ function display(){
+  check();
+  return frame&&performance.now()-frame.at<950?frame:last
+ }
+ function obscured(p){
+  check();if(!last||!p||p[0]!==last.map||p[1]!==last.level||performance.now()-last.at>1700||
+    Math.hypot(last.x-p[2],last.y-p[3])>19)return;
+  frame={map:p[0],level:p[1],x:p[2],y:p[3],estimate:'地形から推定',at:performance.now()}
+ }
+ // Score the spacing of other warp symbols around a selected ring on a
+ // north-up map. Ambiguous or absent rings leave the itinerary order intact.
+ function selected(source,points){
+  if(!points.length&& !HistoryPlus.points?.length)return;
+  const f=screenFrames82.get(source)||{x:0,y:0,w:source.displayWidth||source.videoWidth||source.width,h:source.displayHeight||source.videoHeight||source.height};
+  if(!f.w||!f.h)return;
+  const s=Math.min(480/f.w,270/f.h),W=Math.round(f.w*s),H=Math.round(f.h*s);
+  g.drawImage(source,f.x,f.y,f.w,f.h,0,0,W,H);
+  const a=g.getImageData(0,0,W,H).data,icons=[],rings=[];
+  function white(x,y){const j=(x+W*y)*4;return a[j]>190&&a[j+1]>190&&a[j+2]>178}
+  for(let y=12;y<H-12;y++)for(let x=14;x<W-14;x++){
+   const j=4*(x+W*y);
+   if(a[j]>111||a[j+2]<117||a[j+1]<90||a[j+2]-a[j]<63)continue;
+   if(!white(x,y+3)||!white(x-2,y+1)&&!white(x+2,y+1)||!white(x,y-3)&&!white(x,y-4))continue;
+   if(icons.some(p=>Math.abs(x-p.x)<5&&Math.abs(y-p.y)<5))continue;
+   const mark={x,y};icons.push(mark);
+   if(icons.length>85)return;
+   for(const r of [7,8,9,10]){
+    let n=0;
+    for(let k=0;k<16;k++){
+     const t=k*Math.PI/8,dx=Math.cos(t),dy=Math.sin(t);
+     if([r-1,r,r+1].some(b=>white(Math.round(x+dx*b),Math.round(y+dy*b))))n++
+    }
+    if(n>=12){rings.push(mark);break}
+   }
+  }
+  if(rings.length!==1||icons.length<3)return;
+  const [center]=rings;
+  const warps=HistoryPlus.points.filter(t=>t.kind==='w'&&!t.uncertain);
+  if(!points.length&&icons.length<5)return;
+  // With no itinerary, require four other matching neighbours and a unique
+  // best map before using the selection as a search hint.
+  const pool=points.length?points:warps;
+  const scores=pool.map(p=>{
+   const near=warps.filter(q=>q.kind==='w'&&q.map===p.map&&q!==p&&
+     (q.level===p.level||q.level===0)&&Math.hypot(q.x-p.x,q.y-p.y)<1500);
+   let score=0;
+   if(near.length<(points.length?2:4))return {key:p.key,score};
+   for(let z=.04;z<1.7;z*=1.038){
+    const used=new Set([center]);
+    for(const q of near){
+     const x=center.x+(q.x-p.x)*z,y=center.y+(q.y-p.y)*z;
+     const match=icons.find(m=>!used.has(m)&&(m.x-x)**2+(m.y-y)**2<22);
+     if(match)used.add(match)
+    }
+    score=Math.max(score,used.size-1)
+   }
+   return {key:p.key,score}
+  }).sort((a,b)=>b.score-a.score);
+  if(scores[0]?.score>=(points.length?2:4)&&scores[0].score>(scores[1]?.score||0))return scores[0].key
+ }
+ function controller(source,now){
+  if(now<poll||!missing)return false;
+  check();poll=now+450;
+  try{
+   const hit=selected(source,worldUI.forecast30());
+   if(hit){hint=hit;return true}
+  }catch{}
+  return false
+ }
+ function menu(source,now){
+  check();
+  meter.reset();if(!opened||now>forecastAt){hint=null;late=null;poll=0}
+  opened=true;frame=null;missing=0;until=now+9000;forecastAt=now+2200;
+  if(now<poll)return;
+  poll=now+420;
+  try{hint=selected(source,worldUI.forecast30())||hint}catch{}
+ }
+ function lost(){
+  check();meter.reset();if(++missing===2&&performance.now()>until){until=performance.now()+5500;hint=null}
+ }
+ function seeds(now){
+  check();if(opened){opened=false;until=now+9000}
+  if(now>until&&last)return [];
+  const rows=worldUI.forecast30();
+  const seen=hint&&HistoryPlus.byKey.get(hint);if(seen&&!rows.includes(seen))rows.unshift(seen);
+  if(hint)rows.sort((p,q)=>Number(q.key===hint)-Number(p.key===hint));
+  const result=rows.slice(0,2).map(landing112).map(p=>[p.map,p.level,p.x,p.y]);
+  if(last&&now-last.at<120000)result.push([last.map,last.level,last.x,last.y]);
+  // The same entrance is pictured on the overview and on the inner layer.
+  for(const p of rows.slice(0,2)){
+   const alt=p.id===96379?283:p.id===99300?303:null;
+   if(alt!=null)result.push([p.map,alt,p.x,p.y])
+  }
+  if(late&&now<=late.until&&!result.some(([m,l,x,y])=>m===late.v[0]&&l===late.v[1]&&Math.hypot(late.v[2]-x,late.v[3]-y)<8))result.unshift(late.v);
+  return result.slice(0,4)
+ }
+ return {meter,controller,delayed,reset,remember,display,menu,lost,seeds,obscured}
+})();
+
+const mapGate=(()=>{`],
+[45858809,45858849,`    if(closeGlyph(source)||travel30.controller(source,now))until=now+600;`],
+[46152981,46153033,`  // The three icons also appear on the overview, but arrival is inside.
+  if(map===37&&kind==='w'&&!p.level){
+   const destination=id===96381?286:id===96382?290:id===96383?291:0;
+   if(destination&&maps[map].layers[destination]){
+    p.overview928=true;p.level=destination;p.uncertain=false
+   }
+  }
+  Enemy104.attach(p);points.push(p);byKey.set(key,p)`],
+[46160569,46160694,`  $('hubAccount').textContent='テイワットナビゲーション 0.9.31 β　/　'+scope().account+' ・ '+scope().world;
+`],
+[46196636,46196717,` const settled=travel30.meter.read({map:a.map_id,level:a.layer_id,x:a.x,y:a.y},performance.now());
+ $('before70').value=(Math.hypot(p.x-settled.x,p.y-settled.y)*standard111(p.map)).toFixed(1);`],
+[46411619,46411680,`  const inView=p=>p&&p.map===map&&(layer<0||p.level===layer||layer===0&&p.overview928);`],
+[46412063,46412106,`  const line=(a,b,warp)=>drawLeg30(a,b,warp,stroke30);
+  const stroke30=(a,b,warp)=>{
+   if(!inView(a)`],
+[46464322,46464426,`  visible=rows.filter(p=>(layer===-1||p.level===layer||layer===0&&p.overview928)&&(!f||(f==='open'?H.isOpen(p):H.status(p)===f)));`],
+[46485423,46485491,`  drawLeg30(fix,via||goal,!!via,line);if(via&&via!==goal)drawLeg30(via,goal,false,line);`],
+[46487185,46487240,`  const n=display70(travel30.meter.read(a,performance.now()),b);
+  return !Number.isFinite(n)?`],
+[46487310,46487340,`// Short paths read from the three linked play recordings. Restricted to
+// the approach actually shown and never used to infer a player position.
+const filmed30={
+ '2/77772':[
+  [0,'崖から湿地の洞窟へ滑翔',[[ -9037,4839],[-9054,4854],[-9072,4887],[-9074,4906],[-9067,4916]]],
+  [195,'洞窟の奥のワープへ',[[-9078,4936],[-9092,4957],[-9102,4982]]]],
+ '2/53858':[[0,'水の通路から遺跡へ',[[-4776,-2491],[-4779,-2489],[-4773,-2476],[-4763,-2437],[-4756,-2413],[-4748,-2388],[-4742,-2376],[-4749,-2385],[-4732,-2394]]]],
+ '2/55764':[[140,'遺跡の床から水中へ',[[-4632,-118],[-4651,-114],[-4658,-110],[-4663,-106]]]]
+};
+const detours30=new Map();
+function shore30(a,b){
+ if(!sameLevel(a,b)||a.map!==2||a.level!==0||len(a,b)>850||len(a,b)<95||!crossing110(a,b))return;
+ const key=[Math.round(a.x/10),Math.round(a.y/10),b.key,b.x,b.y].join('/');
+ if(detours30.has(key))return detours30.get(key);
+ const wet=(x,y)=>{
+  const i=Math.floor((x+16583)/16),j=Math.floor((y+9531)/16);
+  return i<0||i>=1351||j<0||j>=1188||!!water110[j*2048+i]
+ };
+ const dry=(p,q)=>{
+  const steps=Math.ceil(Math.hypot(p.x-q.x,p.y-q.y)/7);
+  for(let j=0;j<=steps;j++)if(wet(p.x+(q.x-p.x)*j/steps,p.y+(q.y-p.y)*j/steps))return false;
+  return true
+ };
+ // Bounded eight-neighbour search through dry surface cells. No invented
+ // crossings in deep water. Leave unspecified underwater paths alone.
+ function path(){
+  if(wet(a.x,a.y)||wet(b.x,b.y))return;
+  const heap=[],best=new Map();
+  function push(t){
+   let j=heap.length;
+   while(j&&heap[(j-1)>>1].f>t.f){heap[j]=heap[(j-1)>>1];j=(j-1)>>1}
+   heap[j]=t
+  }
+  function pop(){
+   const t=heap[0],e=heap.pop();
+   if(!heap.length)return t;
+   let i=0;
+   while(2*i+1<heap.length){
+    let j=2*i+1;if(j+1<heap.length&&heap[j+1].f<heap[j].f)j++;
+    if(e.f<=heap[j].f)break;
+    heap[i]=heap[j];i=j
+   }
+   heap[i]=e;return t
+  }
+  const direct=len(a,b);
+  push({x:a.x,y:a.y,i:0,j:0,d:0,f:direct});best.set(0,0);
+  for(let n=0;n<1250&&heap.length;n++){
+   let t=pop();if(t.d>best.get(256*t.i+t.j))continue;
+   if(len(t,b)<32&&dry(t,b)){
+    const full=[b],out=[];for(let u=t;u;u=u.prev)full.unshift(u);
+    for(let i=0;i<full.length-1;){
+     let j=full.length-1;
+     while(j>i+1&&!dry(full[i],full[j]))j--;
+     if(j!==full.length-1)out.push([full[j].x,full[j].y]);i=j
+    }
+    return out.length?out:undefined
+   }
+   for(let v=-1;v<=1;v++)for(let u=-1;u<=1;u++){
+    if(!u&&!v)continue;
+    let i=t.i+u,j=t.j+v,k=256*i+j,d=t.d+16*Math.hypot(u,v);
+    if(d>=(best.get(k)??Infinity))continue;
+    const next={x:t.x+16*u,y:t.y+16*v,i,j,d,prev:t};next.f=d+len(next,b);
+    if(next.f>direct*1.48||!dry(t,next))continue;
+    best.set(k,d);push(next)
+   }
+  }
+ }
+ const via=path();
+ if(detours30.size>=64)detours30.clear();detours30.set(key,via);
+ return via
+}
+function turn30(a,b){
+ if(!a||!b||a.map!==b.map||a.estimate||b.uncertain||len(a,b)*ratio70(a.map)<22)return;
+ const same=sameLevel(a,b),encode=([x,y])=>({map:a.map,level:a.level,x,y});
+ let label='通行履歴',path=same&&Terrain.paths30.get(a,b);
+ if(!path){
+  const take=filmed30[b.key]?.find(q=>q[0]===a.level);
+  if(take){
+   const pts=take[2].map(encode);
+   let j=0;for(let i=1;i<pts.length;i++)if(len(a,pts[i])<len(a,pts[j]))j=i;
+   if(len(a,pts[j])<32){label=take[1];path=take[2].slice(j+(len(a,pts[j])<15?1:0))}
+  }
+ }
+ // The catalogued way in takes precedence over a straight line to a cave
+ // roof. Once past the entrance do not turn the player back to it.
+ const rule=access110(b);
+ if(!path&&rule?.entry&&rule.weight&&rule!==access110(a)){
+  const gate=gate110(b);
+  if(gate&&sameLevel(a,gate)&&display70(a,gate)>36&&
+     len(a,b)>len(gate,b)+18&&len(a,gate)<len(a,b)+90){
+   label='入口を経由';path=[[gate.x,gate.y]]
+  }
+ }
+ if(!path&&same&&!access110(b)?.weight){path=shore30(a,b);label='水辺を迂回（推定）'}
+ if(!path?.length)return;
+ const pts=path.map(encode);
+ // Keep tight turns. Removing every point inside a 12 m circle can
+ // send a player diagonally through the wall at a bend.
+ while(pts.length>1&&display70(a,pts[0])<4)pts.shift();
+ if(pts.length===1&&display70(a,pts[0])<5)return;
+ if(label==='通行履歴'){
+  let skip=0;
+  for(let j=1;j<pts.length&&display70(a,pts[j])<=28;j++){
+   const u=pts[j].x-a.x,v=pts[j].y-a.y,r=u*u+v*v;
+   if(!r||pts.slice(0,j).some(t=>{
+    const x=t.x-a.x,y=t.y-a.y,d=(u*x+v*y)/r;
+    return d<0||d>1||Math.hypot(x-d*u,y-d*v)*ratio70(a.map)>2.5
+   }))break;
+   skip=j
+  }
+  pts.splice(0,skip)
+ }
+ if(!pts.length)return;
+ const track=[a,...pts,...(same?[b]:[])];
+ const length=same?track.slice(1).reduce((s,t,i)=>s+display70(track[i],t),0):null;
+ return {label,next:pts[0],pts:track,same,length}
+}
+function viaDistance31(turn){
+ return turn?.same&&turn.length>0?'経路 約'+Math.round(turn.length).toLocaleString('ja-JP')+' m':''
+
+}
+function drawLeg30(a,b,warp,draw){
+ const path=!warp&&turn30(a,b);
+ if(!path){draw(a,b,warp);return}
+ for(let i=1;i<path.pts.length;i++)draw(path.pts[i-1],path.pts[i],false)
+}
+
+ function paintDrive(ui=null){`],
+[46487459,46487570,`  const goal=plan?(plan.manual||nextStop())?.p:selected,via=transfer&&transfer.p===goal?transfer.via:activeVia109(goal);`],
+[46488015,46488106,`  const turn=live&&!via&&turn30(fix,goal),aim30=turn?.next||goal;
+  const sector=same?(Math.round(Math.atan2(aim30.x-fix.x,fix.y-aim30.y)*4/Math.PI)+8)%8:null;`],
+[46489143,46489183,`  if(turn){
+   node('dnBasis')&&(node('dnBasis').textContent=turn.label);
+   node('dnDist').textContent=metres21(fix,turn.next);
+   node('dnHint').textContent='目印まで'+(turn.same?' ・ '+viaDistance31(turn):'');
+  }
+  if(fix?.estimate){
+   node('dnArrow').style.visibility='hidden';node('dnDir').textContent='再照合中';
+   node('dnOrient')`],
+[46489326,46489379,`   if(turn){node('dnHint').textContent=turn.label+' ・ 入口まで';node('dnDist').textContent=metres21(fix,turn.next);
+    node('dnArrow').style.visibility='visible';node('dnDir').textContent=mapWords[sector]}
+   if(!via&&!turn){node('dnDir').textContent='階層移動';`],
+[46490440,46490521,`   if(!via&&!turn&&live&&same&&sameLevel(fix,goal))ui.dnHint.textContent='水平距離';`],
+[46515051,46515089,`   if(tmp20!==correction90.current()){
+    ctx.fillStyle='#17313ded';ctx.fillRect(u-47,v+15,94,23);
+    ctx.fillStyle='#fff';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText(tmp20.estimate,u,v+31)
+   }
+   if(tmp20===correction90.current()){`],
+[46517737,46517858,`   if(p.map!==map||layer>=0&&p.level!==layer&&!(layer===0&&p.overview928)||land.value&&p.area!==+land.value||cats.value&&cats.value!==p.kind)continue;`],
+[57591509,57591784,`  visible=points.filter(p=>p.map===map&&(layer===-1||p.level===layer||layer===0&&p.overview928)&&(!type.value||type.value===p.kind)&&(!land.value||+land.value===p.area)&&(filter.value==='picked'?pick?.has(p.key):!filter.value||+filter.value===p.label)&&(!f||(f==='open'?H.isOpen(p):H.status(p)===f)));`],
+[57615093,57615146,` const a=m.last;if(!a||now-a.stamp>=5000||mapGate.blocked)return travel30.display();`],
+[57615147,57615219,`  const preview30=travel30.display();if(preview30?.estimate==='地形から推定')return preview30;
+  const age=now-a.stamp,t=Math.min(.55,age/1000,10/Math.max(1,m.speed));`],
+[57619692,57619739,`  const path=turn30(a,p)?.pts||[a,p];
+  return path.slice(1).some((to,i)=>nearSegment30(here,path[i],to,p.key))
+ }
+ function nearSegment30(here,a,p,key){
+  const dx=p.x-a.x,dy=p.y-a.y,span=dx*dx+dy*dy;`],
+[57619899,57619923,`walkingKey===key?24:15`],
+[57624711,57624786,`  return p.map!==map||layer>=0&&p.level!==layer&&!(layer===0&&p.overview928)||u<a.l||v<a.t||u>a.r||v>a.b`],
+[57645008,57645063,`  const fix=live||travel30.display()||(transfer?.p===p?transfer.here:null);`],
+[57647175,57647244,`  if(local)drawLeg30(fix,via||p,!!via,leg);
+  if(via&&via!==p)drawLeg30(via,p,false,leg);`],
+[57655646,57655723,`  const turn=!close20&&turn30(here,p),aim30=turn?.next||p;
+  const sector=(Math.round(Math.atan2(aim30.x-here.x,here.y-aim30.y)*4/Math.PI)+8)%8;`],
+[57656129,57656187,`  const direct=turn?turn.label+' ・ '+dir+'へ '+metres21(here,turn.next)+'　'+viaDistance31(turn):dir+'へ　水平距離 '+metres21(here,p);
+  if(turn)walkKeys.splice(0,walkKeys.length,'mapDir'+sector);`],
+[57656643,57656671,`  if(turn&&!same&&(filmed30[p.key]||turn.label==='入口を経由'&&!via)){
+   transfer=null;heldWarp=null;nearAt=null;pinWarp.remove();
+   const msg=turn.label+' ・ '+dir+'へ '+metres21(here,turn.next);
+   renderTurn(name,msg);speakTurn(p.key+'/entry30/'+sector,'floor',msg,['mapDir'+sector]);return
+  }
+  const entry110=gate110(p);`],
+[57660960,57661025,`  if(mapGate.blocked&&!reading)return;
+  if(!reading){
+   extra99.fix(t);
+   Terrain.paths30.step(t,!paused71&&plan?(plan.manual||nextStop())?.p:null)
+  }`],
+[57975555,57975567,`  forecast30(){
+   const row=plan&&(plan.manual||nextStop()),p=row?.p||selected;
+   if(!p)return [];
+   const out=[],add=w=>{if(isTravel111(w)&&!w.uncertain&&!out.includes(w))out.push(w)};
+   if(transfer?.p===p)add(transfer.via);
+   add(row?.via);add(p);
+   if(!out.length&&p.kind!=='w'&&plan?.allowWarp!==false)add(closest109(p).via);
+   if(!paused71){
+    const next=getNextLeg(p);
+    if(next){
+     if(plan)add(stops()[next.i]?.via);
+     add(next.p);
+     if(next.p.kind!=='w'&&plan?.allowWarp!==false)add(closest109(next.p).via)
+    }
+   }
+   return out.slice(0,4)
+  },
+  goals80(){`],
+[57976998,57977082,`// Segment records contain a few coordinates only. Never add these to the
+// shared image-signature export. Disconnect on loss, loading or floor change.
+function routeMemory30(){
+ let trails=[],line=[],goal='',stamp=0,raw=null;
+ const ok=()=>enabled&&active&&owner===identity();
+ function load(items){
+  line=[];goal='';stamp=0;raw=null;
+  trails=Array.isArray(items)?items.filter(o=>{
+   const t=HistoryPlus.byKey.get(o?.key);
+   return t&&t.map===o.m&&t.level===o.l&&maps[t.map].version===o.ver&&Array.isArray(o.xy)&&o.xy.length<=100&&o.xy.length>=3&&
+    o.xy.every(x=>Array.isArray(x)&&x.length===2&&x.every(Number.isFinite))
+  }).slice(0,48):[]
+ }
+ function breakLine(){raw=null;line=[];stamp=0;goal=''}
+ function step(t,dst){
+  if(!ok()||playerPosition?.verifying||playerPosition?.stale||!Number.isFinite(t.x+t.y+t.confidence)||!dst||dst.uncertain||t.confidence<.80||t.map_id!==dst.map||t.layer_id!==dst.level||mapGate.blocked){breakLine();return}
+  const now=performance.now(),dt=(now-stamp)/1000,x=t.x,y=t.y;
+  const a=ratio70(dst.map);
+  if(raw&&(dt>1.95||Math.hypot(x-raw.x,y-raw.y)*a>6+dt*20||goal!==dst.key))breakLine();
+  goal=dst.key;stamp=now;raw={x,y};
+  const prev=line.at(-1);
+  if(!prev||Math.hypot(x-prev[0],y-prev[1])*a>=7){
+   line.push([Math.round(x),Math.round(y)]);if(line.length>100)line.shift()
+  }
+  if(line.length<5||Math.hypot(x-dst.x,y-dst.y)*a>9||Math.hypot(x-line[0][0],y-line[0][1])*a<35)return;
+  // Keep a simple path. Do not teach loops, teleports or large tracking gaps.
+  let length=0;
+  for(let j=1;j<line.length;j++){
+   const d=Math.hypot(line[j][0]-line[j-1][0],line[j][1]-line[j-1][1])*a;
+   if(d>29)return;
+   length+=d
+  }
+  if(length>1.95*Math.hypot(x-line[0][0],y-line[0][1])*a)return;
+  const entry={key:goal,m:dst.map,l:dst.level,ver:maps[dst.map].version,xy:line.slice()};
+  trails=trails.filter(q=>q.key!==goal||Math.hypot(q.xy[0][0]-line[0][0],q.xy[0][1]-line[0][1])>25);
+  trails.unshift(entry);trails.length=Math.min(48,trails.length);
+  breakLine();persist();render()
+ }
+ function get(a,b){
+  if(!ok())return;
+  let best=16/ratio70(a.map),result;
+  for(const o of trails)if(o.key===b.key&&o.m===a.map&&o.l===a.level){
+   for(let j=0;j<o.xy.length-2;j++){
+    const d=Math.hypot(o.xy[j][0]-a.x,o.xy[j][1]-a.y);
+    if(d<best){best=d;result=o.xy.slice(j+1)}
+   }
+  }
+  return result
+ }
+ return {load,step,breakLine,get,items:()=>trails}
+}
+const paths30=routeMemory30();
+ const identity=()=>JSON.stringify([Journal.scope().account,Journal.scope().world]);`],
+[57978193,57978245,`tx.objectStore('profiles').put({rows,enabled,paths30:paths30.items()},owner)`],
+[57978341,57978402,`  owner=id;active=false;rows=[];paths30.load([]);enabled=true;const n=++epoch;`],
+[57978679,57978757,`    paths30.load(p?.paths30);rows=(p?.rows||[]).filter(valid).slice(0,limit);enabled=p?.enabled!==false`],
+[57979293,57979324,`  $('learnDetails').textContent+='　通行経路 '+paths30.items().length;
+  $('learnOn').checked=enabled;`],
+[57979422,57979471,`  $('learnClear').disabled=!active||(!rows.length&&!paths30.items().length);`],
+[57980619,57980660,`enabled=$('learnOn').checked;paths30.breakLine();commit(true)`],
+[57980663,57980848,` $('learnClear').onclick=()=>{if(confirm('このアカウント・ワールドの地形学習をすべて消去しますか？ 回収記録は残ります。')){rows=[];paths30.load([]);commit(true)}};
+`],
+[57983813,57983855,` return {paths30,switchTo,local,bind:f=>refresh=f,`],
+[78309507,78309507,`  index926();
+`],
+[78312718,78312979,`  const a=t.angle||0,now=performance.now(),v={z,x:t.x,y:t.y,s:t.s,a,at:now,shape928:t.method==='shape928',terrace927:t.method==='terrace927',terrain926:t.method==='terrain926'||t.method==='approach30',sector117:t.method==='sector117',color107:t.method==='color107',arc84:t.method==='arc84',rim86:t.method==='rim86',moon88:t.method==='moon88'&&!z.layer,terrain89:t.method==='terrain89'};
+`],
+[78313345,78313345,`  v.drift31=t.method==="drift31";v.relief31=t.method==="relief31";
+  if(t.confidence>=.80&&z?.data&&t.s>=45&&t.s<=244&&Number.isFinite(t.x+t.y+a))v.reuse31=true;
+`],
+[78322738,78322895,`   const step=Math.max(1,Math.round((method==='terrain926'?.092:method==='room'?.072:method==='detailSpin'?.053:radius?.09:s<57?.18:.143)*s/dx)),edge=Math.ceil(.65*s/Math.min(dx,dy));
+`],
+[78323208,78323277,`    const o=(x+W*y)*4;if(d[o+3]<100||z.mask&&!z.mask[o>>2]&&method!=='terrain926')continue;
+`],
+[78324472,78324495,`  return {scan,finish,queue}
+`],
+[78368778,78368778,` // Map correction and minimap recovery share the same terrain check. Warps
+ // propose transforms only. Score a separate set of pixels before returning.
+ let focus926=[];
+ // Sparse terrain and the temple arena. Instead of correlating sky or fog,
+ // project the visible islands onto map contours. The search windows are
+ // geographic, not route dependent. Never return their centres by default.
+ const plates929=new Map();
+ function pixels929(M,r,g,b){
+  switch(M){
+   case 1:return g>b+6&&g>52&&g>r+10||r>b+24&&g>b+8&&g>80;
+   case 2:return g>b+4&&g>r+11&&g>53||r>b+12&&g>b+3&&r>84;
+   case 3:return r>110&&g>100&&b>75&&r>b-28&&g>b-32;
+   case 4:return g>b+2&&g>r+13&&g>72||r>b+12&&r>69;
+   case 5:return r-b>22&&g-b>4&&r>103&&r>=g-12;
+  }
+ }
+ function plate929(M,z,X,Y){
+  let a=plates929.get(M);if(a&&a.z===z)return a;
+  const u=Math.floor((X-z.r.x)/z.dx),v=Math.floor((Y-z.r.y)/z.dy);
+  const r=Math.ceil((M===3?575:412)/Math.min(z.dx,z.dy));
+  const W=r*2+1,flags=new Uint8Array(W*W),d=z.data;
+  for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){
+   if(i+u<0||i+u>=z.W||j+v<0||j+v>=z.H)continue;
+   const k=4*(i+u+z.W*(j+v));
+   if(d[k+3]>110&&pixels929(M,d[k],d[k+1],d[k+2]))flags[i+r+(j+r)*W]=1
+  }
+  a={z,flags,W,ox:z.r.x+(u-r)*z.dx,oy:z.r.y+(v-r)*z.dy};plates929.set(M,a);return a
+ }
+// Landmarks at three otherwise feature-poor entrances. Sparse colour
+// differences only, no screenshot. Fit translation, scale and rotation
+// against a new frame. Reject a lone patch or non-unique alignment.
+const banks30=[[40,0,390.5,-4,106,[[-85,-40,4,4,21,31,49,31,65,112],[-88,-19,5,0,24,44,72,38,71,124],[-91,8,4,-4,24,43,69,37,66,115],[-88,17,5,0,27,48,75,40,72,119],[-88,32,5,0,26,38,57,36,65,109],[-67,-64,4,4,23,38,60,38,69,114],[-70,-58,4,4,27,43,74,56,89,146],[-70,-37,5,0,35,62,108,69,101,157],[-70,-19,5,0,41,69,112,77,107,160],[-70,-7,5,0,44,73,122,72,105,153],[-70,17,5,0,43,70,114,76,108,161],[-70,32,5,0,38,66,110,73,103,152],[-70,62,4,-4,21,30,43,50,80,120],[-67,65,4,-4,18,30,44,43,75,111],[-52,-76,4,4,31,44,68,63,99,152],[-61,-55,5,0,55,88,143,33,64,108],[-61,-37,5,0,66,99,154,34,63,107],[-46,-25,0,5,37,64,109,77,101,144],[-46,23,0,5,112,117,123,69,93,130],[-61,44,4,4,64,93,139,45,72,113],[-58,62,4,-4,31,58,94,61,93,141],[-55,65,0,5,60,91,141,30,56,91],[-40,-85,0,5,26,35,54,43,72,115],[-31,-67,0,5,68,105,163,32,63,110],[-31,-49,0,5,42,71,125,28,60,105],[-43,-28,0,5,31,63,110,70,96,136],[-34,-22,0,5,27,62,107,90,115,153],[-34,8,4,-4,88,108,130,103,125,163],[-40,20,4,4,165,164,162,84,108,143],[-28,41,4,4,79,103,140,33,64,108],[-37,62,4,4,69,98,145,37,66,110],[-40,65,0,5,65,96,145,35,65,104],[-37,86,4,-4,22,35,49,38,67,106],[-10,-82,5,0,39,72,121,95,127,165],[-13,-67,0,5,61,97,153,33,64,110],[-13,-49,0,5,41,72,125,27,59,104],[-16,-28,5,0,45,79,132,32,61,107],[-22,-16,0,5,38,70,119,103,131,170],[-16,23,4,4,103,127,159,28,58,104],[-16,29,4,4,105,129,164,40,71,118],[-22,62,4,-4,34,65,103,52,84,134],[-22,65,0,5,59,91,141,34,63,104],[-13,92,0,5,48,77,118,29,42,60],[5,-82,4,4,127,150,175,43,75,125],[8,-79,4,4,129,156,187,49,80,135],[2,-55,5,0,31,62,111,47,79,129],[-1,-40,0,5,42,74,124,31,64,106],[8,26,5,0,33,61,104,40,68,118],[-7,41,5,0,30,61,104,40,71,121],[-1,53,0,5,30,58,103,64,98,149],[-4,65,0,5,55,88,139,33,63,103],[5,92,0,5,45,79,123,30,45,65],[23,-91,0,5,29,40,59,39,68,111],[23,-76,0,5,42,73,121,68,103,165],[23,-49,0,5,50,84,139,42,75,117],[14,-40,0,5,49,84,138,31,63,109],[26,-10,5,0,32,63,107,40,71,123],[26,8,5,0,33,63,107,38,72,118],[26,23,5,0,33,62,107,39,73,119],[14,29,0,5,44,74,125,34,65,106],[14,53,0,5,28,58,102,69,105,155],[14,65,0,5,68,103,155,44,74,120],[26,89,4,4,45,75,119,35,49,69],[35,-85,4,-4,50,82,132,35,50,73],[44,-76,4,-4,69,106,163,37,62,94],[44,-46,5,0,45,75,118,50,86,139],[32,-40,0,5,49,83,136,32,66,109],[35,-19,5,0,31,61,104,41,74,127],[41,-7,0,5,30,63,108,41,73,125],[41,11,0,5,34,63,111,41,74,123],[41,38,0,5,42,74,125,33,64,105],[32,53,0,5,30,58,102,72,104,157],[44,80,4,4,42,70,111,28,45,65],[44,83,4,4,40,68,105,27,39,53],[53,-76,4,-4,59,90,140,28,42,59],[62,-46,4,-4,27,62,111,60,95,145],[62,-43,4,-4,35,70,120,65,102,157],[62,-10,5,0,31,61,108,56,92,145],[62,-7,4,-4,35,69,118,61,98,152],[62,14,4,4,31,61,109,54,90,139],[62,41,5,0,35,66,112,56,89,143],[50,53,0,5,30,59,106,71,105,157],[56,74,4,4,41,71,112,28,42,58],[68,-64,4,-4,53,87,133,22,34,49],[71,-61,5,0,54,88,132,20,36,54],[80,-28,4,4,28,60,108,61,105,147],[77,-10,5,0,34,66,116,107,158,203],[77,-7,5,0,33,66,113,103,155,195],[77,14,5,0,31,65,114,105,152,194],[80,29,4,-4,36,69,117,102,150,188],[68,62,4,4,65,99,149,29,44,66],[65,65,4,4,52,82,129,29,45,67],[89,-28,4,-4,74,117,158,19,31,48],[89,-25,4,-4,90,137,174,24,41,60],[92,8,5,0,92,141,179,45,63,88],[89,26,5,0,98,146,183,48,63,88],[86,35,4,4,92,131,166,23,40,55]]],[2,184,-9293.5,5360.25,94,[[-85,-40,4,4,43,88,131,13,39,48],[-91,-22,5,0,52,93,128,26,50,54],[-91,-7,4,4,59,71,83,24,46,45],[-91,23,5,0,47,86,119,24,45,45],[-88,32,4,-4,49,88,122,24,45,46],[-64,-67,4,4,30,79,116,15,37,47],[-76,-55,4,4,40,87,138,14,39,48],[-79,-43,4,4,24,59,85,11,40,45],[-79,-16,0,5,11,42,49,59,53,41],[-70,-1,0,5,59,53,37,23,47,42],[-79,44,4,-4,36,68,85,25,48,42],[-73,59,4,-4,52,95,132,25,48,45],[-67,65,4,-4,53,88,124,25,47,45],[-55,-76,4,4,36,84,134,15,38,49],[-61,-61,4,4,15,43,59,13,40,47],[-46,-10,4,-4,56,54,36,11,41,45],[-46,-7,0,5,22,54,54,57,54,38],[-46,26,4,4,22,45,40,60,79,75],[-46,29,5,0,24,46,41,61,80,76],[-49,47,4,-4,36,57,52,49,70,65],[-61,68,4,-4,41,69,92,26,49,42],[-40,-85,4,4,36,84,135,14,39,48],[-43,-79,4,4,24,57,85,13,39,47],[-43,-10,4,-4,58,54,37,11,38,43],[-28,-1,4,-4,57,54,37,13,38,42],[-28,20,4,4,20,39,38,87,103,98],[-40,29,4,4,25,47,42,64,83,79],[-31,50,4,-4,46,67,62,61,80,76],[-43,80,4,-4,29,50,67,27,49,44],[-37,86,4,-4,29,58,91,25,47,42],[-10,-82,5,0,14,39,46,69,91,96],[-10,-76,4,-4,13,40,47,75,98,104],[-10,-28,0,5,13,36,42,46,66,69],[-16,-22,4,4,14,35,42,111,123,118],[-25,14,5,0,20,34,31,93,102,100],[-25,38,4,-4,64,81,77,80,96,93],[-10,47,0,5,77,91,89,61,80,76],[-22,65,4,-4,37,59,50,50,69,63],[-19,92,0,5,25,45,41,28,58,91],[5,-82,4,4,112,131,136,14,37,45],[8,-79,4,4,114,133,139,14,39,44],[5,-46,4,4,13,36,40,57,53,41],[5,-43,5,0,15,35,45,57,53,40],[8,29,4,-4,89,102,100,140,147,143],[-7,47,0,5,78,92,89,62,80,75],[-4,65,0,5,53,73,65,40,62,55],[8,92,0,5,25,46,42,30,61,87],[23,-91,4,-4,14,39,49,38,91,135],[26,-67,0,5,14,40,47,50,53,40],[11,-55,4,4,13,37,42,53,56,37],[14,-37,4,4,57,53,39,22,45,41],[26,-10,0,5,21,44,39,109,120,117],[26,8,5,0,85,111,107,160,161,149],[23,17,4,4,70,96,97,163,163,152],[26,32,0,5,161,161,152,33,54,49],[26,47,5,0,60,79,75,25,47,39],[23,65,4,4,46,68,60,34,55,48],[17,92,0,5,26,45,41,32,67,100],[32,-88,4,-4,17,47,54,40,89,126],[44,-79,0,5,43,70,85,12,39,46],[38,-52,5,0,54,55,40,12,41,45],[44,-37,4,-4,57,53,40,12,38,44],[29,-10,0,5,21,44,39,108,120,116],[44,5,4,-4,165,163,153,24,45,40],[44,11,0,5,92,103,95,165,165,154],[35,38,4,-4,24,46,40,157,165,152],[29,47,5,0,58,79,73,24,46,38],[44,80,4,4,27,48,41,28,54,76],[29,89,4,4,24,45,42,31,65,97],[59,-73,4,-4,14,38,47,37,91,139],[62,-61,4,-4,12,38,46,17,48,69],[50,-28,4,-4,54,54,41,12,41,45],[59,-22,4,4,22,53,61,66,80,56],[53,8,4,-4,165,167,156,22,46,39],[62,14,4,-4,169,167,153,25,47,40],[56,32,0,5,166,167,156,27,50,45],[62,62,4,4,25,47,40,29,58,66],[62,68,4,4,26,47,44,48,84,117],[68,-64,4,-4,12,38,47,41,89,138],[80,-49,4,-4,13,39,49,48,93,145],[80,-43,4,-4,14,38,44,32,71,101],[65,8,4,-4,73,91,84,30,48,39],[65,23,5,0,166,167,157,23,45,42],[65,29,4,4,153,157,149,26,45,38],[77,53,4,4,25,47,46,54,95,138],[65,65,4,4,25,47,44,48,82,112],[83,-43,4,-4,15,39,45,46,92,137],[92,17,4,4,73,70,48,51,94,137],[83,44,4,4,24,47,43,72,104,143]]],[37,0,453.25,-105.75,168,[[-82,-37,4,4,170,178,184,128,144,154],[-88,-19,5,0,170,178,183,135,149,161],[-91,8,4,4,171,182,187,107,141,154],[-91,23,5,0,167,185,191,88,143,164],[-88,32,4,-4,159,180,189,99,136,154],[-64,-67,4,4,172,184,185,129,145,156],[-70,-55,4,4,164,175,179,118,137,147],[-79,-43,4,4,170,179,181,126,141,152],[-79,-25,5,0,141,153,164,114,136,147],[-79,-7,5,0,135,149,163,119,137,150],[-79,26,0,5,122,144,156,85,130,143],[-79,41,5,0,118,170,185,91,125,141],[-76,47,4,-4,165,170,176,89,124,141],[-64,65,5,0,161,171,179,131,144,154],[-52,-73,4,4,166,177,186,118,136,148],[-61,-61,4,4,151,160,169,110,129,141],[-49,8,4,4,112,140,152,81,124,138],[-49,14,5,0,112,136,150,74,120,135],[-61,62,4,-4,151,161,169,111,128,140],[-55,71,4,-4,164,174,178,119,133,147],[-37,-82,4,4,170,179,182,116,140,149],[-43,-79,4,4,172,180,185,116,139,151],[-43,8,0,5,105,138,147,76,122,137],[-43,20,0,5,79,123,139,105,135,145],[-43,80,4,-4,170,177,181,125,139,150],[-37,83,4,-4,170,177,180,126,140,151],[-22,-88,0,5,170,181,184,119,145,158],[-10,-76,4,-4,94,129,142,136,166,177],[-25,11,4,-4,92,135,144,76,144,156],[-10,53,4,-4,100,132,144,88,136,145],[-25,80,4,-4,138,147,160,112,128,141],[-22,89,0,5,133,144,154,172,179,182],[5,-82,4,4,170,192,200,89,133,142],[8,-79,4,4,163,189,199,85,132,142],[5,62,4,-4,101,130,143,89,137,146],[8,80,0,5,103,132,143,124,142,153],[2,92,0,5,130,145,155,172,183,183],[26,-88,4,-4,107,145,152,167,185,187],[26,-79,0,5,110,148,155,79,136,144],[26,-28,0,5,68,141,148,115,173,176],[20,-22,0,5,68,142,145,123,178,182],[26,8,0,5,110,163,157,123,177,181],[20,20,4,-4,72,141,147,124,177,181],[26,29,4,-4,73,143,149,113,172,177],[23,80,0,5,98,132,144,126,146,157],[23,89,0,5,122,144,155,172,181,184],[41,-82,4,-4,95,148,153,168,185,186],[44,-79,4,-4,91,147,153,155,178,180],[41,-46,4,4,66,143,149,82,157,161],[29,-31,0,5,65,141,146,109,171,173],[29,-25,4,4,72,142,147,110,169,174],[32,5,4,-4,121,180,184,103,152,149],[29,26,4,-4,71,144,149,110,172,177],[29,29,0,5,114,173,178,73,149,153],[44,47,4,-4,74,146,152,82,160,164],[44,80,4,4,106,143,151,165,179,181],[41,83,0,5,113,145,153,170,181,186],[56,-73,4,-4,92,149,157,170,190,192],[62,-61,4,-4,74,148,155,123,165,169],[47,-43,4,4,69,145,151,81,155,162],[47,-19,4,-4,100,169,171,86,162,166],[56,2,5,0,93,168,174,110,195,178],[56,17,4,4,93,167,172,76,165,167],[47,44,0,5,84,163,166,73,149,155],[62,62,4,4,78,150,155,127,166,172],[59,71,4,4,97,151,159,169,188,189],[65,-64,4,-4,82,152,158,159,184,186],[77,-52,4,-4,84,155,160,170,194,195],[80,-43,4,-4,73,156,160,145,180,181],[80,44,4,4,75,157,163,146,180,182],[74,56,4,4,87,158,164,168,190,191],[65,65,4,4,93,153,159,162,186,187],[83,-43,4,-4,84,158,161,172,196,195],[83,41,4,4,79,158,165,159,186,189]]]];
+function edges30(pic,w,h,c){
+ if(c.r<52||c.x<c.r*.87||c.y<c.r*.87||c.x+c.r*.87>=w||c.y+c.r*.87>=h)return;
+ for(const [m,l,X,Y,S,pts]of banks30){
+  if(!validMap(m,l))continue;
+  let nn=0,hit=0;
+  for(let k=0;k<160;k++){
+   const a=k*2.39996,d=c.r*Math.sqrt(.1+k*.0037);
+   const j=4*(Math.floor(c.x+d*Math.cos(a))+w*Math.floor(c.y+d*Math.sin(a)));
+   const r=pic[j],g=pic[j+1],b=pic[j+2];nn++;
+   if(m===40?b>r+47&&b>g+23&&g<116:m===2?r<52&&b<74&&b>r+12:g>112&&g>r+28&&b>g-9&&b<g+33)hit++
+  }
+  if(hit<nn*(m===2?.26:.47))continue;
+  function score(dx,dy,a,f,start,step,strict=false){
+   const co=Math.cos(a)*f*c.r/106,si=Math.sin(a)*f*c.r/106;
+   let sum=0,good=0,count=0,bins=0,both=0;
+   for(let i=start;i<pts.length;i+=step){
+    const p=pts[i],x=p[0]-dx,y=p[1]-dy,u=c.x+x*co+y*si,v=c.y+y*co-x*si;
+    const ix=p[2]*co+p[3]*si,iy=p[3]*co-p[2]*si;
+    if(u<6||v<6||u>=w-6||v>=h-6||Math.hypot(x,y)*f>101)continue;
+    const j=4*(Math.floor(u-ix)+w*Math.floor(v-iy)),k=4*(Math.floor(u+ix)+w*Math.floor(v+iy));
+    let error=0,delta=0,strength=0;
+    for(let q=0;q<3;q++){
+     const L=pic[j+q]-p[4+q],H=pic[k+q]-p[7+q];
+     error+=(L+H)**2;delta+=(L-H)**2;strength+=(p[4+q]-p[7+q])**2
+    }
+    const t=1/(1+error/3400+delta/(350+strength*.28));
+    count++;sum+=t;
+    if(t>.64&&strength>560){
+     good++;bins|=1<<(Math.floor(4*Math.atan2(y,x)/Math.PI+8)&7);
+     if(strength>1150)both|=p[0]<0?1:2
+    }
+   }
+   if(strict&&(good<6||both!==3||bins.toString(2).split('1').length<4))return 0;
+   return count>=pts.length/step*.64?sum/count:0
+  }
+  let best={q:.28},other=0;
+  for(let j=0;j<32;j++)for(let y=-18;y<=18;y+=6)for(let x=-18;x<=18;x+=6){
+   const a=j*Math.PI/16,q=score(x,y,a,1,0,3);
+   if(q>best.q)best={x,y,a,f:1,q}
+  }
+  if(!best.f)continue;
+  for(const step of [3,1.5,.75]){
+   const p=best;best.q=0;
+   for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++)for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++){
+    const X=p.x+x*step,Y=p.y+y*step,a=p.a+j*step*.02,f=p.f+k*step*.017;
+    const q=score(X,Y,a,f,0,2);
+    if(q>best.q)best={x:X,y:Y,a,f,q}
+   }
+  }
+  const {x,y,a,f}=best,q=score(x,y,a,f,1,2,true);
+  if(q<.51||best.q<.51)continue;
+  for(let j=0;j<8;j++)other=Math.max(other,score(x+11*Math.cos(j*.7854),y+11*Math.sin(j*.7854),a,f,1,2));
+  if(q-other<.105)continue;
+  const z=stacked.find(t=>t.map===m&&t.layer===l)||atlas.find(t=>t.map===m&&t.layer===l);
+  if(z)return {z,x:X+x*S/106,y:Y+y*S/106,s:S/f,a,method:'edges30',confidence:Math.min(.87,.6+.27*q),isolated:true}
+ }
+}
+
+ function contour929(pic,w,h,c,wide){
+  const R=c.r;if(R<48||c.x<0||c.y<0)return;
+  const last=!wide&&!empty&&!seq&&locked&&performance.now()-locked.at<1700?locked:null;
+  let icy=0,sea=0,cloud=0,indigo=0,azure=0,stone=0,wheat=0;
+  const d=[];
+  for(let i=0;i<4800;i++){
+   const a=i*2.39996323,L=R*Math.sqrt((wide?.014:.019)+.802*(i*.754877666%1));
+   const x=Math.floor(c.x+L*Math.cos(a)),y=Math.floor(c.y+L*Math.sin(a));
+   if(x<1||y<1||x>=w-1||y>=h-1)continue;
+   const j=(x+y*w)*4,r=pic[j],g=pic[j+1],b=pic[j+2];
+   if(Math.min(r,g,b)>201||b>174&&g>152&&r<69&&b>g+6||Math.max(r,g,b)<28)continue;
+   if(r<80&&g>49&&b<150&&g>r+29&&b>=g&&b-g<46)sea++;
+   if(g>r+5&&b>=g&&b<g+32&&g>122&&b<216||r<69&&g>78&&b>g+9)cloud++;
+   if(r<102&&b>r+47&&b>g+27&&g>42)indigo++;
+   if(g>r+33&&b>=g-3&&b<g+30&&g>112)azure++;
+   if(r>101&&g>r+9&&b>g+5&&b>143)icy++;
+   if(pixels929(5,r,g,b))stone++;
+   if(pixels929(3,r,g,b))wheat++;
+   d.push((x+.5-c.x)/R,(y+.5-c.y)/R,r,g,b);
+   if(i===259&&icy+sea+cloud+indigo+azure+stone<19)return
+  }
+  const n=d.length/5;if(n<(c.clipped929?2250:2780))return;
+  if(!wide&&icy>n*.24&&validMap(2,0)){
+   const recent=last&&last.z.map===2&&!last.z.layer&&(Math.hypot(last.x+6820,last.y+6346)<118||Math.hypot(last.x+8870,last.y+6200)<167);
+   if(recent){
+    const local=terrain926(pic,w,h,c,null,last);
+    if(local&&local.confidence>=.75)return local
+   }
+   if(!last||recent||!last.terrain926||last.z.map!==2||empty||seq){
+    const match=terrain926(pic,w,h,c,null,{ridge929:true});
+    if(match&&match.confidence>=.75)return match
+   }
+  }
+  const models=[];
+  if(sea>n*.41)models.push([1,2,0,1797,7278,178]);
+  if(cloud>n*.41)models.push([2,36,0,23,-114,178]);
+  if(indigo>n*.24&&wheat>n*.042)models.push([3,36,223,499,-210,178]);
+  if(azure>n*.36)models.push([4,37,0,470,-106,168]);
+  if(stone>n*.067&&stone<n*.56)models.push([5,37,0,-26,-652,168]);
+  for(const [M,m,l,X,Y,S] of models){
+   if(c.clipped929&&M!==5||!validMap(m,l)||wide&&(m!==wide.map||l!==wide.layer))continue;
+   const z=atlas.find(t=>t.map===m&&t.layer===l);if(!z)continue;
+   const hits=[],free=[];
+   for(let i=0;i<d.length;i+=5){
+    if(M===4&&d[i]*d[i]+d[i+1]*d[i+1]>.31&&d[i+3]>154&&d[i+2]>64&&d[i+3]>d[i+2]+27)continue;
+    if((M===1||M===4)&&d[i]*d[i]+d[i+1]*d[i+1]>.69)continue;
+    const active=pixels929(M,d[i+2],d[i+3],d[i+4]);
+    (active?hits:free).push(d[i],d[i+1])
+   }
+   const N=hits.length/2,F=free.length/2;
+   if(N<(M===4?30:M===1?60:195)||N>n*(M===4?.153:M===1?.29:.64))continue;
+   const {flags,W,ox,oy}=plate929(M,z,X,Y);
+   let bins=0,recall=0,precision=0;
+   function fit(x,y,s,a,level,check=false){
+    const A=(x-ox)/z.dx,B=(y-oy)/z.dy;
+    if(Math.abs(x-X)+s>=(M===3?570:408)||Math.abs(y-Y)+s>=(M===3?570:408))return 0;
+    const co=Math.cos(a)*s,si=Math.sin(a)*s;
+    const C=co/z.dx,D=si/z.dx,E=si/z.dy,G=co/z.dy;
+    const start=check?Math.floor(.58*N):0,from=check?Math.floor(.58*F):0;
+    const L=check?N:Math.min(Math.floor(.58*N),level),K=check?F:Math.min(Math.floor(.58*F),level*3);
+    let v=0,t=0,occupied=0;
+    for(let i=start*2;i<L*2;i+=2){
+     const u=hits[i],b=hits[i+1];
+     if(flags[Math.floor(A+C*u-D*b)+W*Math.floor(B+E*u+G*b)]){
+      v++;
+      if(check)occupied|=1<<(Math.floor(Math.atan2(b,u)*6/Math.PI+12)%12)
+     }
+    }
+    if(v<(L-start)*.28)return 0;
+    for(let i=from*2;i<K*2;i+=2){
+     const u=free[i],b=free[i+1];
+     t+=flags[Math.floor(A+C*u-D*b)+W*Math.floor(B+E*u+G*b)]||0
+    }
+    const good=v/(L-start),bad=t/(K-from)*F/N;
+    if(check){bins=0;for(;occupied;occupied&=occupied-1)bins++;recall=good;precision=good/(good+bad)}
+    return 2*good/(1+good+bad)
+   }
+   const seeds=[];
+   function add(x,y,s,a){
+    const q=fit(x,y,s,a,M===4?68:30);
+    if(q>(M===4?.285:.36))heap(seeds,{x,y,s,a,q},42)
+   }
+   const near=last?.z===z&&Math.hypot(last.x-X,last.y-Y)<(M===3?325:132);
+   if(near)for(const da of M===5?[0]:[0,.13,-.13,.27,-.27])for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++)add(last.x+i*.054*last.s,last.y+j*.054*last.s,last.s,last.a+da);
+   const sites=M===3?[[X,Y],[439,-406],[693,-364],[671,-45],[429,-12],[292,-138],[301,-276]]:[[X,Y]];
+   const turns=wide?1:near?1:M===5?1:32;
+   for(const [x,y] of sites)for(const s of wide?[.44,.56,.71,.88,1.08,1.38].map(b=>b*R):M===3?[S,89]:[S]){
+    const step=M===5||M===3?.117:.079,L=M===5?4:3;
+    for(let k=0;k<turns;k++)for(let i=-L;i<=L;i++)for(let j=-L;j<=L;j++)
+     add(x+i*s*step,y+j*s*step,s,k*tau/turns)
+   }
+   if(!seeds.length)continue;
+   let rows=seeds.sort(rank);
+   for(const [step,limit]of [[.055,13],[.028,8],[.014,6],[.007,4]]){
+    const next=[];
+    for(const p of rows){
+     let best=p,q=0;
+     for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const k of [0,-1,1])for(const r of wide||M===5?[0]:[0,-1,1]){
+      const x=p.x+i*p.s*step,y=p.y+j*p.s*step,s=p.s*(1+k*step),a=p.a+r*step*1.71;
+      const val=fit(x,y,s,a,step>.03?57:step>.02?104:240);
+      if(val>q){q=val;best={x,y,s,a,q}}
+     }
+     next.push(best)
+    }
+    rows=[];
+    for(const t of next.sort(rank)){
+     if(!rows.some(p=>Math.hypot(t.x-p.x,t.y-p.y)<Math.max(.047,step*1.5)*t.s&&Math.cos(t.a-p.a)>.988))rows.push(t);
+     if(rows.length===limit)break
+    }
+   }
+   const best=rows[0],{x,y,s,a}=best;
+   const q=fit(x,y,s,a,0,true),min=best.q;
+   let side=0;
+   for(let k=0;k<8;k++)side=Math.max(side,fit(x+s*.126*Math.cos(k*tau/8),y+s*.126*Math.sin(k*tau/8),s,a,640));
+   const rival=rows.find(p=>Math.hypot(x-p.x,y-p.y)>.18*s);
+   if(M===4){
+    // The western sky is silver, the eastern sky is turquoise. Use the
+    // gradient perpendicular to the shore to disambiguate a half turn.
+    let west=0,east=0,L=0,H=0;
+    for(let j=0;j<d.length;j+=5){
+     const u=d[j]*Math.cos(a)-d[j+1]*Math.sin(a),v=d[j]*Math.sin(a)+d[j+1]*Math.cos(a);
+     if(Math.abs(v)<.18||d[j+3]<d[j+2]+7||d[j+4]<d[j+3]-6)continue;
+     const t=d[j+3]-d[j+2];
+     if(u<-.36){west+=t;L++}else if(u>.36){east+=t;H++}
+    }
+    if(L<275||H<275||east/H-west/L<29||q<.62||min<.67||bins<1||recall<.54||precision<.48||min-side<.19||rival&&min-rival.q<.095)continue
+   }else if(M===5){
+    if(Math.hypot(x+40,y+669)>46||q<.693||min<.712||bins<4||recall<.73||precision<.56||min-side<.047||rival&&min-rival.q<.023)continue
+       if(!wide){
+     let icons=0;
+     for(const [wx,wy] of [[16,-624],[9,-561],[36,-577]]){
+      const x0=c.x+(wx-x)*R/s,y0=c.y+(wy-y)*R/s;
+      if(Math.hypot(x0-c.x,y0-c.y)>.89*R)continue;
+      const D=Math.ceil(.12*R);let b=0;
+      for(let j=Math.max(0,Math.floor(y0)-D);j<=Math.min(h-1,y0+D);j++)
+       for(let i=Math.max(0,Math.floor(x0)-D);i<=Math.min(w-1,x0+D);i++){
+        const k=4*(i+w*j);
+        if(pic[k]>190&&pic[k+1]>192&&pic[k+2]>186)b++
+       }
+      if(b>R*R*.0009)icons++
+     }
+     if(icons<(c.clipped929?3:2))continue
+    }
+   }else if(M===1){
+    if(q<.65||min<.68||precision<.51||recall<.65||bins<4||min-side<.20||rival&&min-rival.q<.055)continue;
+    let zones=0;
+    for(let i=0;i<hits.length;i+=2){
+     const u=x+s*(hits[i]*Math.cos(a)-hits[i+1]*Math.sin(a)),v=y+s*(hits[i]*Math.sin(a)+hits[i+1]*Math.cos(a));
+     if(!flags[Math.floor((u-ox)/z.dx)+W*Math.floor((v-oy)/z.dy)])continue;
+     zones|=v<7230?1:u<1754?2:u>1840?4:8
+    }
+    if(![11,13,14,15].includes(zones))continue
+   }else if(M===3&&bins===3){
+    // On an outer platform the central ring may be visible in just
+    // three sectors. Require a much tighter independent contour match.
+    if(Math.hypot(x-X,y-Y)<145||N<315||q<.915||min<.90||recall<.90||precision<.90||min-side<.23||rival&&min-rival.q<.13)continue
+   }else if(q<.70||min<.67||bins<4||recall<.61||precision<.57||min-side<.098||rival&&min-rival.q<.066)continue;
+   if(wide)return {map:m,layer:l,x,y,s:s/R,kind:'島と足場の配置'};
+   return {x,y,z,s,a,q,method:'contour929',isolated:true,confidence:Math.min(.89,.57+.32*q)}
+  }
+ }
+
+ function index926(){
+  const byFloor=new Map(stacked.map(z=>[z.map+'/'+z.layer,z]));
+  const zones=atlas.filter(z=>z.map===36||z.map===37||z.map===2&&z.layer&&z.r.y+z.r.h< -4490);
+  const selected=z=>z.map===36||z.map===37||z.map===2&&z.r.y+z.r.h< -4490;
+  const list=[],cells=new Set();
+  function put(z,x,y,kind){
+   const key=[z.map,z.layer,Math.round(x/20),Math.round(y/20)].join('/');
+   if(cells.has(key))return;
+   cells.add(key);list.push({z:byFloor.get(z.map+'/'+z.layer)||z,x,y,kind})
+  }
+  for(const p of ways)if(p.z.map===36||p.z.map===37||p.z.map===2&&p.region===16)put(p.z,p.x,p.y,0);
+  // A small room may have no warp of its own.
+  for(const z of zones)if(z.layer&&selected(z)){
+   put(z,z.r.x+z.r.w/2,z.r.y+z.r.h/2,1)
+  }
+  for(const p of landmarks)if(p.z.map===36||p.z.map===37||p.z.map===2&&p.region===16)put(p.z,p.x,p.y,2);
+  focus926=list
+ }
+ // Secondary match for snow, greyed-out margins and light shafts. Signed
+ // two-axis differences are compared on two disjoint groups of pixels.
+ // This is a search centred near a forecast, never a snap to that centre.
+ function relief31(pic,w,h,c,seeds){
+  if(!c||c.r<60||!seeds?.length||seed90)return;
+  const R=c.r,D=Math.max(3,Math.round(.044*R)),sample=[],mask=occlusion(pic,w,h,c);
+  const lum=(p,i)=>(p[i]+2*p[i+1]+p[i+2])*.25;
+  for(let j=0;j<1850;j++){
+   const t=j*2.39996323,r=R*Math.sqrt(.067+.56*(.754877666*j%1));
+   const x=Math.floor(c.x+r*Math.cos(t)),y=Math.floor(c.y+r*Math.sin(t));
+   if(x<D||x>=w-D||y<D||y>=h-D)continue;
+   const k=x+y*w,delta=j%2?D:w*D,f=4*(k-delta),g=4*(k+delta);
+   if(mask?.[k-delta]||mask?.[k+delta]||mask?.[k])continue;
+   const a=lum(pic,f),b=lum(pic,g);
+   if(Math.min(a,b)<22||Math.max(a,b)>223)continue;
+   sample.push([(x+.5-c.x)/R,(y+.5-c.y)/R,j%2?D/R:0,j%2?0:D/R,a,b,(x>c.x?1:0)+(y>c.y?2:0)])
+  }
+  if(sample.length<810)return;
+  function similarity(z,x,y,s,start,end,check=false){
+   const p=z.data,W=z.W,H=z.H,ux=(x-z.r.x)/z.dx,uy=(y-z.r.y)/z.dy,ax=s/z.dx,ay=s/z.dy;
+   let aa=0,bb=0,ab=0,n=0,err=0,active=0;
+   const bins=check?new Float64Array(12):null;
+   for(let j=start;j<end;j++){
+    const v=sample[j],X=ux+v[0]*ax,Y=uy+v[1]*ay,dx=v[2]*ax,dy=v[3]*ay;
+    if(X<dx||Y<dy||X+dx>=W||Y+dy>=H)continue;
+    const i=((X-dx)|0)+W*((Y-dy)|0),k=((X+dx)|0)+W*((Y+dy)|0);
+    if(p[i*4+3]<160||p[k*4+3]<160)continue;
+    const a=lum(p,i*4),b=lum(p,k*4),f=Math.tanh((v[4]-v[5])/31),g=Math.tanh((a-b)/31);
+    aa+=f*f;bb+=g*g;ab+=f*g;n++;err+=Math.min(110,Math.abs(a-v[4])+Math.abs(b-v[5]));
+    if(!z.mask||z.mask[i]&&z.mask[k])active++;
+    if(check){const j=v[6]*3;bins[j]+=f*f;bins[j+1]+=g*g;bins[j+2]+=f*g}
+   }
+   if(n<(end-start)*.87||active<n*.19||aa<n*.026||bb<n*.031||err>n*85)return -1;
+   if(check){
+    let good=0;for(let j=0;j<12;j+=3)if(bins[j]>.95&&bins[j+1]>.95&&bins[j+2]>.48*Math.sqrt(bins[j]*bins[j+1]))good++;
+    if(good<3)return -1
+   }
+   return ab/Math.sqrt(aa*bb)
+  }
+  let choices=[];
+  for(const [m,l,x,y] of seeds.slice(0,2)){
+   if(!Number.isFinite(x+y)||!validMap(m,l))continue;
+   const layers=stacked.filter(z=>z.map===m&&z.layer&&validMap(m,z.layer)&&x>=z.r.x&&y>=z.r.y&&x<z.r.x+z.dx*z.W&&y<z.r.y+z.dy*z.H);
+   const base=!l&&detail?.map===m&&Math.hypot(detail.cx-x,detail.cy-y)<135?detail:atlas.find(z=>z.map===m&&!z.layer);
+   if(validMap(m,0)&&base)layers.unshift(base);
+   if(layers.length>6)continue;
+   for(const z of layers){
+    let best={q:.37};
+    for(const s of [178,89,60,121,147,105])for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){
+     const X=x+i*s*.058,Y=y+j*s*.058,q=similarity(z,X,Y,s,0,124);
+     if(q>best.q)best={x:X,y:Y,z,s,q}
+    }
+    if(!best.z)continue;
+    for(const step of [.036,.018,.009]){
+     const a=best;best={q:-2};
+     for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)for(let k=-1;k<=1;k++){
+      const X=a.x+i*a.s*step,Y=a.y+j*a.s*step,s=a.s*(1+k*step),q=similarity(z,X,Y,s,0,340);
+      if(q>best.q)best={x:X,y:Y,z,s,q}
+     }
+    }
+    const t=best;
+    if(t.q<.53)continue;
+    const q=similarity(z,t.x,t.y,t.s,340,sample.length,true);
+    if(q>.52)choices.push({...t,q})
+   }
+  }
+  choices.sort((a,b)=>b.q-a.q);
+  const t=choices[0];
+  if(!t||t.q<.64||choices.some(v=>(v.z!==t.z||Math.hypot(v.x-t.x,v.y-t.y)>17)&&v.q>t.q-.095))return;
+  for(let j=0;j<8;j++){
+   const a=j*Math.PI/4;
+   if(similarity(t.z,t.x+.135*t.s*Math.cos(a),t.y+.135*t.s*Math.sin(a),t.s,340,sample.length)>t.q-.12)return
+  }
+  return {...t,a:0,method:'relief31',isolated:true,confidence:Math.min(.86,.5+.45*t.q)}
+ }
+
+ // When already walking away from the landing site the waypoint may sit
+ // near the rim. The symbol proposes an offset only. A second independent
+ // terrain search must reproduce this displacement, orientation and scale.
+ function offset31(pic,w,h,c,seeds){
+  if(c.r<68||seed90||!seeds?.length)return;
+  const marks=symbols(pic,w,h,c).filter(t=>t.r>.008&&Math.hypot(t.x,t.y)>.33);
+  const [m,l,x,y]=seeds[0];if(!marks.length||!Number.isFinite(x+y)||!validMap(m,l))return;
+  const z=stacked.find(t=>t.map===m&&t.layer===l)||atlas.find(t=>t.map===m&&t.layer===l);
+  if(!z)return;
+  const v=query(pic,w,h,c);if(!v)return;
+  const proposals=[];
+  for(const mark of marks)for(const s of [60,89,178,120,105,145,166]){
+   const u=x-mark.x*s,b=y-mark.y*s;
+   if(Math.hypot(u-x,b-y)>112)continue;
+   const q=score(v,z,u,b,s,0,110);
+   if(q>.18)proposals.push({u,b,q})
+  }
+  const best=proposals.sort((a,b)=>b.q-a.q).slice(0,2);
+  if(!best.length)return;
+  const hit=terrain926(pic,w,h,c,null,{project30:best.map(t=>[m,l,t.u,t.b])});
+  if(!hit||hit.ambiguous31||hit.q<.655||hit.z.map!==m||hit.z.layer!==l||Math.cos(hit.a)<.98)return;
+  if(!marks.some(icon=>{
+   const co=hit.s*Math.cos(hit.a),si=hit.s*Math.sin(hit.a);
+   return Math.hypot(hit.x+co*icon.x-si*icon.y-x,hit.y+si*icon.x+co*icon.y-y)<Math.min(13,6+hit.s*.045)
+  }))return;
+  return hit
+ }
+
+ function local926(pic,w,h,c){
+  if(!(locked?.terrain926||locked?.drift31||locked?.reuse31)||empty||seq||seed90||performance.now()-locked.at>1700)return;
+  if(!locked.z?.data||!validMap(locked.z.map,locked.z.layer))return;
+  const t=terrain926(pic,w,h,c,null,locked);
+  if(t)return t;
+  if(locked.drift31){
+   const q=terrain926(pic,w,h,c,null,{project30:[[locked.z.map,0,locked.x,locked.y]],drift31:true,close31:true});
+   if(q&&Math.hypot(q.x-locked.x,q.y-locked.y)<Math.min(35,locked.s*.28))return q
+  }
+  if(!locked.relief31)return;
+  return relief31(pic,w,h,c,[[locked.z.map,locked.z.layer,locked.x,locked.y]])
+ }
+ function terrain926(pic,w,h,c,wide,seed){
+  const ridge=seed?.ridge929;
+  const R=c.r,icons=wide?[]:symbols(pic,w,h,c).filter(t=>t.r>.008);
+  const mask=wide?null:occlusion(pic,w,h,c);
+  // The undiscovered side of a snowfield is flat dark blue. It is absent
+  // from the atlas. Mask it only when the same HUD also contains bright ice.
+  const ice=(a,b,c)=>a<69&&b<130&&c<152&&c>b+9&&b>a+32;
+  let rim=0,white=0;
+  if(!wide)for(let i=0;i<160;i++){
+   const a=i*2.39996323,r=R*(.29+.55*(i*.754877666%1));
+   const x=Math.floor(c.x+r*Math.cos(a)),y=Math.floor(c.y+r*Math.sin(a));
+   if(x<0||y<0||x>=w||y>=h)continue;
+   const j=4*(x+w*y),A=pic[j],B=pic[j+1],C=pic[j+2];
+   if(ice(A,B,C))rim++;
+   if(A>125&&C>190&&C>A+16&&B>A+9)white++
+  }
+  const fog=rim>=6&&white>=58;
+  const d=[],L=wide?3400:1910;
+  let red=0,green=0,blue=0,bright=0,energy=0,cyan=0;
+  for(let i=0;i<L;i++){
+   const a=i*2.39996323,f=(i*.754877666)%1,r=wide?.12+.88*f:Math.sqrt(.054+.70*f);
+   const x=Math.floor(c.x+R*r*Math.cos(a)),y=Math.floor(c.y+R*r*Math.sin(a));
+   if(x<2||y<2||x>w-3||y>h-3)continue;
+   const k=x+w*y,j=k*4,u=(x+.5-c.x)/R,v=(y+.5-c.y)/R;
+   const A=pic[j],B=pic[j+1],C=pic[j+2];
+   if(fog&&(ice(A,B,C)||B>C+12||A>C+15||A<65&&B>130))continue;
+   if(mask?.[k]||Math.min(A,B,C)>220||Math.max(A,B,C)<20||A<60&&C>226&&B>203)continue;
+   if(icons.some(t=>(t.x-u)**2+(t.y-v)**2<.021))continue;
+   const light=(A+B*2+C)*.25;
+   red+=A;green+=B;blue+=C;bright+=light;energy+=light*light;
+   if(B>A+39&&B>113&&B>C-24)cyan++;
+   d.push(u,v,A,B,C)
+  }
+  const n=d.length/5;
+  if(n<L*.46||energy/n-(bright/n)**2<50)return;
+  red/=n;green/=n;blue/=n;
+  const sky=wide?wide.map===37:cyan>n*.045||green>red+7&&blue>red+4;
+  const snow=wide?wide.map===2:blue>red+13&&blue>green+4;
+  const dark=bright/n<144;
+  const mountain=wide?wide.map===36:red>green+6&&red>blue+12||green>red+10&&green>blue+3||dark&&green>blue-7;
+  if(!mountain&&(!sky&&!snow&&!dark&&!seed||!wide&&!seed&&red>green+22&&red>blue+30))return;
+  const glare=!wide&&snow&&white>98&&bright/n>162&&energy/n-(bright/n)**2<670;
+  const data=new Float32Array(d);
+  // Signed local contrasts suppress broad lighting gradients and camera cones.
+  const edge=new Float32Array(n*3),span=Math.max(3,Math.round(.072*R));
+  for(let i=0;i<n;i++){
+   const dx=i&1?span:0,dy=dx?0:span;
+   const x=Math.floor(c.x+R*data[5*i])+dx,y=Math.floor(c.y+R*data[5*i+1])+dy;
+   if(x>=w||y>=h||mask?.[x+y*w])continue;
+   const j=(x+w*y)*4;
+   if(Math.min(pic[j],pic[j+1],pic[j+2])>219)continue;
+   if(fog&&ice(pic[j],pic[j+1],pic[j+2]))continue;
+   edge[3*i]=dx/R;edge[3*i+1]=dy/R;
+   edge[3*i+2]=.25*(pic[j]+2*pic[j+1]+pic[j+2])
+  }
+  // Bounded-influence correlation. A change in illumination is permitted,
+  // a different palette or an unrelated layer is not.
+  function contrast(z,x,y,s,a,N,start){
+   const p=z.data,W=z.W,H=z.H,co=s*Math.cos(a),si=s*Math.sin(a);
+   let aa=0,bb=0,ab=0,m=0;
+   const ax=co/z.dx,bx=si/z.dx,ay=si/z.dy,by=co/z.dy;
+   const X=(x-z.r.x)/z.dx,Y=(y-z.r.y)/z.dy;
+   for(let k=start;k<start+N;k++){
+    const i=k*5,l=k*3;
+    if(!edge[l+2])continue;
+    const u=data[i],v=data[i+1],j=X+ax*u-bx*v,t=Y+ay*u+by*v;
+    const J=j+ax*edge[l]-bx*edge[l+1],T=t+ay*edge[l]+by*edge[l+1];
+    if(j<0||j>=W||t<0||t>=H||J<0||J>=W||T<0||T>=H)continue;
+    const b=4*((j|0)+W*(t|0)),h=4*((J|0)+W*(T|0));
+    if(!p[b+3]||!p[h+3])continue;
+    const f=data[i+2]+2*data[i+3]+data[i+4],g=p[b]+2*p[b+1]+p[b+2];
+    const A=Math.max(-148,Math.min(148,f-4*edge[l+2]));
+    const B=Math.max(-148,Math.min(148,g-p[h]-2*p[h+1]-p[h+2]));
+    const q=1/(1+((f-g)/236)**2);
+    aa+=q*A*A;bb+=q*B*B;ab+=q*A*B;m+=q
+   }
+   return aa<m*180||bb<m*180?0:ab/(Math.sqrt(aa*bb)||1)
+  }
+  function fit(z,x,y,s,a,N,start=0,check=false){
+   const p=z.data,W=z.W,H=z.H,co=s*Math.cos(a),si=s*Math.sin(a);
+   let A=0,B=0,C=0,D=0,E=0,F=0,count=0,fg=0,err=0;
+   const bins=check?new Float64Array(64):null;
+   const ux=(x-z.r.x)/z.dx,uy=(y-z.r.y)/z.dy,ax=co/z.dx,bx=si/z.dx,ay=si/z.dy,by=co/z.dy;
+   for(let i=start*5;i<(N+start)*5;i+=5){
+    const u=data[i],t=data[i+1],X=ux+ax*u-bx*t,Y=uy+ay*u+by*t;
+    if(X<0||X>=W||Y<0||Y>=H)continue;
+    const k=(X|0)+W*(Y|0),j=k*4;
+    if(p[j+3]<100)continue;
+    const r=data[i+2],g=data[i+3],b=data[i+4],l=.25*(r+2*g+b),m=.25*(p[j]+2*p[j+1]+p[j+2]);
+    const delta=l-m,ch=(r-b)-(p[j]-p[j+2]),ch2=g-l-p[j+1]+m;
+    const e=delta*delta*.55+ch*ch+ch2*ch2*3;
+    const weight=1/(1+e/2600),active=!z.mask||z.mask[k];
+    A+=weight*l;B+=weight*m;C+=weight*l*l;D+=weight*m*m;E+=weight*l*m;F+=weight;
+    count++;if(active)fg++;
+    err+=Math.min(e,8000);
+    if(check){
+     const h=8*(Math.floor(Math.atan2(t,u)*4/Math.PI+8)&7);
+     bins[h]+=weight;bins[h+1]+=weight*l;bins[h+2]+=weight*m;
+     bins[h+3]+=weight*l*l;bins[h+4]+=weight*m*m;bins[h+5]+=weight*l*m;
+     if(active)bins[h+6]++;
+    }
+   }
+   if(count<N*.78||F<count*.48||fg<N*(check?.059:.025))return -1;
+   const xx=C-A*A/F,yy=D-B*B/F;
+   if(xx<32*F||yy<32*F)return -1;
+   const corr=(E-A*B/F)/Math.sqrt(xx*yy);
+   const q=corr-.17*err/(count*8000)-.3*(1-count/N);
+   const sparse=cyan>n*.44&&z.map===37&&!z.layer;
+   if(!check){
+    if(q<.1)return q;
+    if(sparse)return .31*q+.69*contrast(z,x,y,s,a,N,start);
+    return q>.30?.74*q+.26*contrast(z,x,y,s,a,N,start):q
+   }
+   let pos=0,u=0,t=0,r=0,fgBins=0;
+   for(let k=0;k<64;k+=8){
+    const m=bins[k];if(m<10)continue;
+    const a=bins[k+3]-bins[k+1]**2/m,b=bins[k+4]-bins[k+2]**2/m,f=bins[k+5]-bins[k+1]*bins[k+2]/m;
+    u+=a;t+=b;r+=f;
+    if(a>18*m&&b>18*m&&f>.42*Math.sqrt(a*b)){pos++;if(bins[k+6]>N*.009)fgBins++}
+   }
+   const within=r/(Math.sqrt(u*t)||1);
+   const detail=contrast(z,x,y,s,a,N,start);
+   // Parallel island edges can occupy only two wedges. Require a
+   // strong signed edge match and a constrained local peak on that path.
+   if(sparse&&detail>.585&&within>.63&&pos>=2&&corr>.25&&err/count<2100)
+    return .31*q+.69*detail;
+   // A battle flash shifts the luminance of the whole ice field.
+   // At the peak, cross-check the projected waypoint and its darker
+   // surround before relying on local contrasts rather than absolute RGB.
+   if(ridge&&glare&&z.map===2&&!z.layer&&Math.hypot(x+6829.5,y+6342.25)<72&&
+      pos>=4&&fgBins>=4&&within>.55&&corr>.48&&detail>.39&&err/count<3280){
+    const u=(-6829.5-x)/s,v=(-6342.25-y)/s;
+    const X=c.x+R*(u*co+v*si)/s,Y=c.y+R*(v*co-u*si)/s;
+    const D=Math.ceil(R*.125);
+    if(X>D&&Y>D&&X+D<w&&Y+D<h&&Math.hypot(u,v)>.11){
+     let bright=0,outer=0,inside=0,seen=0,out=0;
+     for(let j=-D;j<=D;j++)for(let i=-D;i<=D;i++){
+      const k=4*(Math.floor(X+i)+w*Math.floor(Y+j)),r=pic[k],g=pic[k+1],b=pic[k+2];
+      const d=(i*i+j*j)/(D*D);
+      if(d<.25){inside+=r;seen++;if(r>216&&g>222&&b>218)bright++}
+      if(d>.64&&d<1){outer+=r;out++}
+     }
+     if(bright>seen*.14&&inside/seen-outer/out>21){
+      const before=contrast(z,x,y,s,a,480,0);
+      if(before>.32){
+       waypoint929=true;
+       return Math.max(q,.66*within+.17*(detail+before))
+      }
+     }
+    }
+   }
+   if(glare&&z.map===2&&!z.layer&&detail>.34&&within>.46&&corr>.53&&pos>=5&&err/count<1520){
+    const before=contrast(z,x,y,s,a,480,0);
+    if(before>.34&&q>.49)return .68*q+.32*Math.min(detail,before)
+   }
+   if(fog&&z.map===2&&!z.layer&&detail>.51&&within>.48&&corr>.565&&pos>=5&&err/count<1850)return .74*q+.26*detail;
+   if(moving&&z===seed.z&&Math.hypot(x-seed.x,y-seed.y)<Math.min(18,s*.18)&&
+     Math.abs(s/seed.s-1)<.08&&pos>=4&&fgBins>=3&&within>.55&&corr>.48&&detail>.54&&err/count<2600){
+    const echo=contrast(z,x,y,s,a,450,0);
+    if(echo>.48)return .42*q+.58*Math.min(echo,detail)
+   }
+   if(pos<(detail>.47?3:4)||fgBins<(z.mask?2:3)||within<.54||corr<.57||err/count>3300||detail<.19)return -1;
+   return sparse?.31*q+.69*detail:.74*q+.26*detail
+  }
+  const snowline=[],seeds=[],warm=seed&&Number.isFinite(seed.x+seed.y);
+  const sizes=wide?[.37,.44,.52,.62,.74,.88,1.04,1.23,1.46,1.72,2.03,2.41,2.85,3.36,3.97].map(s=>s*R):[60,89,171,74,105,121,147,51,201];
+  const moving=warm&&seed.z;
+  // Route and last-good fixes bound a search, never the result.
+  const candidates=seed?.project30?.slice();
+  if(candidates){
+   const extra=[],has=(m,l,x,y)=>candidates.some(v=>v[0]===m&&v[1]===l&&Math.hypot(v[2]-x,v[3]-y)<12);
+   for(const [m,l,x,y] of candidates.slice(0,2)){
+    if(!Number.isFinite(x+y))continue;
+    if(l&&validMap(m,0)&&!has(m,0,x,y))extra.push([1,m,0,x,y]);
+    for(const z of stacked){
+     if(!z.mask||z.map!==m||z.layer===l||!validMap(m,z.layer)||has(m,z.layer,x,y))continue;
+     const i=Math.floor((x-z.r.x)/z.dx),j=Math.floor((y-z.r.y)/z.dy);
+     if(i<0||i>=z.W||j<0||j>=z.H)continue;
+     let count=0;
+     for(let a=-4;a<=4;a++)for(let b=-4;b<=4;b++){
+      const u=i+a*4,v=j+b*4;
+      if(u>=0&&u<z.W&&v>=0&&v<z.H&&z.mask[u+v*z.W])count++
+     }
+     if(count>=8)extra.push([count/82,m,z.layer,x,y])
+    }
+   }
+   for(const [,m,l,x,y] of extra.sort((a,b)=>b[0]-a[0]).slice(0,3))if(!has(m,l,x,y))candidates.push([m,l,x,y])
+  }
+  const choices=candidates?candidates.flatMap(([m,l,x,y])=>{
+   const hd30=!l&&detail?.map===m&&Math.hypot(detail.cx-x,detail.cy-y)<135;
+   const z=hd30?detail:stacked.find(t=>t.map===m&&t.layer===l)||atlas.find(t=>t.map===m&&t.layer===l);
+   return z&&validMap(m,l)&&Number.isFinite(x+y)?[{z,x,y,kind:0}]:[]
+  }):moving?[seed]:warm?focus926.filter(p=>p.z.map===seed.map&&p.z.layer===seed.layer).slice(0,1):focus926;
+  function add(z,x,y,s,a){
+   const q=fit(z,x,y,s,a,68);
+   if(q>.23&&(seeds.length<145||q>seeds[0].q))heap(seeds,{x,y,z,s,a,q},145)
+  }
+  // Retain local alternatives on both sides of the snow line. This
+  // search is independent of the route and its active waypoint.
+  if(ridge){
+   if(!snow||white<32)return;
+   const z=focus926.find(t=>t.z.map===2&&!t.z.layer)?.z;
+   if(!z)return;
+   for(const [x,y] of [[-6820,-6346],[-8951,-6171],[-8844,-6215],[-8798,-6216]]){
+    for(const s of [178,159,89,60]){
+     for(let i=0;i<40;i++){
+      const a=i*tau/40;
+      add(z,x,y,s,a);
+      if(s>=159)for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++)
+       if(j||k)add(z,x+j*16,y+k*16,s,a)
+     }
+    }
+   }
+  }
+  const sig=!ridge&&!wide&&!moving&&query(pic,w,h,c);
+  const coarse=sig?pool({...sig,R:red,G:green,B:blue}):null;
+  for(const p of ridge?[]:choices){
+   const z=p.z;
+   if(!validMap(z.map,z.layer)||wide&&(p.kind===2||z.map!==wide.map||z.layer!==wide.layer))continue;
+   if(!wide&&!warm&&!candidates){
+    if(z.map===36&&!mountain||z.map!==36&&(!sky&&!snow&&!dark||red>green+22&&red>blue+30))continue;
+    if(z.layer&&!dark&&blue>172)continue;
+    if(z.map===2&&!z.layer&&(!snow||cyan>n*.52))continue;
+    if(z.map===37&&snow&&blue>green+15&&!dark||z.map===2&&green>blue-12&&cyan>n*.36)continue;
+   }
+   const x=warm?seed.x:p.x,y=warm?seed.y:p.y;
+   if(seed?.drift31){
+    if(z.layer||z.map!==2||p!==choices[0])continue;
+    // Inspect a wider neighbourhood when the HUD has already moved
+    // beyond the landing point. Proposals still require independent fit.
+    for(const s of [178,89])for(let j=-12;j<=12;j++)for(let i=-12;i<=12;i++){
+     if(seed.close31?i*i+j*j>9:i*i+j*j>144||i*i+j*j<4)continue;
+     add(z,x+i*s*.101,y+j*s*.101,s,0)
+    }
+    continue
+   }
+   if(candidates){
+    for(const s of [60,89,178,120,147,74,105,52,165,201]){
+     for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++)add(z,x+.078*s*i,y+.078*s*j,s,0);
+     for(let i=1;i<32;i++)add(z,x,y,s,i*tau/32);
+
+     if(coarse)coarse.scan(z,s,x,y,Math.min(32,s*.26),'terrain926')
+    }
+    continue
+   }
+   if(moving){
+    // Never extrapolate a map reading. Align this frame independently,
+    // with the prior transform only defining a bounded search window.
+    for(const a of [seed.a,seed.a-.13,seed.a+.13,seed.a-.29,seed.a+.29,seed.a-.49,seed.a+.49]){
+     for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++)
+      add(z,x+i*seed.s*.072,y+j*seed.s*.072,seed.s,a)
+    }
+    continue
+   }
+   if(glare&&!warm&&z.map===2&&!z.layer){
+    // Keep the strongest ice-edge alignment per cell. Do not let many
+    // smooth lookalike candidates at small scales evict the snow ridges.
+    let best=.28,pt;
+    for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){
+     const X=x+8*i,Y=y+8*j;
+     const val=fit(z,X,Y,178,0,142);
+     if(val>best){best=val;pt={z,x:X,y:Y,s:178,a:0,q:val}}
+    }
+    if(pt)heap(snowline,pt,16)
+   }
+   if(!wide&&p.kind===0){
+    // Keep a centred proposal as well as the visible landmark hypotheses.
+    for(const s of z.map===36&&z.layer===221?[60,89,178,121,160]:[60,89,178,121]){
+     for(let i=0;i<(z.map===37?64:40);i++){
+      const a=tau*i/(z.map===37?64:40);
+      add(z,x,y,s,a);
+      if(z.map===37||z.layer)for(const b of icons)add(z,x-s*(b.x*Math.cos(a)-b.y*Math.sin(a)),y-s*(b.y*Math.cos(a)+b.x*Math.sin(a)),s,a)
+     }
+    }
+   }
+   if(!wide&&p.kind===2){
+    for(const s of (z.layer?[86,170]:z.map===37?[168,85]:[178,60])){
+     const width=!z.layer&&(z.map===37||fog)?2:1;
+     for(let i=-width;i<=width;i++)for(let j=-width;j<=width;j++)add(z,x+i*s*(width===1?.085:.08),y+j*s*(width===1?.085:.08),s,0)
+    }
+   }
+   if(!wide&&!warm&&z.map===37&&!z.layer&&icons.length&&p.kind!==1){
+    // A narrow bridge or plaza can be offset from the encounter marker.
+    // Keep one proposal per neighbourhood for each north-up scale.
+    for(const s of [85,168]){
+     let best=.35,bx,by;
+     for(let j=-6;j<=6;j++)for(let i=-6;i<=6;i++){
+      const X=x+s*i/35,Y=y+s*j/35;
+      const q=fit(z,X,Y,s,0,68);
+      if(q>best){best=q;bx=X;by=Y}
+     }
+     if(bx!==undefined)add(z,bx,by,s,0)
+    }
+   }
+   if(wide){
+    for(const s of sizes){
+     if(z.layer&&s>Math.max(z.W*z.dx,z.H*z.dy)*.84)continue;
+     for(let j=-2;j<=2;j++)for(let k=-2;k<=2;k++)add(z,x+j*.097*s,y+k*.097*s,s,0)
+    }
+   }else if(coarse){
+    const floor=z.layer||z.map===37;
+    for(const s of (p.kind===2&&!warm?(floor?[60,85,170]:[60,89,178]):sizes)){
+     const rad=warm?.31:p.kind===2?.15:floor?.45:.21;
+     coarse.scan(z,s,x,y,rad*s,'terrain926')
+    }
+   }else if(!p.kind){
+    for(const s of [60,89,171])for(let i=0;i<16;i++)add(z,x,y,s,i*turn)
+   }
+  }
+  if(!candidates&&!ridge&&!wide&&!warm&&cyan>n*.44&&validMap(37,0)&&icons.length){
+   for(const p of choices)if(p.z.map===37&&!p.z.layer&&!p.kind)
+    for(const s of [60,89,120,178])for(const b of icons)for(let i=0;i<48;i++){
+     const a=tau*i/48,co=Math.cos(a),si=Math.sin(a);
+     for(const shift of [-.035,.035])add(p.z,p.x-s*(co*(b.x+shift)-si*b.y),p.y-s*(co*b.y+si*(b.x+shift)),s,a)
+    }
+  }
+  if(coarse)for(const p of coarse.queue){
+   for(const da of [0,-.126,.126,-p.a])add(p.z,p.x,p.y,p.s,p.a+da)
+  }
+
+  if(!seeds.length&&!snowline.length)return;
+  let active=seeds.concat(snowline).sort(rank);if(moving)active=active.slice(0,18);
+  for(const [step,N,limit] of [[.063,104,52],[.032,180,20],[.016,340,12],[.008,480,8]]){
+   const next=[];
+   for(const p of active){
+    const {x,y,a,s,z}=p;
+    let q=-1,t;
+    const da=wide?0:1;
+    for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(let k=-da;k<=da;k++){
+     const X=x+i*step*s,Y=y+j*step*s,A=a+k*step*1.62,val=fit(z,X,Y,s,A,N);
+     if(val>q){q=val;t={x:X,y:Y,s,z,a:A,q}}
+    }
+    if(!t)continue;
+    for(const scale of [s*(1-step),s*(1+step)]){
+     const val=fit(z,t.x,t.y,scale,t.a,N);if(val>t.q){t.s=scale;t.q=val}
+    }
+    next.push(t)
+   }
+   active=[];
+   for(const t of next.sort(rank)){
+    if(active.some(p=>p.z===t.z&&Math.hypot(p.x-t.x,p.y-t.y)<t.s*step*1.6&&Math.abs(p.s-t.s)<t.s*.075&&Math.cos(p.a-t.a)>.99))continue;
+    active.push(t);if(active.length>=limit)break
+   }
+  }
+  if(!active.length)return;
+  if(seed?.drift31){
+   // Fit the boundary lines on the search portion only. Reserve all
+   // remaining samples for validation. No distance bonus is applied.
+   for(const p of active){
+    for(const d of [.023,.012]){
+     const {x,y,s,a,z}=p;
+     let top=-1;
+     for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)for(let k=-1;k<=1;k++){
+      const X=x+i*d*s,Y=y+j*d*s,S=s*(1+d*k);
+      const v=contrast(z,X,Y,S,a,480,0);
+      if(v>top){p.x=X;p.y=Y;p.s=S;top=v}
+     }
+    }
+   }
+  }
+  let waypoint929=false;
+  for(const p of active){
+   waypoint929=false;
+   p.q=fit(p.z,p.x,p.y,p.s,p.a,n-480,480,true);
+   if(waypoint929)p.iceIcon929=true
+  }
+  if(seed?.drift31)for(const t of active){
+   t.q=fit(t.z,t.x,t.y,t.s,t.a,n-480,480)
+  }
+  const best=active.sort(rank)[0],{x,y,z,s,a,q}=best;
+  const alt=active.find(t=>t.z!==z||Math.hypot(t.x-x,t.y-y)>s*.16);
+  // Corroborate narrow halls against other floors with independent, finer
+  // horizontal and vertical edge samples. The split must survive small shifts.
+  function outline(p){
+   const z=p.z,ref=z.data,W=z.W,H=z.H,co=p.s*Math.cos(p.a),si=p.s*Math.sin(p.a);
+   let aa=0,bb=0,ab=0,m=0,fg=0;
+   for(let i=0;i<1777;i++){
+    const a=1+i*2.39996323,r=R*Math.sqrt(.052+.685*(i*.618033989%1));
+    const dx=i%2?0:Math.max(2,Math.round(.041*R)),dy=dx?0:Math.max(2,Math.round(.041*R));
+    const u=Math.floor(c.x+r*Math.cos(a)),v=Math.floor(c.y+r*Math.sin(a));
+    if(u<0||v<0||u+dx>=w||v+dy>=h)continue;
+    const k=u+w*v,h2=k+dx+w*dy;
+    if(mask?.[k]||mask?.[h2])continue;
+    const x=(u+.5-c.x)/R,y=(v+.5-c.y)/R;
+    const X=(p.x-z.r.x+x*co-y*si)/z.dx,Y=(p.y-z.r.y+x*si+y*co)/z.dy;
+    const j=X+(dx*co-dy*si)/(R*z.dx),l=Y+(dx*si+dy*co)/(R*z.dy);
+    if(Math.min(X,Y,j,l)<0||Math.max(X,j)>=W||Math.max(Y,l)>=H)continue;
+    const t=(X|0)+W*(Y|0),b=(j|0)+W*(l|0);
+    const light=(d,i)=>.25*(d[4*i]+2*d[4*i+1]+d[4*i+2]);
+    const A=light(pic,k),B=light(ref,t),C=light(pic,h2),D=light(ref,b);
+    const f=Math.max(-34,Math.min(34,A-C)),g=Math.max(-34,Math.min(34,B-D));
+    const weight=1/(1+((A-B)/56)**2+((C-D)/56)**2);
+    aa+=f*f*weight;bb+=g*g*weight;ab+=f*g*weight;m+=weight;
+    if(z.mask?.[t])fg+=weight
+   }
+   if(p.iceIcon929&&m>490&&aa>m*18&&bb>m*36)return ab/Math.sqrt(aa*bb);
+   return m>680&&(fg>80||(ridge||candidates)&&!z.layer)&&aa>m*36&&bb>m*36?ab/Math.sqrt(aa*bb):-1
+  }
+  if(!wide&&dark&&red+blue<166&&green>red){
+   // The light corridor and its darker rug must agree independently.
+   // Use a denser grid than the texture search and compare every finalist.
+   function runner(p){
+    if(p.z.map!==37||!p.z.mask||p.q<.61||p.s<70||p.s>105)return 0;
+    const {z,x,y,s,a}=p,co=s*Math.cos(a),si=s*Math.sin(a);
+    const redBand=(d,j)=>{
+     const A=d[j],B=d[j+1],C=d[j+2];
+     return A-B>28&&A>128&&A<186&&C>84&&C<B+8&&C>B-14
+    };
+    let seen=0,shared=0,small=1,large=-1;
+    for(let j=-40;j<=40;j++)for(let i=-40;i<=40;i++){
+     if(i*i+j*j<108||i*i+j*j>1570)continue;
+     const X=Math.floor(c.x+R*i/46),Y=Math.floor(c.y+R*j/46);
+     if(X<0||X>=w||Y<0||Y>=h||!redBand(pic,4*(X+w*Y)))continue;
+     seen++;
+     const u=Math.floor((x+(co*i-si*j)/46-z.r.x)/z.dx);
+     const v=Math.floor((y+(si*i+co*j)/46-z.r.y)/z.dy);
+     if(u<0||v<0||u>=z.W||v>=z.H)continue;
+     const k=u+v*z.W;
+     if(z.mask[k]&&redBand(z.data,4*k)){
+      shared++;const t=(i*Math.cos(a)-j*Math.sin(a))/46;small=Math.min(small,t);large=Math.max(large,t)
+     }
+    }
+    return seen>24&&shared>=17&&large-small>.17?shared/seen:0
+   }
+   const rugs=active.map(p=>({p,v:runner(p)})).sort((a,b)=>b.v-a.v);
+   const t=rugs[0].p,u=rugs.find(r=>r.p.z!==t.z||Math.hypot(t.x-r.p.x,t.y-r.p.y)>t.s*.18);
+   if(rugs[0].v>.67&&rugs[0].v-(u?.v||0)>.30&&outline(t)>.21&&(!warm||Math.hypot(t.x-seed.x,t.y-seed.y)<t.s*.27)){
+    let edge=0;
+    for(let i=0;i<8;i++)edge=Math.max(edge,fit(t.z,t.x+t.s*.14*Math.cos(i*tau/8),t.y+t.s*.14*Math.sin(i*tau/8),t.s,t.a,n-480,480));
+    if(t.q-edge>.022)return {...t,method:'terrain926',confidence:.79,isolated:true}
+   }
+  }
+  if(seed?.drift31){
+   if(Math.cos(a)<.99||z.layer||q<.48)return;
+   // Coloured fog near a boundary can distort the mean brightness.
+   // Require the road and cliff edges on disjoint samples, then check
+   // the neighbourhood, including the footprint of every underground floor.
+   const edgeA=contrast(z,x,y,s,a,480,0),edgeB=contrast(z,x,y,s,a,n-480,480),fresh=outline(best);
+   if(edgeA<.5||edgeB<.5||fresh<.42||alt&&alt.q>q-.07)return;
+   for(const f of stacked){
+    if(f.map!==z.map||!f.layer||x<f.r.x||y<f.r.y||x>=f.r.x+f.dx*f.W||y>=f.r.y+f.dy*f.H)continue;
+    const X=Math.floor((x-f.r.x)/f.dx),Y=Math.floor((y-f.r.y)/f.dy);
+    if(f.mask?.[X+f.W*Y]||fit(f,x,y,s,a,n-480,480)>.39)return
+   }
+   for(let i=0;i<8;i++){
+    const X=x+s*.14*Math.cos(i*tau/8),Y=y+s*.14*Math.sin(i*tau/8);
+    if(contrast(z,X,Y,s,a,n-480,480)>edgeB-.17)return
+   }
+   return {...best,method:'drift31',isolated:true,confidence:.79}
+  }
+  if(ridge&&(q<.53||outline(best)<(best.iceIcon929?.32:.20)))return;
+  if(q<(wide?.59:glare&&z.map===2&&!z.layer?.465:.53))return;
+  let hall=false;
+  if(!wide&&z.map===37&&z.mask&&dark&&q>.72&&alt&&q-alt.q>.032&&q-alt.q<.069){
+   const e=outline(best);
+   hall=e>.38&&e>outline(alt)+.12;
+  }
+  if(candidates&&q>.58&&alt&&alt.z.map===z.map&&alt.z.layer!==z.layer&&q-alt.q<.035&&Math.hypot(alt.x-x,alt.y-y)<32)return {ambiguous31:true};
+  if(!hall&&alt&&q-alt.q<(q>.79?.044:.069)){
+   const e=contrast(z,x,y,s,a,n-480,480);
+   if(!z.mask||q<.72||q-alt.q<.035||e<.5||e-contrast(alt.z,alt.x,alt.y,alt.s,alt.a,n-480,480)<.16)return
+  }
+  const side=[];
+  for(let i=0;i<8;i++)side.push(fit(z,x+s*.14*Math.cos(i*tau/8),y+s*.14*Math.sin(i*tau/8),s,a,n-480,480));
+  side.sort((a,b)=>b-a);
+  if(q-side[0]<.047||q-side[3]<.117)return;
+  if(warm&&Math.hypot(x-seed.x,y-seed.y)>Math.min(42,s*.32))return;
+  if(candidates){
+   if(!candidates.some(([m,l,u,v])=>m===z.map&&l===z.layer&&Math.hypot(u-x,v-y)<=Math.min(40,.32*s)))return;
+   if(q<.59||outline(best)<.21)return;
+   for(const t of choices){
+    const f=t.z;
+    if(z.map!==f.map||z.layer===f.layer||Math.hypot(x-t.x,y-t.y)>60)continue;
+    const rival=fit(f,x,y,s,a,n-480,480,true);
+    if(rival>.52&&q-rival<.055&&outline(best)-outline({...best,z:f})<.12)return {ambiguous31:true}
+   }
+  }
+  if(wide)return {map:z.map,layer:z.layer,x,y,s:s/R,kind:z.layer?'階層の輪郭':'ワープ周辺の地形'};
+  if(moving&&!seed.terrain926&&(q<.61||Math.hypot(x-seed.x,y-seed.y)>Math.min(27,s*.25)))return;
+  const stableIce=glare&&moving&&z.map===2&&!z.layer&&q-side[0]>.125&&Math.hypot(x-seed.x,y-seed.y)<s*.12;
+  return {...best,method:'terrain926',isolated:true,confidence:Math.min(.88,.44+q*.60+(stableIce?.044:0))}
+ }
+
+`],
+[78371128,78371128,` // Warm-coloured platforms can be surrounded by a translucent sky instead
+ // of the neutral background in the atlas. Match the footprint, then require
+ // independent confirmation at projected warp positions on the same floor.
+ // Where the HUD shows the scene through the sky, compare the land silhouette
+ // instead of matching the background. Treat pale indoor floors separately.
+ function shape928(pic,w,h,c,track=false){
+  const R=c.r,prev=locked;
+  if(R<46||track&&(!prev?.shape928||seq||empty||performance.now()-prev.at>1900))return;
+  let dim=0,warm=0,teal=0,plain=0;
+  const cloud=[];
+  for(let i=0;i<2010;i++){
+   const a=i*2.39996323,r=R*Math.sqrt(.031+.734*(i*.754877666%1));
+   const x=Math.floor(c.x+r*Math.cos(a)),y=Math.floor(c.y+r*Math.sin(a));
+   if(x<0||y<0||x>=w||y>=h)continue;
+   const k=4*(x+w*y),A=pic[k],B=pic[k+1],C=pic[k+2];
+   if(Math.min(A,B,C)>209||C>178&&B>157&&A<75||Math.max(A,B,C)<14)continue;
+   if(A<90&&B<105&&C<90)dim++;
+   if(A>106&&A>B+9&&A>C+36)warm++;
+   if(B>A+20&&B>C+4&&B>80)teal++;
+   if(Math.max(A,B,C)-Math.min(A,B,C)<36)plain++;
+   cloud.push((x+.5-c.x)/R,(y+.5-c.y)/R,A,B,C)
+  }
+  const n=cloud.length/5;
+  if(n<1520)return;
+  const hall=dim>.42*n,peak=warm>.087*n||teal>.043*n,span=plain>n*.60;
+  if(!hall&&!peak&&!span)return;
+  const d=new Float32Array(cloud);
+  function tone(M,r,g,b){
+   if(M===1)return r>108&&g>85&&b>63&&r+8>g&&b<r+7?1:0;
+   if(M===2)return r>109&&r>g+6&&r>b+39?1:g>r+21&&g>b+2&&g>81?2:0;
+   return r>92&&r>b+20&&g>b+5?1:g>r+29&&b>r+31&&g>99?2:0
+  }
+  const probes=[];
+  for(const mode of [1,2,3]){
+   if(mode===1&&!hall||mode===2&&(hall||!peak)||mode===3&&(hall||!span))continue;
+   const tag=new Uint8Array(n);
+   let N=0;
+   for(let i=0;i<n;i++){tag[i]=tone(mode,d[5*i+2],d[5*i+3],d[5*i+4]);if(tag[i])N++}
+   if(N<n*.042||N>n*.82)continue;
+   probes.push({mode,tag})
+  }
+  function measure(p,count,start=0,check=false){
+   const {x,y,z,s,a,probe}=p,{mode,tag}=probe;
+   const q=z.deck928||z.data,W=z.W,H=z.H,co=s*Math.cos(a),si=s*Math.sin(a);
+   const X=(x-z.r.x)/z.dx,Y=(y-z.r.y)/z.dy,C=co/z.dx,D=si/z.dx,E=si/z.dy,F=co/z.dy;
+   let seen=0,ref=0,both=0,color=0,coverage=0,hit=0,ochre=0,sea=0;
+   for(let i=start;i<start+count;i++){
+    const k=i*5,u=d[k],v=d[k+1],f=tag[i];
+    if(f)seen++;
+    const j=X+C*u-D*v,l=Y+E*u+F*v;
+    if(j<0||l<0||j>=W||l>=H)continue;
+    coverage++;
+    const h=(j|0)+W*(l|0),t=4*h;
+    if(q[t+3]<100||z.mask&&!z.mask[h])continue;
+    const b=tone(mode,q[t],q[t+1],q[t+2]);if(!b)continue;
+    ref++;
+    if(f!==b)continue;
+    both++;
+    if(check){if(b===1)ochre++;else sea++}
+    color+=1/(1+((q[t]-d[k+2])**2+(q[t+1]-d[k+3])**2+(q[t+2]-d[k+4])**2)/4400);
+    if(check)hit|=1<<(Math.floor(Math.atan2(v,u)*4/Math.PI+8)&7)
+   }
+   if(coverage<count*.93||both<count*.018)return 0;
+   if(check){
+    p.twoTone=ochre>=10&&sea>=10;p.cover=both/seen;p.prec=both/ref;p.color=color/both;
+    p.bins=0;for(;hit;hit&=hit-1)p.bins++
+   }
+   return (1.55*both+.45*color)/(seen+ref)
+  }
+  const seeds=[];
+  function add(p){
+   const q=measure(p,156);
+   if(q>.40)heap(seeds,{...p,q},46)
+  }
+  for(const probe of probes){
+   const {mode}=probe;
+   for(const t of track?[prev]:focus926){
+    const z=t.z;
+    if((mode===2?z.map!==36||z.layer:z.map!==37||!!z.layer!==(mode===1))||!validMap(z.map,z.layer))continue;
+    const angles=track?[t.a,t.a-.15,t.a+.15]:[0];
+    for(const a of angles)for(const s of track?[prev.s]:mode===1?[86,66]:mode===2?[178,188]:[167,85]){
+     const range=track?2:mode===1?4:3;
+     const step=track?.05:mode===1?.082:.115;
+     let best=.33,p;
+     for(let i=-range;i<=range;i++)for(let j=-range;j<=range;j++){
+      const pt={z,probe,x:t.x+i*s*step,y:t.y+j*s*step,a,s};
+      const q=measure(pt,83);
+      if(q>best){best=q;p=pt}
+     }
+     if(p)add(p)
+    }
+   }
+  }
+  let candidates=seeds.sort(rank);
+  for(const [step,N,limit] of [[.055,200,18],[.027,310,12],[.013,460,8],[.006,560,6]]){
+   const next=[];
+   for(const p of candidates){
+    let best=p,q=0;
+    for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++){
+     const b={...p,x:p.x+i*step*p.s,y:p.y+j*step*p.s,s:p.s*(1+k*step)},m=measure(b,N);
+     if(m>q){best=b;q=m}
+    }
+    next.push({...best,q})
+   }
+   candidates=[];
+   for(const t of next.sort(rank)){
+    if(!candidates.some(b=>b.z===t.z&&Math.hypot(b.x-t.x,b.y-t.y)<t.s*Math.max(.082,step*1.8)))candidates.push(t);
+    if(candidates.length===limit)break
+   }
+  }
+  if(!candidates.length)return;
+  for(const p of candidates)p.q=measure(p,n-560,560,true);
+  const b=candidates.sort(rank)[0],{z,x,y,s,a,q,probe}=b;
+  const rival=candidates.find(p=>p.z!==z||Math.hypot(p.x-x,p.y-y)>s*.16);
+  let side=0;
+  for(let i=0;i<8;i++)side=Math.max(side,measure({...b,x:x+s*.145*Math.cos(i*tau/8),y:y+s*.145*Math.sin(i*tau/8)},n-560,560));
+  // On a thin bridge, require agreement on both the stone and the
+  // blue landing, plus a distinct spatial peak and a second frame.
+  const bridge=probe.mode===3&&b.twoTone&&q>.658&&b.color>.70&&b.cover>.623&&b.prec>.73&&b.bins>=5&&q-side>.22&&(!rival||q-rival.q>.165);
+  const isolated=probe.mode===2&&q>.92&&b.color>.78&&b.cover>.91&&b.prec>.90&&b.bins>=6;
+  if(!bridge&&(q<.74||rival&&q-rival.q<.08||q-side<(isolated?.062:.085)||b.cover<.65||b.prec<.64||b.color<.56||b.bins<3))return;
+  const rechecked=bridge&&track&&prev.z===z&&Math.hypot(x-prev.x,y-prev.y)<s*.11;
+  return {x,y,s,a,z,q,method:'shape928',confidence:Math.min(.86,Math.max(q+.02,rechecked?.77:0)),isolated:true}
+ }
+
+ function terrace927(pic,w,h,c){
+  if(!validMap(37,0)||c.r<43)return;
+  const z=atlas.find(b=>b.map===37&&!b.layer);if(!z)return;
+  const R=c.r,clamp=f=>Math.max(0,Math.min(1,f));
+  function warmth(r,g,b){return clamp((r-b-12)/36)*clamp((r-77)/52)*clamp((g-b+2)/23)}
+  const cloud=[],warps=ways.filter(p=>p.z===z);
+  let count=0;
+  for(let i=0;i<2160;i++){
+   const a=i*2.39996323,r=R*Math.sqrt(.032+.734*(i*.75487766%1));
+   const x=Math.floor(c.x+r*Math.cos(a)),y=Math.floor(c.y+r*Math.sin(a));
+   if(x<0||x>=w||y<0||y>=h)continue;
+   const k=4*(x+w*y),A=pic[k],B=pic[k+1],C=pic[k+2];
+   if(Math.min(A,B,C)>195||C>A+36&&B>A+30&&C>165)continue;
+   const v=warmth(A,B,C);
+   count+=v;cloud.push((x+.5-c.x)/R,(y+.5-c.y)/R,v,A,B,C);
+   if(i===199&&(count<11||count>106))return
+  }
+  const n=cloud.length/6;
+  if(n<1390||count<n*.09||count>n*.54)return;
+  const d=new Float32Array(cloud),ref=z.data;
+  function match(x,y,s,N,start=0){
+   let a=0,b=0,f=0,q=0;
+   const u=(x-z.r.x)/z.dx,v=(y-z.r.y)/z.dy,sx=s/z.dx,sy=s/z.dy;
+   for(let i=start*6;i<(start+N)*6;i+=6){
+    const X=Math.floor(u+sx*d[i]),Y=Math.floor(v+sy*d[i+1]);
+    if(X<0||Y<0||X>=z.W||Y>=z.H)continue;
+    const k=(X+Y*z.W)*4;
+    const A=d[i+2],B=warmth(ref[k],ref[k+1],ref[k+2]);
+    const t=A*B;
+    a+=A*A;b+=B*B;f+=t;
+    if(t>.05){
+     const e=(ref[k]-d[i+3])**2+(ref[k+1]-d[i+4])**2+(ref[k+2]-d[i+5])**2;
+     q+=t/(1+e/4200)
+    }
+   }
+   return (1.35*f+.65*q)/(a+b||1)
+  }
+  const seeds=[];
+  for(const b of warps){
+   if(!warps.some(t=>t!==b&&Math.hypot(b.x-t.x,b.y-t.y)<135))continue;
+   for(const s of [168,86])for(let j=-6;j<=6;j++)for(let i=-6;i<=6;i++){
+    const x=b.x+s*i*.126,y=b.y+s*j*.126,q=match(x,y,s,128);
+    if(q>.51)heap(seeds,{x,y,s,q},18)
+   }
+  }
+  if(!seeds.length)return;
+  let rows=seeds;
+  for(const step of [.064,.032,.016]){
+   const next=[];
+   for(const p of rows){
+    let best=p,q=0;
+    for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++){
+     const x=p.x+i*step*p.s,y=p.y+j*step*p.s,s=p.s*(1+k*step),m=match(x,y,s,384);
+     if(m>q){q=m;best={x,y,s,q}}
+    }
+    next.push(best)
+   }
+   rows=[];
+   for(const p of next.sort(rank))if(!rows.some(t=>Math.hypot(t.x-p.x,t.y-p.y)<step*p.s*1.7&&Math.abs(p.s-t.s)<p.s*.08))rows.push(p)
+  }
+  for(const p of rows)p.q=match(p.x,p.y,p.s,n-384,384);
+  const {x,y,s,q}=rows.sort(rank)[0];
+  const rival=rows.find(p=>Math.hypot(p.x-x,p.y-y)>s*.19);
+  let peak=0;
+  for(let i=0;i<8;i++)peak=Math.max(peak,match(x+.15*s*Math.cos(i*tau/8),y+.15*s*Math.sin(i*tau/8),s,n-384,384));
+  let marks=0;
+  for(const t of warps){
+   const u=(t.x-x)/s,v=(t.y-y)/s;
+   if(Math.hypot(u,v)>.85||Math.hypot(u,v)<.15)continue;
+   let blue=0,light=0;
+   for(let i=-6;i<=6;i++)for(let j=-7;j<=7;j++){
+    const X=Math.floor(c.x+R*(u+i*.014)),Y=Math.floor(c.y+R*(v+j*.014));
+    if(X<0||Y<0||X>=w||Y>=h)continue;
+    const k=4*(X+w*Y),A=pic[k],B=pic[k+1],C=pic[k+2];
+    if(C>A+22&&B>A+12&&C>142&&B>118)blue++;
+    if(A>186&&B>190&&C>185)light++
+   }
+   if(blue>=3&&light>=12)marks++
+  }
+  if(q<.75||rival&&q-rival.q<.085||q-peak<.088||marks<2)return;
+  return {x,y,s,z,a:0,q,method:'terrace927',confidence:Math.min(.86,q+.018),isolated:true}
+ }
+
+`],
+[78371169,78371169,`  if(!local&&(!locked||seq||empty||locked.terrace927)){
+   const deck=terrace927(pic,w,h,c);
+   if(deck)return deck
+  }
+  if(!local&&!seed90&&locked?.shape928){const p=shape928(pic,w,h,c,true);if(p)return p}
+  const recovered926=local926(pic,w,h,c);
+  if(recovered926)return recovered926;
+`],
+[78371315,78371395,`  const v=query(pic,w,h,c);if(!v)return local?undefined:terrain926(pic,w,h,c,null,seed90)||!seed90&&shape928(pic,w,h,c)||rimSearch86(pic,w,h,c);
+`],
+[78379535,78379535,`  if(seq%2===0||v.featurePoor){
+   const hit926=terrain926(pic,w,h,c,null,seed90);if(hit926)return hit926;
+   if(!seed90){const f=shape928(pic,w,h,c);if(f)return f}
+  }
+`],
+[78387240,78387240,` if(map===2||map===36||map===37){
+  const coast=contour929(pic,w,h,{x:cx,y:cy,r:250},{map,layer});
+  if(coast)return coast;
+  const match=terrain926(pic,w,h,{x:cx,y:cy,r:layer?125:250},{map,layer});
+  if(match)return match
+  if(layer){
+   const close=terrain926(pic,w,h,{x:cx,y:cy,r:83},{map,layer});
+   if(close)return close
+  }
+ }
+`],
+[78393029,78393234,` return {offset31,relief31,edges30,contour929,shape928,local926,terrain926,wide90:wide90,seed90(p){seed90=p},pad89,recover107,setGoals80(a){routeHints80=a||[]},search,rimSearch86,init,train,restore,correct,get totalKeys(){return totalKeys},reset,remember,lost,setDetail,
+`],
+[78409755,78409755,`   // Keep the base palette for island outlines. HD tile seams and fine
+   // strokes should not separate neighbouring parts of a narrow bridge.
+   const deck928=map===37&&!layer?c.getImageData(0,0,W,H).data:null;
+`],
+[78410248,78410345,`   refs.push({deck928,sharp107,key,map,layer,W,H,r,dx:r.w/W,dy:r.h/H,data:c.getImageData(0,0,W,H).data})
+`],
+[78415085,78415085,`  // Decode only the suggested surface tile. All tests still use the new frame.
+  const top30=d.project30?.[0];
+  if(top30&&!top30[1]&&top30[0]===2&&!d.seed90&&validMap(2,0)){
+   try{await neighborhood(top30[0],top30[2],top30[3])}catch{}
+  }
+`],
+[78415197,78415234,`  let c=findCenter(pic,w,h,aim,pad),observed31=null;
+`],
+[78415465,78415493,`   function core107(x,y,strict=false){
+`],
+[78415735,78415766,`    return strict?n>=44&&outer<n*.62:n>=12&&outer<n*1.45
+`],
+[78415825,78415937,`   // Do not use a smaller cyan landmark as the HUD when the actual
+   // player arrow has a strong core in the normalized desktop frame.
+   if(c&&!c.pad&&c.r<72&&core107(168,124,!near(168,124,49)))c={x:168,y:124,r:106};
+   else if(near(168,124,28)&&(!c||Math.abs(c.r-106)>9||Math.abs(c.y-124)>8)&&core107(168,124))c={x:168,y:124,r:106};
+`],
+[78416034,78416034,`   // Wide touch HUD in captured phone clips. Ignore the nearby blue
+   // HUD buttons if the actual arrow and the left menu glyph both agree.
+   if(core107(302,158,!near(302,158,26))){
+    let rim=0;
+    for(let y=43;y<=88;y+=2)for(let x=138;x<=187;x+=2){
+     const j=4*(x+y*w);
+     if(pic[j]>205&&pic[j+1]>204&&pic[j+2]>190)rim++
+    }
+    if(rim>53&&(!c||!near(168,124,17)||!core107(168,124))){
+     if(c&&near(302,158,14)&&c.r>=102&&c.r<=133)observed31=c;
+     c={x:302,y:158,r:142}
+    }
+   }
+`],
+[78418866,78418866,`  // A clipped circle is not a valid HUD for general tracking. Only
+  // allow the visible arena with its three corroborating markers.
+  if((!c||c.x<92)&&!aim&&!d.seed90&&w===508&&h===443&&validMap(37,0)){
+   // A teammate or combat flash may touch the edge of the arrow.
+   // Use its compact cyan core without requiring a closed contour.
+   const cores=[];
+   for(let y=85;y<176;y++)for(let x=6;x<102;x++){
+    const k=4*(x+w*y),r=pic[k],g=pic[k+1],b=pic[k+2];
+    if(b>187&&g>155&&r<108&&b-r>104&&g-r>80&&b-g<67&&b>=g-7)cores.push(x,y)
+   }
+   if(cores.length>=96&&cores.length<1480){
+    let bx=0,by=0,peak=0;
+    for(let u=16;u<=90;u+=5)for(let v=95;v<=166;v+=5){
+     let n=0,X=0,Y=0;
+     for(let i=0;i<cores.length;i+=2){
+      const x=cores[i],y=cores[i+1];
+      if((x-u)**2+(y-v)**2<150){n++;X+=x;Y+=y}
+     }
+     if(n>peak){peak=n;bx=X/n+.5;by=Y/n+.5}
+    }
+    if(peak>=48&&peak<373){
+    const partial={x:bx,y:by,r:116,clipped929:true};
+    const hit=spin.contour929(pic,w,h,partial);
+    if(hit){
+    const result={c:partial,reason:'',x:hit.x,y:hit.y,s:hit.s,angle:hit.a,map_id:37,layer_id:0,confidence:hit.confidence,method:hit.method,ms:performance.now()-t0};
+    anchor=hud=previousFine=previous=null;failures=retries=round=0;
+    spin.remember(result,hit.z,pic,w,h);postMessage(result);return
+    }
+    }
+   }
+  }
+  if(!c&&!aim&&hud&&hud.w===w&&hud.h===h&&t0-hud.at<1350&&failures<2){
+   // An occluded arrow is not proof of a location. Permit a short display-only
+   // bridge when the previously fixed terrain matches the current pixels.
+   const probe=spin.local926(pic,w,h,hud)||spin.contour929(pic,w,h,hud);
+   if(probe&&probe.confidence>=.79&&anchor&&Math.hypot(hud.x-anchor.x,hud.y-anchor.y)<5){
+    failures++;postMessage({reason:'obscured30',preview30:[probe.z.map,probe.z.layer,probe.x,probe.y],ms:performance.now()-t0});return
+   }
+  }
+`],
+[78419016,78419016,`  if(!aim&&w===508&&h===443){
+   let light=0,dark=0,detail30=0;
+   for(let y=6;y<240;y+=3)for(let x=6;x<348;x+=3){
+    const i=(x+y*w)*4;
+    if(Math.min(pic[i],pic[i+1],pic[i+2])>191)light++;
+    if(Math.max(pic[i],pic[i+1],pic[i+2])<90)dark++;
+    if(Math.abs(pic[i+1]-pic[i+9])+Math.abs(pic[i+1]-pic[i+8*w+1])>38)detail30++
+   }
+   if(detail30<45&&(!dark||light<24||detail30<15)){
+    spin.lost();previous=previousFine=null;retries=0;if(++failures>3)anchor=null;postMessage({reason:'blank'});return
+   }
+  }
+`],
+[78419648,78419648,`  }
+  if(!d.seed90){
+   const seeds=d.project30?.slice(0,4)||[];
+   for(const [m,l,x,y] of d.project30?[...seeds,...(d.goals80||[])]:[]){
+    if(m!==2)continue;
+    const gate=l===195&&Math.hypot(x+9095,y-4993)<35?[2,195,-9067,4919]:
+     l===141&&Math.hypot(x+4676,y+97)<35?[2,140,-4625,-121]:null;
+    if(gate&&seeds.length<4&&!seeds.some(v=>v[1]===gate[1]&&Math.hypot(v[2]-gate[2],v[3]-gate[3])<20))seeds.push(gate)
+   }
+   let p=seeds.length?spin.terrain926(pic,w,h,c,null,{project30:seeds}):spin.local926(pic,w,h,c);
+   if(!p&&observed31&&seeds.length){
+    p=spin.terrain926(pic,w,h,observed31,null,{project30:seeds});
+    if(p)c=observed31
+   }
+   if(p?.ambiguous31){
+    spin.lost();previous=previousFine=null;postMessage({reason:'floor31',c,ms:performance.now()-t0});return
+   }
+   if(!p&&seeds.length)p=spin.relief31(pic,w,h,c,seeds)||spin.offset31(pic,w,h,c,seeds);
+   if(!p&&seeds[0]?.[0]===2&&!seeds[0][1]&&performance.now()-t0<620)
+    p=spin.terrain926(pic,w,h,c,null,{project30:seeds.slice(0,1),drift31:true});
+   if(p)p.method=p.method==='drift31'||p.method==='relief31'?p.method:seeds.length?'approach30':'terrain926';
+   else p=spin.edges30(pic,w,h,c)||spin.contour929(pic,w,h,c);
+   // Under strong flashes the circle fit may shrink by a few pixels.
+   // Re-test the standard HUD only if its arrow is still centred.
+   if(!p&&!aim&&w===508&&h===443&&Math.abs(c.x-168)<5&&Math.abs(c.y-124)<5&&Math.abs(c.r-106)>3&&Math.abs(c.r-106)<11){
+    const alt={x:168,y:124,r:106};
+    p=spin.contour929(pic,w,h,alt);
+    if(p)c=alt
+   }
+   if(p){
+    anchor={...c,w,h};failures=round=retries=0;previousFine=previous=null;
+    const t={c,reason:'',x:p.x,y:p.y,s:p.s,angle:(p.a+2*Math.PI)%(2*Math.PI),map_id:p.z.map,layer_id:p.z.layer,confidence:p.confidence,method:p.method,ms:performance.now()-t0};
+    if(!aim)hud={...c,w,h,at:performance.now()};
+    spin.remember(t,p.z,pic,w,h);postMessage(t);return
+   }
+`],
+[78420858,78420926,`   const p=spin.local926(pic,w,h,c)||spin.terrain926(pic,w,h,c,null,d.seed90)||!d.seed90&&spin.shape928(pic,w,h,c)||spin.rimSearch86(pic,w,h,c)||spin.recover107(pic,w,h,c);
+`],
+[78422373,78422536,`   if(p&&p.method!=='shape928'&&p.method!=='terrace927'&&p.method!=='terrain926'&&p.method!=='color107'&&p.method!=='relief107'&&p.method!=='terrain89'&&p.method!=='moon88'&&p.method!=='pair'&&p.method!=='rim86'&&!p.z.layer&&p.z.dx>1){
+`],
+[78455110,78455141,`ways.push(a);if(p.overview928)ways.push([p.map,0,p.x,p.y,p.area,a[5]])}else hints.push(a)`],
+[78462386,78462440,`   // Off-centre arrows are common when the warp description is open.
+   // Require the selection ring outside the old centre search window.
+   if(cx<76||cy<76||cx>w-76||cy>h-76)continue;
+   let ring=0;
+   for(let radius=13;radius<=34;radius+=2){
+    let bright=0;
+    for(let k=0;k<24;k++){
+     const angle=k*Math.PI/12;
+     const i=4*(Math.round(cx+radius*Math.cos(angle))+w*Math.round(cy+radius*Math.sin(angle)));
+     if(Math.min(a[i],a[i+1],a[i+2])>207&&Math.abs(a[i]-a[i+2])<40)bright++
+    }
+    ring=Math.max(ring,bright)
+   }
+   if(ring>=10||Math.hypot(cx-w/2,cy-h/2)<192)out.push({cx,cy,ring})
+`],
+[78462444,78462444,`  const marked=out.filter(v=>v.ring>=10);
+  if(marked.length===1)return marked[0];
+`],
+[78473450,78473485,`function clearTracking(full=false){
+ travel30.reset();Terrain.paths30.breakLine();`],
+[78475903,78475967,` // Late results cannot record anything. Keep only an untrusted search
+ // hint from the old frame, and require the usual fresh confirmation streak.
+ if(advanced()&&performance.now()-measured>1150&&!discardFrame){
+  if(atlasMode){travel30.lost();travel30.delayed(t,performance.now()-measured);Terrain.paths30.breakLine()}`],
+[78476732,78476814,`  if(atlasMode&&(t.reason==='boundary87'||t.reason==='obscured30'||t.reason==='blank'||t.reason==='arrow'))`],
+[78476848,78476889,`  if(atlasMode){
+   if(t.reason==='floor31'){
+    prior=lock=null;fixStreak=0;rewards?.lost();travel30.lost();Terrain.paths30.breakLine();holdPosition();
+    signal('階層を照合中 ・ 直前の位置を保持しています');scheduleSample(120);return
+   }
+   if(t.reason==='obscured30')travel30.obscured(t.preview30);
+   travel30.lost();Terrain.paths30.breakLine();
+  }
+  miss++;
+  if(advanced()&&playerPosition`],
+[78480563,78480626,`  if(!playerPosition.verifying&&atlasMode)travel30.remember(playerPosition);
+  if(!playerPosition.verifying){correction90.clear();recentFix=`],
+[78483792,78483915,`function feedLabel(t){
+ if(flow===t&&$('feedState').textContent)return;
+ flow=t;$('feedState').textContent=t+' ・ v0.9.31'`],
+[78484805,78484827,`  travel30.menu(source,now);Terrain.paths30.breakLine();correction90.menu();`],
+[78486114,78486452,`  worker.postMessage({pic,w,h,aim,pad,fresh:awaitFresh,project30:atlasMode&&(!available||awaitFresh)?travel30.seeds(now):null,seed90:atlasMode?correction90.seed():null,goals80:atlasMode?worldUI.goals80():[],targetId:atlasMode?worldUI.config().target:mora.selected()?.id||0,destination:atlasMode&&worldUI.selected()?((p)=>[p.key,p.map,p.level,p.x,p.y])(worldUI.selected()):null},[pic.buffer]);awaitFresh=false
+`],
+[78490972,78491025,`   if(allow(37,0))for(const p of HistoryPlus.points)if(p.overview928)ways.push([37,0,p.x,p.y,p.area,false]);
+   const hints=HistoryPlus.points.filter(p=>p.kind!==`],
+[78497112,78497247,` document.title='テイワットナビゲーション 0.9.31 β ｜ 全域マップ';worldUI.sync();worldUI.size();spot=null;layout();
+`],
+[78498937,78499090,`  el('device81').textContent='v0.9.31 β　・　'+(app.standalone()?'アプリで起動中':installed?'追加しました':'ブラウザで使用中');
+`]
+  ];
+  const edits=lite101?mobileEdits:deltas926;
+  for(const [full,mobile,length,source] of motionEdits){
+   const start=lite101?mobile:full;
+   edits.push([start,start+length,source])
+  }
+  edits.sort((a,b)=>a[0]-b[0]);
+  let from926=0;
+  const source926=[];
+  for(const [start,end,source] of edits){
+   source926.push(bundle.slice(from926,start),source);from926=end
+  }
+  source926.push(bundle.slice(from926));
+  const original32=new Blob(source926,{type:'text/javascript'});
+  let updated926=original32;
+  if(!lite101){
+   // Offsets below refer to the assembled desktop version including Airu.
+   const changes32=[[169748,169764,"t-lastSample<410"],[177558,177572,"t-sampleAt<340"],[45856310,45856340,"// A screen-share frame may be backed by a full-size YUV surface. Bound\n// its conversion to the requested pixels on browsers supporting WebCodecs.\n// Use even edges for chroma planes and preserve fractional crop coordinates.\nfunction crop32(g,src,x,y,w,h,a,b,W,H){\n if(typeof VideoFrame!=='undefined'&&src instanceof VideoFrame&&src.visibleRect&&src.displayWidth===src.visibleRect.width&&src.displayHeight===src.visibleRect.height&&!src.rotation&&!src.flip){\n  const r=src.visibleRect,u=Math.floor(x/2)*2,v=Math.floor(y/2)*2;\n  const width=Math.ceil((x+w)/2)*2-u,height=Math.ceil((y+h)/2)*2-v;\n  if(u>=0&&v>=0&&u+width<=r.width&&v+height<=r.height){\n   let cut;\n   try{\n    cut=new VideoFrame(src,{visibleRect:{x:r.x+u,y:r.y+v,width,height},displayWidth:width,displayHeight:height});\n    g.drawImage(cut,x-u,y-v,w,h,a,b,W,H);return\n   }catch{}finally{cut?.close()}\n  }\n }\n g.drawImage(src,x,y,w,h,a,b,W,H)\n}\nfunction drawHud82(ctx,src,f){"],[45856499,45856529,"crop32(ctx,src,f.x,f.y,f.sw"],[45856649,45856681,"crop32(g,src,f.x,f.y+f.h*.285"],[45856751,45856784,"crop32(g,src,f.x,f.y+f.h-386*u"],[45864622,45864656,"crop32(g,source,f.x+f.w-96*unit"],[45865517,45865533,"probeAt=now+208;"],[46167749,46167755,"0.9.33"],[46473803,46473824," // Keep only a shallow margin of terrain at display resolution. Never\n // cache route overlays, status marks, hit testing or player coordinates.\n let bg32=null;\n function terrainReady32(){if(bg32)bg32.key='';schedule()}\n function background32(){\n  const d=ctx.getTransform().a;\n  const expand=Math.min(104,Math.ceil(.13*Math.min(w,h)));\n  const pad=Math.floor(expand*d),W=c.width+2*pad,H=c.height+2*pad;\n  if($('track')?.getAttribute('aria-pressed')!=='true'||W*H>5400000||W>8192||H>8192||!d){\n   bg32=null;return terrainPaint32(ctx,w,h,pt)\n  }\n  if(!bg32)bg32={canvas:document.createElement('canvas')};\n  const v=bg32,s=v.canvas,key=[map,layer,z,w,h,d,quality70.value,mixed].join('/');\n  let u=Math.round((v.x-x)*z*d)-pad,r=Math.round((v.y-y)*z*d)-pad;\n  if(v.key!==key||u>0||r>0||u<-2*pad||r<-2*pad){\n   v.x=x;v.y=y;v.key=key;u=r=-pad;\n   if(s.width!==W||s.height!==H){s.width=W;s.height=H}\n   const g=s.getContext('2d');g.setTransform(d,0,0,d,0,0);\n   const a=w+2*pad/d,b=h+2*pad/d;\n   v.loading=terrainPaint32(g,a,b,p=>[(p.x-x)*z+a/2,(p.y-y)*z+b/2])\n  }\n  ctx.save();ctx.resetTransform();ctx.clearRect(0,0,c.width,c.height);\n  ctx.drawImage(s,u,r);ctx.restore();return v.loading\n }\n function terrainPaint32(ctx,w,h,pt){let loading=false;\n  ctx.clearRect(0,0,w,h);\n  for(const l of layer>0?[0,layer]:[0]){\n   const im=load(l),r=maps[map].layers[l];if(!im.naturalWidth){loading=true;continue}\n   ctx.globalAlpha=!l&&layer>0?.25:1;\n   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality=z>1?'medium':'high';\n   ctx.drawImage(im,...pt(r),r.w*z,r.h*z);\n   if(!l){\n    detailHD(ctx,w,h,pt);\n    if(map===2&&quality70.value!=='eco'&&z>=(quality70.value==='hd'?.45:.72)){\n     if(!mixed&&T.naturalWidth)ctx.drawImage(T,...pt({x:D.origin_xy[0],y:D.origin_xy[1]}),D.base_size[0]*z,D.base_size[1]*z);\n     for(const [k,src] of Object.entries(closeHD)){\n      const [i,j]=k.split('/').map(Number),[a,b]=pt({x:i*256-24207,y:j*256-16411});\n      if(a>w||b>h||a+256*z<0||b+256*z<0)continue;\n      let im=tileCache.get(k);if(!im){im=new Image();im.onload=terrainReady32;im.src='data:image/webp;base64,'+src;tileCache.set(k,im)}\n      if(im.naturalWidth)ctx.drawImage(im,Math.round(a),Math.round(b),Math.round(a+256*z)-Math.round(a),Math.round(b+256*z)-Math.round(b))\n     }\n    }\n   }\n  }\n  return loading\n }\n function detailHD(ctx,w,h,pt){"],[46474312,46474388,"    im=new Image();im.onload=terrainReady32;im.src='data:image/webp;base64,'+src;\n"],[46480509,46480856," function load(l){\n  const key=map+'/'+l;\n  let im=cache.get(key);if(im)return im;\n  im=new Image();im.onload=terrainReady32;im.onerror=()=>{$('axNotice').textContent='地図の読み込みに失敗しました'};\n  im.src='data:image/webp;base64,'+textures[key];cache.set(key,im);\n  if(cache.size>4)cache.delete(cache.keys().next().value);return im\n }\n"],[46525343,46526354,"  loading=background32();\n"],[69937117,69937144,"frameRate:{ideal:speed70.value==='fast'?24:speed70.value==='eco'?10:(navigator.hardwareConcurrency||4)<=4?12:16,max:30}"],[69937435,69937491,"   displayType=track.getSettings?.().displaySurface||'';\n   idleVideo33=false;capVideo33(track);"],[78279277,78279277," function make32(compact,postMessage){\n const small32=(navigator.hardwareConcurrency||4)<=4||(navigator.deviceMemory||4)<=4;\n let slice32=performance.now();\n async function breathe32(){\n  if(compact)return;\n  if(assets32?.config.cancel32)throw Error('cancel32');\n  const elapsed=performance.now()-slice32;\n  if(elapsed<32)return;\n  const duty=mode?.pace32==='fast'?.2:mode?.pace32==='eco'?1.65:small32?1.25:.88;\n  await new Promise(r=>setTimeout(r,Math.ceil(Math.min(130,elapsed)*duty)));\n  slice32=performance.now()\n }\n"],[78297989,78297989,"    if(!compact)await breathe32();\n"],[78300388,78300388,"  const shadows32=new Map();\n"],[78300432,78300432,"    if(!compact)await breathe32();\n"],[78300769,78300820,"    const shadow={...z,data};shadows32.set(z,shadow);add(shadow,x,y,[52,60,72,88,103],19,.066)\n"],[78301371,78301397,"  const shaded=new Map(shadows32);\n"],[78305997,78306025," async function setupIndex(refs){\n"],[78309962,78310011,"    z.data=put(z.data);\n    if(!compact)await breathe32();z.addr=z.data.byteOffset;\n"],[78310163,78310163,"    if(!compact)await breathe32();\n"],[78324119,78324161," async function init(list,points,extras,hints){\n"],[78324471,78324471,"    if(!compact)await breathe32();\n"],[78325481,78325651,"  if(!compact){\n   if(mode.hints)postMessage({hint:'基本図・階層 '+atlas.length+' 枚の索引を作成中…'});\n   floors89=rebuild89();await breathe32();await setupIndex([...atlas,...stacked,...floors89])\n  }else plates929.clear();\n"],[78336472,78336533,"  for(const p of pool){\n   p.q=score(v,p.z,p.x,p.y,p.s,p.a,1250);\n   if(v.sky33)p.q=v.sky33(p)\n  }\n"],[78336722,78336827,"  for(let i=0;i<8;i++){\n   const X=x+.14*s*Math.cos(i*tau/8),Y=y+.14*s*Math.sin(i*tau/8),Q=score(v,z,X,Y,s,a,610);\n   side.push(v.sky33?v.sky33({x:X,y:Y,s,a,q:Q}):Q)\n  }\n"],[78468647,78468918," // First compare compact rings around every eligible surface warp. Only\n // a distinct cross-map winner can request a fresh full-resolution fit.\n async function anchors33(v,alive){\n  const root=assets32,rows=[];\n  const cv=new OffscreenCanvas(1,1),g=cv.getContext('2d',{willReadFrequently:true});\n  try{\n   for(const [key,src] of Object.entries(root.images)){\n    const [m,l]=key.split('/').map(Number);\n    if(l||!validMap(m,l)||!alive())continue;\n    const points=root.ways.filter(t=>t[0]===m&&!t[1]);\n    if(!points.length)continue;\n    let z=refs.find(a=>a.key===key);\n    if(!z){\n     const r=root.maps[m].layers[0],unit=m===2?6:m===40?5:3;\n     const W=Math.ceil(r.w/unit),H=Math.ceil(r.h/unit);\n     if(W*H>3600000)continue;\n     const bytes=atob(src),arr=new Uint8Array(bytes.length);\n     for(let i=0;i<bytes.length;i++)arr[i]=bytes.charCodeAt(i);\n     const im=await createImageBitmap(new Blob([arr],{type:'image/webp'}),{resizeWidth:W,resizeHeight:H,resizeQuality:'low'});\n     try{cv.width=W;cv.height=H;g.drawImage(im,0,0)}finally{im.close()}\n     z={map:m,layer:0,r,W,H,dx:r.w/W,dy:r.h/H,data:g.getImageData(0,0,W,H).data}\n     cv.width=cv.height=1\n    }\n    const p=pool(v);\n    const scales=m===40?[103,52,85,178]:m===34||m===37?[85,60,178]:[178,89,60];\n    let ts=performance.now();\n    for(const [,l,x,y] of points){\n     for(const s of scales)p.scan(z,s,x,y,Math.min(45,s*.44),'arrival');\n     if(performance.now()-ts>=12){\n      await new Promise(r=>setTimeout(r,12));\n      if(!alive())return;ts=performance.now()\n     }\n    }\n    const batch=[];\n    for(const pnt of p.queue){\n     let best=.18,angle;\n     for(const a of [pnt.a,pnt.a-.122,pnt.a+.122]){\n      const q=score(v,z,pnt.x,pnt.y,pnt.s,a,82);\n      if(q>best){best=q;angle=a}\n     }\n     if(angle!=null)batch.push({...pnt,q:best,a:angle})\n    }\n    const t=polish(v,batch.sort(rank).slice(0,26),false);\n    if(t)rows.push({map:m,layer:0,x:t.x,y:t.y,s:t.s,a:t.a,q:t.q});\n    await new Promise(r=>setTimeout(r,12));\n    if(!alive())return\n   }\n  }finally{cv.width=cv.height=1}\n  const [p,q]=rows.sort(rank);\n  if(p&&p.q>.59&&p.q-(q?.q??-1)>.09)return p\n }\n // One reusable WASM arena. No decoded image or index is kept by the shortlist.\n function start33(){\n  if(fast)return;\n   const bin=Uint8Array.from(atob('AGFzbQEAAAABLANgCX9/f39/f39/fwF/YAt/f39/f39/f39/fwBgDH9/f39/fX19fX19fwF9AwQDAAECBQMBABAGCQF/AUGAgMAACwcjBAZtZW1vcnkCAAhpbmRleG1hcAAABXF1ZXJ5AAEDZml0AAIK9BIDlQQBEX8jgICAgABBwAFrIgkkgICAgABBACEKAkAgAiAEayILIARMDQAgASAEayEMQQAhCiAEIQ0CQANAAkAgDCAETA0AIA0gAWwhDiAEIQ8DQAJAIAAgDyAOaiICQQJ0aiIQQQNqLQAAQdoASQ0AAkAgCEUNACAIIAJqLQAARQ0BC0GACCERQQAhEkEAIRNBACEUQQAhFUEAIRYDQCAJIBJqIBAgBSASaigCAGoiAi0AASIXQQF0IAItAAAiGGogAi0AAiIZaiICNgIAIAIgESACIBFIGyERIAIgEyACIBNKGyETIBYgGWohFiAVIBdqIRUgFCAYaiEUIBJBBGoiEkHAAUcNAAsgEyARayIZQStIDQBBACECIAkhEkEAIRFBACETA0BBASACdCIXQQAgEigCACASQcAAaigCACIYShsgE3IhEyAXQQAgGCACQRBxIAJBA2pBD3FyQQJ0IAlqQcAAaigCAEobIBFyIREgEkEEaiESIAJBAWoiAkEgRw0ACyAKIAdODQQgBiAKQQR0aiICIBlBAnY6AA8gAiAWQRhqQTBuOgAOIAIgFUEYakEwbjoADSACIBRBGGpBMG46AAwgAiANOwEKIAIgDzsBCCACIBE2AgQgAiATNgIAIApBAWohCgsgDyADaiIPIAxIDQALCyANIANqIg0gC0gNAAwCCwtBfyEKCyAJQcABaiSAgICAACAKC7AGCAR/AX0CfwF9An8CfQJ/AX0CQCABQQFIDQBBACELA0ACQCAAIAtBBHRqIgwtAAwiDSAEayIOsiIPiyAMLQANIhAgBWsiEbIiEouSIAwtAA4iEyAGayIUsiIVi5IiFkEgIBFBAXQgDmogFGoiF0EEbSIYQWAgGEFgShsgF0GDAUobIheyi0P2KFw/lCAUIBdrsosgDiAXa7KLIBEgF2uyi5KSkiIZIBYgGV0bIhYgDyANs0OamRk+lJNDAABAQJKLIBIgELNDmpkZPpSTQwAAgECSi5IgFSATs0OamRk+lJNDAADAQJKLkkMAAEBAkiIPIBYgD10bIg9DAADKQl4NACAMLwEKIRMgDC8BCCEYIAwoAgQhDSAMKAIAIRBB0AAhDkEAIRcgAyEMQQAhEQJAA0AgDEGAAWooAgAgDXMgDEHAAWooAgBxaSAMKAIAIBBzIAxBwABqKAIAcWlqIhQgDiAUIA5IIhQbIQ4gFyARIBQbIREgCg0BIAxBBGohDCAXQQ9JIRQgF0EBaiEXIBQNAAsLIA9DcT0KPpQgDrKSIQ8CQAJAIAgoAgAiDCAJSA0AIA8gByoCAF1FDQJBACEXIAxBAkgNAUEAIRRBASEOQQAhDQNAAkACQCAUQQJqIhQgDEgNACAOIRcMAQsgDiEXIAcgFEEUbGoqAgAgByAOQRRsaioCAF5FDQAgFCEXCwJAIAcgF0EUbGoiDioCACAPX0UNACANIRcMAwsgByANQRRsaiIUIA4pAgA3AgAgFEEQaiAOQRBqKAIANgIAIBRBCGogDkEIaikCADcCACAXIQ0gF0EBdCIUQQFyIg4gDEgNAAwCCwsgCCAMQQFqNgIAAkAgDEEBTg0AIAwhFwwBCwJAA0AgByAMQX9qIhRBAXYiF0EUbGoiDioCACAPYA0BIAcgDEEUbGoiDCAOKQIANwIAIAxBEGogDkEQaigCADYCACAMQQhqIA5BCGopAgA3AgAgFyEMIBRBAkkNAgwACwsgDCEXCyAHIBdBFGxqIgwgETYCECAMIBM2AgwgDCAYNgIIIAwgAjYCBCAMIA84AgALIAtBAWoiCyABRw0ACwsLqAgHDX0BfwN9AX8BfQJ/Cn0CQAJAIAFBAU4NAEMAAAAAIQxDAAAAACENQwAAAAAhDkMAAAAAIQ9DAAAAACEQQwAAAAAhEUMAAAAAIRJDAAAAACETQwAAAAAhFEMAAAAAIRVDAAAAACEWQwAAAAAhF0MAAAAAIRgMAQsgAUEFbCEZIASyIRogA7IhGyAIjCEcQQAhHUMAAAAAIRhDAAAAACEXQwAAAAAhFkMAAAAAIRVDAAAAACEUQwAAAAAhE0MAAAAAIRJDAAAAACERQwAAAAAhEEMAAAAAIQ9DAAAAACEOQwAAAAAhDUEAIQQDQAJAIBwgAEEEaioCACIMlCAHIAAqAgAiHpQgBZKSIgggG2ANACAIQwAAAABdDQAgCiAMlCAJIB6UIAaSkiIMQwAAAABdDQAgDCAaYA0AAkACQCAMi0MAAABPXUUNACAMqCEfDAELQYCAgIB4IR8LIB8gA2whHwJAAkAgCItDAAAAT11FDQAgCKghIAwBC0GAgICAeCEgCyACIB8gIGpBAnRqIh8tAANB2gBJDQAgHy0AAbMiCCAIkiAfLQAAsyIhkiAfLQACsyIikiIMIAyUQ7geBT5DZmbmPkMAAIA/IABBCGoqAgAiIyAhkyIkiyAAQQxqKgIAIh4gCJMiJYuSIABBEGoqAgAiJiAikyIni5IiKEMAACjCQwAAKEIgHiAekiAjkiAmkiIeIAyTQwAAgD6UIgggCEMAAChCXhsiCCAIQwAAKMJdGyIIi0N7FG4/lCAnIAiTiyAkIAiTiyAlIAiTi5KSkiIIICggCF0bIiRDAAC8Ql4bICRDAAARQ14bIgiUISUgHiAMlCAIlCEnIB4gHpQgCJQhKCAMIAiUISkgHiAIlCEqAkAgC0UNACAjICaTIgwgISAikyIelCAIlCAOkiEOIB4gCJQgEJIhECAMIAiUIBGSIREgHiAelCAIlCANkiENIAwgDJQgCJQgD5IhDwsgEiAIkiESICUgFpIhFiAnIBeSIRcgKCAYkiEYICkgFJIhFCAqIBWSIRUgHUEBaiEdIBMgJEMAAAdDICRDAAAHQ10bkiETCyAAQRRqIQAgBEEFaiIEIBlIDQALIB2yQwCAgUOUIQwLQwAAAMAhCAJAIBIgAbIiHkNI4fo+lF0NACAYIBUgFZQgEpWTIgUgEkMAALRClCIHXQ0AIBYgFCAUlCASlZMiGyAHXQ0AIBcgFCAVlCASlZMgGyAFlJGVIQgCQCALRQ0AIA8gESARlCASlZMiBSASQwAA8EKUIgdeRQ0AIA0gECAQlCASlZMiGyAHXkUNACAIIAhDCtejPpQgDiAQIBGUIBKVkyAFIBuUkZVDexQuP5SSQ+xROL2SIgcgCCAHXhshCAtDAACAPyASIB6Vk0NI4fq+lCAIIBMgDJWTkiEICyAICw=='),c=>c.charCodeAt(0));\n   fast=new WebAssembly.Instance(new WebAssembly.Module(bin)).exports;\n\n  fast.memory.grow((12582912-fast.memory.buffer.byteLength)/65536)\n }\n function block33(v,z,top){\n  if(!fast){\n   const p=pool(v);\n   for(const s of z.map===40?[103,52,85,60,178]:[178,89,60])p.scan(z,s,0,0,0,'index');\n   const hit=p.finish();\n   if(hit)insert33(hit,z,top);\n   return\n  }\n  const buf=fast.memory.buffer,at=4194304;\n  const flags=new Int32Array(buf,tableAddr,64),count=new Int32Array(buf,tableAddr+256,1);\n  const shapes=z.sky?[178,89]:z.map===40?[103,56,85,178]:z.map===37||z.map===34?[85,56,178]:[178,89,60];\n  for(const s of shapes){\n   const edge=Math.ceil(.65*s/Math.min(z.dx,z.dy));\n   if(Math.min(z.W,z.H)<=2*edge)continue;\n\n   const step=Math.max(2,Math.round(s*(z.layer?.15:z.map!==2&&s>=85?.102:s>100?.144:s>70?.183:.205)/z.dx));\n   for(let i=0;i<48;i++){\n    const r=[.285,.467,.646][i>>4]*s;\n    flags[i]=4*(Math.round(r*Math.cos(i*turn)/z.dx)+z.W*Math.round(r*Math.sin(i*turn)/z.dy))\n   }\n   const n=fast.indexmap(z.addr,z.W,z.H,step,edge,tableAddr,at,(buf.byteLength-at)/16,z.mask?.byteOffset||0);\n   if(n<0)throw Error('tile capacity');\n   if(!n)continue;\n   flags.set(v.sig);flags.set(v.mask,16);flags.set(v.sig2,32);flags.set(v.mask2,48);\n   const seeds=[];\n   for(let north=0;north<2;north++){\n    count[0]=0;\n    fast.query(at,n,0,tableAddr,v.R,v.G,v.B,topAddr,tableAddr+256,north?10:40,north);\n    const spots=new Int32Array(buf,topAddr,5*count[0]);\n    for(let i=0;i<spots.length;i+=5){\n     const x=z.r.x+(spots[i+2]+.5)*z.dx,y=z.r.y+(spots[i+3]+.5)*z.dy;\n     let a=spots[i+4]*turn,best=-2,angle;\n     for(let j=-1+north;j<=1-north;j++){\n      const t=a+j*.122,q=score(v,z,x,y,s,t,84);\n      if(q>best){best=q;angle=t}\n     }\n     if(best>.28)seeds.push({z,x,y,s,a:angle,q:best,method:'index'})\n    }\n   }\n   if(!seeds.length)continue;\n   const ranked=seeds.sort(rank).slice(0,6);\n   for(const p of ranked)p.q=score(v,z,p.x,p.y,p.s,p.a,244);\n   const best=ranked.sort(rank)[0];\n   if(best.q<.365||best.q<top.q-.24)continue;\n   // Only carry numerical candidates into the final pass. Dense fitting\n   // hundreds of lookalikes is expensive even on very small layers.\n   if(best.q<top.floor)continue;\n   top.peaks.push(best.q);\n   if(top.peaks.length>16){top.peaks.sort((a,b)=>b-a);top.peaks.length=16;top.floor=top.peaks[15]}\n   const hit=polish(v,ranked,false);\n   if(!hit)continue;\n   insert33(hit,z,top)\n  }\n }\n function insert33(hit,z,top){\n   const {x,y,a,q,s}=hit;\n   // Neighbouring overlapping windows can describe a single alignment.\n   const same=p=>p.map===z.map&&p.layer===z.layer&&Math.hypot(p.x-x,p.y-y)<.19*s;\n   const twin=top.list.find(same);\n   if(twin&&twin.q>=q)return;\n   top.list=top.list.filter(p=>!same(p));\n   top.list.push({map:z.map,layer:z.layer,x,y,s:hit.s,a,q});\n   top.list.sort(rank);top.list.length=Math.min(top.list.length,12);top.q=top.list[0].q\n }\n async function sweep33(v,job,alive){\n  if(!job.exhaustive){\n   let warp;\n   try{warp=await anchors33(v,alive)}catch{}\n   if(!alive())return;\n   if(warp)return {...warp,warp:true}\n  }\n  try{start33()}catch{fast=null}\n  const root=assets32,cv=new OffscreenCanvas(512,512),g=cv.getContext('2d',{willReadFrequently:true});\n  const top={q:0,list:[],floor:0,peaks:[]},buf=fast?.memory.buffer||new ArrayBuffer(4194304),addr=2097152;\n  const now=()=>performance.now();\n  let start=now();\n  // Work in short bursts to leave room for foreground matching and the game.\n  const yield33=async()=>{\n   const used=now()-start;\n   await new Promise(r=>setTimeout(r,Math.min(90,Math.max(6,used*job.duty))));\n   start=now()\n  };\n  const maps=Object.keys(root.images).map(key=>[key,...key.split('/').map(Number)]);\n  maps.sort((a,b)=>Number(!!a[2])-Number(!!b[2])||Number(b[1]===mode.map)-Number(a[1]===mode.map));\n  const work=maps.concat((root.zones||[]).map(([m,l,x,y,id,src])=>[null,m,l,{x,y,w:416,h:416},src]));\n  if(validMap(2,0)&&(root.resort||mode.resort32))work.push([null,2,0,{x:-16271,y:229,w:2304,h:2816}]);\n  try{\n   for(const [key,map,layer,box,src] of work){\n    if(!alive())return;\n    if(!validMap(map,layer))continue;\n    let im;\n    try{\n     const r=box||root.maps[map].layers[layer];\n     const ref=key&&refs.find(t=>t.key===key);\n     const unit=box?3.5:layer?3.6:map===2?4:4.5;\n     const width=ref?.W||Math.ceil(r.w/unit),height=ref?.H||Math.ceil(r.h/unit);\n     if(Math.min(width,height)<10)continue;\n     const dx=r.w/width,dy=r.h/height;\n     if(!ref){\n      if(!key&&!src){\n       const raw=root.resort||await resort33();\n       if(!raw||!alive())continue;\n       im=await createImageBitmap(new ImageData(raw,2304,2816),{resizeWidth:width,resizeHeight:height})\n      }else{\n       const source=src||root.images[key],bytes=atob(source),arr=new Uint8Array(bytes.length);\n       for(let i=0;i<bytes.length;i++)arr[i]=bytes.charCodeAt(i);\n       im=await createImageBitmap(new Blob([arr],{type:'image/webp'}),{resizeWidth:width,resizeHeight:height,resizeQuality:'low'})\n      }\n     }\n     // Each pixel is at least one sampling radius from an interior tile seam.\n     const pad=layer?Math.ceil(150/Math.min(dx,dy)):0;\n     const step=Math.max(90,512-2*Math.ceil(178/Math.min(dx,dy)));\n     for(let y=-pad;y<height+pad;y+=step){\n      for(let x=-pad;x<width+pad;x+=step){\n       if(now()-start>=10)await yield33();\n       if(!alive())return;\n       const W=Math.min(512,width+pad-x),H=Math.min(512,height+pad-y);\n       const data=new Uint8ClampedArray(buf,addr,W*H*4);\n       const z={map,layer,r:{x:r.x+x*dx,y:r.y+y*dy},dx,dy,W,H,data,addr};\n       if(ref&&!pad){\n        for(let j=0;j<H;j++){\n         const p=4*((y+j)*width+x);\n         data.set(ref.data.subarray(p,p+4*W),j*4*W)\n        }\n       }else{\n        if(ref){\n         data.fill(0);\n         const a=Math.max(0,x),b=Math.min(width,x+W);\n         for(let j=Math.max(0,y);j<Math.min(y+H,height)&&a<b;j++){\n          data.set(ref.data.subarray(4*(j*width+a),4*(j*width+b)),4*((j-y)*W+a-x))\n         }\n        }else{\n         g.clearRect(0,0,W,H);g.drawImage(im,-x,-y);\n         data.set(g.getImageData(0,0,W,H).data)\n        }\n       }\n       if(pad){\n        const mask=z.mask=new Uint8Array(buf,3145728,W*H);\n        for(let i=0;i<mask.length;i++){\n         const j=i*4;mask[i]=data[j+3]>114?1:0;\n         if(!mask[i]){data[j]=data[j+1]=data[j+2]=24;data[j+3]=255}\n        }\n       }\n       block33(v,z,top);\n       if(map===36&&!layer&&!box){\n        data.set(variant36(z).data);z.sky=true;block33(v,z,top)\n       }\n       if(x+W>=width+pad)break\n      }\n      if(y+512>=height+pad)break\n     }\n    }catch(e){job.skipped++}finally{im?.close()}\n    if(now()-start>=10)await yield33()\n   }\n   const [p,other]=top.list;\n   if(p&&p.q>=.54&&p.q-(other?.q??-1)>(p.q>.66?.065:.085))return p\n  }finally{uploaded=null;cv.width=cv.height=1}\n }\n // Re-match the proposal with current pixels on the full regional reference.\n function verify33(p,pic,w,h,c){\n  const v=query(pic,w,h,c);\n  if(!v)return;\n  const seeds=[];\n  for(const z of [...atlas,...stacked]){\n   if(z.map!==p.map||z.layer!==p.layer)continue;\n   for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)for(const da of [0,.18,-.18]){\n    const x=p.x+i*.082*p.s,y=p.y+j*.082*p.s,a=p.a+da;\n    const q=score(v,z,x,y,p.s,a,150);\n    if(q>.22)seeds.push({z,x,y,s:p.s,a,q,method:'index'})\n   }\n  }\n  const hit=polish(v,seeds.sort(rank).slice(0,14),false);\n  if(hit?.confidence>=.76&&hit.q>=.59)return hit\n }\n // In the Sacred Mountain the sky behind pale stone changes hue with\n // gameplay. Use both the outline and the marks inside the stone. A sky\n // colour by itself is never a position, a floor, or a waypoint hit.\n let skyLayer33;\n async function sky33(pic,w,h,c){\n  if(!validMap(36,223)||!assets32.images['36/223']||c.r<50)return;\n  const red=(r,g,b)=>r>g+27&&b>g-4&&g<116&&b<145;\n  const stone=(r,g,b)=>g>98&&r>g-15&&r>b-12&&r<g+34&&r<226;\n  let sky=0,land=0;\n  for(let i=0;i<256;i++){\n   const a=i*2.39996323,r=c.r*Math.sqrt(.05+.7*(i*.754877666%1));\n   const j=4*(Math.floor(c.x+r*Math.cos(a))+w*Math.floor(c.y+r*Math.sin(a)));\n   if(red(pic[j],pic[j+1],pic[j+2]))sky++;\n   if(stone(pic[j],pic[j+1],pic[j+2]))land++\n  }\n  if(sky<62||land<32)return;\n  if(!skyLayer33){\n   const r=assets32.maps[36].layers[223],W=Math.ceil(r.w/2),H=Math.ceil(r.h/2);\n   const src=Uint8Array.from(atob(assets32.images['36/223']),a=>a.charCodeAt(0));\n   const im=await createImageBitmap(new Blob([src],{type:'image/webp'}));\n   const cv=new OffscreenCanvas(W,H),g=cv.getContext('2d',{willReadFrequently:true});\n   try{g.drawImage(im,0,0,W,H)}finally{im.close()}\n   const data=g.getImageData(0,0,W,H).data;cv.width=cv.height=1;\n   for(let j=0;j<data.length;j+=4){\n    if(data[j+2]>data[j]+26||data[j+3]<100){data[j]=50;data[j+1]=79;data[j+2]=118}\n    data[j+3]=255\n   }\n   skyLayer33={map:36,layer:223,W,H,r,dx:r.w/W,dy:r.h/H,data}\n  }\n  const z=skyLayer33,norm=pic.slice();\n  for(let y=Math.max(0,Math.floor(c.y-c.r));y<Math.min(h,c.y+c.r);y++)\n   for(let x=Math.max(0,Math.floor(c.x-c.r));x<Math.min(w,c.x+c.r);x++){\n    const i=4*(x+w*y);\n    if(red(pic[i],pic[i+1],pic[i+2])){norm[i]=50;norm[i+1]=79;norm[i+2]=118}\n   }\n  const v=query(norm,w,h,c);if(!v||v.featurePoor)return;\n  // Rank ambiguous centres against an independent outer band. Skylight\n  // effects are ignored. Require both stone and negative space.\n  const rim=[];\n  for(let i=0;i<590;i++){\n   const a=i*2.39996323,r=.706+.151*(i*.754877666%1);\n   const dx=r*Math.cos(a),dy=r*Math.sin(a);\n   const x=Math.floor(c.x+c.r*dx),y=Math.floor(c.y+c.r*dy);\n   if(x<0||y<0||x>=w||y>=h)continue;\n   const k=4*(x+w*y),R=pic[k],G=pic[k+1],B=pic[k+2];\n   if(red(R,G,B)||stone(R,G,B))rim.push([dx,dy,stone(R,G,B)])\n  }\n  if(rim.length<365)return;\n  v.sky33=p=>{\n   const co=Math.cos(p.a)*p.s,si=Math.sin(p.a)*p.s;\n   let seen=0,ref=0,both=0;\n   for(const [u,t,bright] of rim){\n    const x=Math.floor((p.x+u*co-t*si-z.r.x)/z.dx),y=Math.floor((p.y+u*si+t*co-z.r.y)/z.dy);\n    const k=4*(x+y*z.W),d=z.data;\n    const fg=x>=0&&x<z.W&&y>=0&&y<z.H&&d[k+2]<d[k]+25&&d[k+1]>97;\n    if(fg)ref++;if(bright)seen++;if(fg&&bright)both++\n   }\n   const q=2*both/(seen+ref||1);\n   return seen>=36&&seen<rim.length*.89&&q>=.62&&p.q>=.56?.40*p.q+.60*q:-2\n  };\n  let match;\n  if(locked?.z===z&&!seq&&!empty&&performance.now()-locked.at<1700){\n   const {x,y,s,a}=locked,near=[];\n   const q=score(v,z,x,y,s,a,1250),supported=v.sky33({x,y,s,a,q});\n   if(q>.73&&supported>.824){\n    let edge=-2;\n    for(let i=0;i<8;i++)edge=Math.max(edge,score(v,z,x+.105*s*Math.cos(i*tau/8),y+.105*s*Math.sin(i*tau/8),s,a,480));\n    if(q-edge>.063)return {x,y,s,a,z,q,confidence:Math.min(.93,.35+.70*q),method:'terrain926'}\n   }\n   for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){\n    const u=x+i*.075*s,t=y+j*.075*s;\n    near.push({x:u,y:t,s,a,z,q:score(v,z,u,t,s,a,190)})\n   }\n   match=polish(v,near,false)\n  }\n  if(!match){\n   const p=pool(v);\n   for(const s of [89,60,178])p.scan(z,s,0,0,0,'terrain926');\n   match=p.finish()\n  }\n  if(match&&match.q>=.64&&match.confidence>=.79)return {...match,method:'terrain926'}\n }\n return {position33:()=>locked?.z.map===40?[[40,0,locked.x,locked.y]]:null,atSky33:()=>!!skyLayer33&&locked?.z===skyLayer33,sky33,query33:query,sweep33,verify33,resume32:(d,p,w,h,c)=>resume90(d,p,w,h,c,query(p,w,h,c)),offset31,relief31,edges30,contour929,shape928,local926,terrain926,wide90:wide90,seed90(p){seed90=p},pad89,recover107,setGoals80(a){routeHints80=a||[]},search,rimSearch86,init,train,restore,correct,get totalKeys(){return totalKeys},reset,remember,lost,setDetail,\n"],[78470769,78470867,"  if(validMap(2,0)&&(d.config.resort32||d.resort)){\n   const pixels=d.resort||await new Promise(r=>{provide32=r;deliver32({resort32:true})});\n   if(pixels)resort={map:2,layer:0,ox:-16271,oy:229,W:2304,H:2816,data:pixels}\n  }\n"],[78471109,78471109,"    if(!compact)await breathe32();\n"],[78484206,78484206," let keys32=new Set(),recent32=null,expiry32=0;\n // On large regional surfaces, decode high-detail tiles only within\n // reach of the forecast or the most recent verified measurement.\n async function tileDetail33(seeds){\n  const z=refs.find(t=>t.map===40&&!t.layer);\n  if(!z)return;\n  const rows=seeds.filter(p=>p[0]===40);\n  if(!rows.length)return;\n  const {r,W,H,data}=z,span=768,seen=z.ready33??=new Set();\n  for(let i=0;i*span<r.w;i++)for(let j=0;j*span<r.h;j++){\n   const id='40/'+i+'/'+j;\n   if(seen.has(id)||!hd[id])continue;\n   if(!rows.some(([,l,x,y])=>!Number.isFinite(x+y)||\n      Math.abs(x-r.x-(i+.5)*span)<span/2+590&&Math.abs(y-r.y-(j+.5)*span)<span/2+590))continue;\n   const raw=atob(hd[id]),bytes=new Uint8Array(raw.length);\n   for(let k=0;k<bytes.length;k++)bytes[k]=raw.charCodeAt(k);\n   const im=await createImageBitmap(new Blob([bytes],{type:'image/webp'}));\n   const X=i*span*W/r.w,Y=j*span*H/r.h,dx=span*W/r.w,dy=span*H/r.h;\n   const x=Math.floor(X),y=Math.floor(Y),w=Math.min(W,Math.ceil(X+dx))-x,h=Math.min(H,Math.ceil(Y+dy))-y;\n   const cv=new OffscreenCanvas(w,h),g=cv.getContext('2d',{willReadFrequently:true});\n   try{\n    const block=g.createImageData(w,h);\n    for(let v=0;v<h;v++)block.data.set(data.subarray(4*((y+v)*W+x),4*((y+v)*W+x+w)),v*w*4);\n    g.putImageData(block,0,0);g.imageSmoothingQuality='high';\n    g.drawImage(im,X-x,Y-y,dx,dy);\n    const tile=g.getImageData(0,0,w,h).data;\n    for(let v=0;v<h;v++)data.set(tile.subarray(4*v*w,4*(v+1)*w),4*((y+v)*W+x));\n    seen.add(id)\n   }finally{im.close();cv.width=cv.height=1}\n  }\n }\n async function region32(frame){\n  const d=assets32;\n  const seeds=frame.project30?.slice(0,4)||[];\n  if(!seeds.length&&keys32.size&&!frame.expand32){const last=spin.position33();if(last)await tileDetail33(last);return}\n  const required=new Set();\n  const need=(m,l)=>{if(validMap(m,l)&&d.images[m+'/'+l])required.add(m+'/'+l)};\n  if(!seeds.length){\n   need(mode.map,0);if(mode.layer>0)need(mode.map,mode.layer);\n   if(frame.expand32){\n    need(2,0);need(36,0);need(36,223);need(37,0);\n    for(const k of keys32)required.add(k)\n   }\n  }\n  for(const [m,l,x,y]of seeds){\n   need(m,0);need(m,l);\n   // Include all layers whose padded footprint can vote against a\n   // forecast. Also cover the wider post-teleport surface scan.\n   for(const [id,r]of Object.entries(d.maps[m]?.layers||{})){\n    if(+id&&x>=r.x-420&&y>=r.y-420&&x<=r.x+r.w+420&&y<=r.y+r.h+420)need(m,+id)\n   }\n  }\n  if(!required.size||[...required].every(k=>keys32.has(k)))return tileDetail33(seeds);\n  // Keep the active surface searchable when an independent small map\n  // is added. It would otherwise spend the same time in the cold cache.\n  if(frame.wide33&&keys32.has('2/0')&&seeds.length&&seeds.every(([m,l])=>{\n   const r=d.maps[m]?.layers[0];return !l&&r&&r.w*r.h<24000000\n  }))required.add('2/0');\n  const keep=refs.filter(z=>required.has(z.key));\n  if(recent32&&required.has(recent32.key)&&!keys32.has(recent32.key)){\n   keep.push(recent32);clearTimeout(expiry32);recent32=null\n  }\n  const prev=refs.find(z=>z.map===2&&!z.layer&&!required.has(z.key));\n  if(prev){\n   recent32=prev;clearTimeout(expiry32);expiry32=setTimeout(()=>{recent32=null},45000)\n  }\n  refs=keep;keys32=new Set(keep.map(z=>z.key));\n  const add=Object.fromEntries(Object.entries(d.images).filter(([k])=>required.has(k)&&!keys32.has(k)));\n  await prepare({...d,images:add,tileHints33:seeds});\n  keys32=required\n }\n"],[78484234,78484416,"  hd=d.hd||{};mode=d.config;const zonesReady=compact?null:d;const order=Object.entries(d.images).sort(([a],[b])=>Number(b.startsWith(mode.map+'/'))-Number(a.startsWith(mode.map+'/')));\n"],[78484860,78484860,"   if(!compact)await breathe32();\n"],[78485066,78485167,"   if(!compact&&layer&&d.study?.layers?.some(([m,l,,,f])=>f&&m===map&&l===layer)&&im.width*im.height<1500000){\n"],[78485653,78485677,"   if(!layer&&map!==2&&(!compact||map!==40)){\n"],[78485847,78485847,"    if(!compact)await breathe32();\n"],[78486255,78486306,"  surface.width=surface.height=1;if(zonesReady)await loadFine(zonesReady);\n  if(compact)await tileDetail33(d.tileHints33?.length?d.tileHints33:[[mode.map,0]]);\n"],[78486414,78486582,"  await spin.init(refs,d.ways,detail,d.hints);\n  if(compact){spin.restore(d.scenes||[]);return}\n  await spin.train(d.study);spin.restore(d.scenes||[]);postMessage({keys:spin.totalKeys,loaded:refs.length,index:spin.indexInfo})\n"],[78490133,78490168," return async d=>{\n"],[78490250,78490250,"  if(compact&&(d.survey90||d.manualFix))await region32({project30:[[d.map,d.layer,d.x,d.y]]});\n"],[78490639,78490715,"  if(d.images){\n   if(compact){\n    hd=d.hd||{};mode=d.config;await region32({});\n    // Keep the small open-water boundary reference available before\n    // any expensive search. No full atlas or training pass on boot.\n    const mark=d.study?.weather71?.find(v=>v[1]===-9941);\n    if(mark&&validMap(mark[0],0)){\n     const [map,x,y,src]=mark;\n     const im=await createImageBitmap(new Blob([Uint8Array.from(atob(src),ch=>ch.charCodeAt(0))],{type:'image/webp'}));\n     const canvas=new OffscreenCanvas(336,336),g=canvas.getContext('2d',{willReadFrequently:true});\n     g.drawImage(im,0,0);im.close();\n     island71={map,layer:0,W:336,H:336,dx:1,dy:1,r:{x:x-168,y:y-168},data:g.getImageData(0,0,336,336).data};\n    }\n    return\n   }\n   await prepare(d);return\n  }\n"],[78490941,78490991,"  const {pic,w,h,pad,aim}=d;\n"],[78491071,78491071,"  if(compact)await region32(d.seed90?{project30:[[d.seed90.map,d.seed90.layer,d.seed90.x,d.seed90.y]]}:d);\n  const t0=performance.now();\n  // Reopen the reference only. No saved position is emitted or\n  // counted as a new observation.\n  if(d.recall33)await region32({project30:[d.recall33]});\n"],[78499377,78499475,"   const atSky=!seeds.length&&spin.atSky33();\n   let p=seeds.length?spin.terrain926(pic,w,h,c,null,{project30:seeds}):atSky?null:spin.local926(pic,w,h,c);\n"],[78499980,78499980,"   if(!p&&!seeds.length&&d.recentFit33){\n    p=spin.verify33(d.recentFit33,pic,w,h,c)\n   }\n   if(!p&&!d.only31)try{p=await spin.sky33(pic,w,h,c)}catch{}\n"],[78500153,78500153,"   if(compact&&!p&&seeds.length){\n    p=spin.local926(pic,w,h,c);\n    if(!p&&seeds.some(([m,l])=>l||m===36||m===37)){\n     const alt=spin.terrain926(pic,w,h,c);\n     if(alt&&alt.confidence>=.78&&seeds.some(([m,l,x,y])=>m===alt.z.map&&l===alt.z.layer&&Math.hypot(x-alt.x,y-alt.y)<190))p=alt\n    }\n   }\n"],[78500872,78500872,"  }\n  if(compact){\n   const p=d.seed90&&spin.resume32(d.seed90,pic,w,h,c);\n   if(p){\n    anchor={...c,w,h};failures=round=retries=0;previousFine=previous=null;\n    const t={c,reason:'',x:p.x,y:p.y,s:p.s,angle:p.a,map_id:p.z.map,layer_id:p.z.layer,confidence:p.confidence,method:p.method,ms:performance.now()-t0};\n    spin.remember(t,p.z,pic,w,h);postMessage(t);return\n   }\n   if(d.wide33){\n    const k=d.wide33;\n    await region32({project30:[[k.map,k.layer,k.x,k.y]],wide33:true});\n    const m=spin.verify33(k,pic,w,h,c)||spin.terrain926(pic,w,h,c,null,{project30:[[k.map,k.layer,k.x,k.y]]});\n    if(m&&!m.ambiguous31&&m.confidence>=.76&&m.z.map===k.map&&m.z.layer===k.layer&&Math.hypot(k.x-m.x,k.y-m.y)<k.s*.44){\n     anchor={...c,w,h};failures=round=retries=0;previousFine=previous=null;\n     const t={c,reason:'',x:m.x,y:m.y,s:m.s,angle:(m.a+2*Math.PI)%(2*Math.PI),map_id:m.z.map,layer_id:m.z.layer,confidence:m.confidence,method:'terrain926',ms:performance.now()-t0};\n     spin.remember(t,m.z,pic,w,h);postMessage(t);return\n    }\n   }\n   launch33(spin,d,c);\n   postMessage({reason:'wider32',c});return\n"],[78505735,78505737," let assets32,local32,answer32,job33,offer33,provide32,last33,prior33;\n let lastMap33=0,recentFrames33=[],deep33=false;\n let hits33=0,deadline33=0,next33=0;\n const deliver32=t=>self.postMessage(t);\n function resort33(){\n  return new Promise(resolve=>{\n   const timer=setTimeout(()=>{if(provide32===finish)provide32=null;resolve(null)},2000);\n   function finish(r){clearTimeout(timer);resolve(r)}\n   provide32=finish;deliver32({resort32:true})\n  })\n }\n function reset33(){\n  job33=offer33=last33=prior33=null;deep33=false;hits33=deadline33=next33=0\n }\n function sample33(d,c){\n  const {pic,w,h}=d;\n  if(!pic||!c||!c.r)return;\n  const a=new Uint8Array(288*3);\n  for(let i=0;i<288;i++){\n   const ang=i*2.39996323,r=c.r*(.195+.676*(i*.754877666%1));\n   const x=Math.floor(c.x+r*Math.cos(ang)),y=Math.floor(c.y+r*Math.sin(ang));\n   if(x<0||x>=w||y<0||y>=h)continue;\n   const j=4*(x+w*y);\n   a[3*i]=pic[j];a[3*i+1]=pic[j+1];a[3*i+2]=pic[j+2]\n  }\n  return {a,w,h,c,key:JSON.stringify([d.aim,d.pad,d.project30,d.targetId,d.goals80,d.seed90])}\n }\n function near33(a,b){\n  if(!a||!b||a.w!==b.w||a.h!==b.h||a.key!==b.key)return false;\n  let sum=0,diff=0;\n  for(let i=0;i<a.a.length;i++){\n   const e=Math.abs(a.a[i]-b.a[i]);sum+=e;\n   if(e>13&&++diff>14)return false\n  }\n  return sum<2.9*a.a.length\n }\n function similar33(a,b){\n  if(a.w!==b.w||a.h!==b.h)return false;\n  let delta=0;\n  for(let i=0;i<a.a.length;i++)delta+=Math.min(48,Math.abs(a.a[i]-b.a[i]));\n  return delta<a.a.length*9\n }\n function launch33(spin,d,c){\n  const t=performance.now(),sig=sample33(d,c);\n  if(d.only31||job33||t<next33&&near33(prior33,sig))return;\n  const v=spin.query33(d.pic,d.w,d.h,c);\n  if(!v||v.featurePoor)return;\n  const token=job33={skipped:0,exhaustive:deep33,duty:Math.max(.65,(d.duty32||1)*1.05)};\n  deep33=false;const active=()=>job33===token;\n  spin.sweep33(v,token,active).then(p=>{\n   if(!active())return;\n   if(p)offer33=p;\n   prior33=sig;next33=performance.now()+(token.skipped?3000:45000)\n  }).catch(()=>{if(active()){prior33=sig;next33=performance.now()+2500}})\n   .finally(()=>{if(active())job33=null})\n }\n async function route32(d){\n  if(d.images){\n   recentFrames33=[];reset33();assets32=d;local32=make32(true,t=>{if(t.hint||t.learned)deliver32(t);else answer32=t});\n   await local32(d);\n   deliver32({loaded:Object.keys(d.images).length,keys:0,regional32:true});return\n  }\n  if(!local32)return;\n  if(d.scenes||d.target!=null){\n   if(d.scenes)assets32.scenes=d.scenes;\n   if(d.target!=null)assets32.config.target=d.target;\n   if(d.forget){recentFrames33=[];reset33()}await local32(d);return\n  }\n  const manual=d.manualFix||d.survey90;\n  if(d.clear||d.fresh||manual){reset33();recentFrames33=[]}\n  if(last33&&!offer33&&!d.seed90&&performance.now()<deadline33&&near33(last33,sample33(d,last33.c))){\n   deliver32({reason:job33?'warming32':'cooldown32',c:last33.c});return\n  }\n  answer32=null;\n  const candidate=offer33;offer33=null;\n  let frame=d;\n  if(candidate?.warp){deep33=true;next33=0}\n  if(!candidate&&!manual&&!d.project30?.length&&!d.seed90){\n   for(const s of recentFrames33){\n    if(performance.now()-s.time>90000||s.map===lastMap33&&!s.wide)continue;\n    const sample=sample33(d,s.sig.c);\n    if(sample&&similar33(s.sig,sample)){\n     if(s.map===lastMap33){frame={...d,recentFit33:s.fit};break}\n     frame={...d,recall33:s.pos};break\n    }\n   }\n  }\n  await local32(candidate?{...frame,wide33:candidate}:frame);\n  const t=answer32;answer32=null;\n  if(!t){deliver32({reason:'detail'});return}\n  if(manual||t.reason!=='wider32'){\n   if(!t.reason){\n    reset33();\n    if(!manual&&t.map_id&&t.c&&t.confidence>=.78){\n     lastMap33=t.map_id;\n     const pos=[t.map_id,t.layer_id,t.x,t.y],sig=sample33(d,t.c);\n     if(sig){\n      const key=pos.slice(0,2).join('/');\n      recentFrames33=recentFrames33.filter(f=>f.key!==key);\n      const fit={map:t.map_id,layer:t.layer_id,x:t.x,y:t.y,s:t.s,a:t.angle||0};\n      const wide=(candidate||frame.recentFit33)?.map===t.map_id;\n      recentFrames33.unshift({pos,key,sig,map:t.map_id,time:performance.now(),fit,wide});\n      recentFrames33.length=Math.min(5,recentFrames33.length)\n     }\n    }\n   }\n   last33=null;deliver32(t);return\n  }\n  const sig=sample33(d,t.c);\n  hits33=near33(last33,sig)?hits33+1:1;\n  last33=sig;deadline33=performance.now()+(hits33>1?1380:0);\n  deliver32({c:t.c,reason:job33?'warming32':'cooldown32'})\n }\n let chain32=Promise.resolve();\n self.onmessage=({data})=>{\n  if(\"pixels32\" in data){provide32?.(data.pixels32);provide32=null;return}\n  chain32=chain32.then(()=>route32(data)).catch(()=>{reset33();deliver32({error:true})})\n };\n}\n"],[78555545,78555580,"// The user's mode controls the bounds. Elapsed time changes scheduling\n// only. No estimated position is used to verify a destination or a drop.\nconst pace32=(()=>{\n const threads=navigator.hardwareConcurrency||4,mem=navigator.deviceMemory||4;\n const low=threads<=4||mem<=4,high=threads>=12&&mem>=8;\n let avg=0,still=0,misses=0,sig,backoff=0,probe=0;\n const label=()=>speed70.value==='auto'?(low?'省負荷':high?'高性能':'標準'):speed70.selectedOptions[0]?.textContent;\n function show(){\n  const el=$('pace32');if(!el)return;\n  const text=(speed70.value==='auto'?'自動（'+label()+'）':label())+' ・ '+(misses?'再探索中':still>=3?'静止中は照合回数を抑えます':'移動に合わせて照合します');\n  if(text!==el.textContent)el.textContent=text\n }\n function clear(){avg=still=misses=probe=backoff=0;sig=null;idleRate33(false);show()}\n speed70.addEventListener('change',clear);\n function hit(delta,t,dt){\n  misses=0;backoff=0;\n  avg=avg?.78*avg+.22*Math.min(dt,500):Math.min(dt,240);\n  still=delta<.85&&!t.verifying&&t.confidence>=.78?still+1:0;\n  idleRate33(still>=5);show();\n  const fast=speed70.value==='fast',eco=speed70.value==='eco';\n  const walk=fast?44:eco?220:low?158:high?95:120;\n  const rest=fast?178:eco?840:low?715:610;\n  const cost=fast?.2:eco?1.6:low?1:.55;\n  const wait=Math.max(14,walk-Math.min(dt,walk*.66),Math.min(165,avg*cost));\n  return Math.round(still>=3?Math.max(wait,rest-Math.min(dt,rest*.45)):wait)\n }\n function lost(dt,reason){\n  still=0;misses++;idleRate33(false);show();\n  // Allow independent retries, including a new scale/rotation. In a\n  // repeated scene budget the complete search according to actual cost.\n  if(reason==='warming32'){backoff=performance.now()+430;return 430}\n  if(misses<2&&dt<500)return 78;\n  const ratio=speed70.value==='fast'?.45:speed70.value==='eco'?2:low?1.65:1.15;\n  const delay=Math.min(2700,Math.max(165,Math.min(560,misses*90),dt*ratio));\n  backoff=performance.now()+delay;return Math.round(delay)\n }\n // Small luminance samples across the last HUD. A change wakes a full\n // check early. Never count the probe itself as a location measurement.\n function sample(data,W,H,q){\n  const a=new Uint8Array(192);\n  let k=0;\n  for(let ring=0;ring<4;ring++)for(let j=0;j<48;j++){\n   const angle=j*Math.PI/24,rad=q.r*(.32+ring*.15);\n   const x=Math.floor(q.x+rad*Math.cos(angle)),y=Math.floor(q.y+rad*Math.sin(angle));\n   const i=4*(x+W*y);\n   a[k++]=x<0||y<0||x>=W||y>=H?0:(data[i]+2*data[i+1]+data[i+2])>>2\n  }\n  return a\n }\n function remember(data,W,H,q){sig={a:sample(data,W,H,q),q};probe=performance.now()+145}\n function wakes(source,now){\n  if(!sig||now<probe||!(still>=3||now<backoff)||!readMini(source))return false;\n  probe=now+(still>=3?213:220);\n  const a=sample(rc.getImageData(0,0,raw.width,raw.height).data,raw.width,raw.height,sig.q);\n  let diff=0;\n  for(let i=0;i<a.length;i++)if(Math.abs(a[i]-sig.a[i])>17)diff++;\n  if(diff<24)return false;\n  still=misses=backoff=0;idleRate33(false);return true\n }\n return {clear,hit,lost,remember,wakes}\n})();\nfunction clearTracking(full=false){\n pace32.clear();"],[78558367,78558436,"  if(atlasMode&&t.reason==='detail')signal('広域を再照合中 ・ 新しい映像で位置を確認します');fixStreak=0;prior=lock=null;holdPosition();scheduleSample(t.reason?pace32.lost(performance.now()-measured,t.reason):0);return"],[78559290,78559317,"  if(t.reason==='warming32'||t.reason==='cooldown32'){\n    holdPosition();fixStreak=0;prior=lock=null;rewards?.lost();travel30.lost();Terrain.paths30.breakLine();\n    signal(t.reason==='warming32'?'周辺を照合中 ・ 広域の地形を準備しています':'地形を再照合中 ・ 直前の位置を保持しています');\n    scheduleSample(pace32.lost(performance.now()-measured,t.reason));return\n   }\n   if(t.reason==='floor31'){"],[78559649,78559659,"  miss++;const retry32=atlasMode?pace32.lost(performance.now()-measured,t.reason):0;\n"],[78559735,78559779,"   holdPosition();scheduleSample(retry32||60);return\n"],[78561464,78561577,"  scheduleSample(retry32|| (advanced()?(miss<3?80:t.reason==='detail'?230:320):t.reason==='arrow'?370:miss>2?700:100));return"],[78565473,78565649," scheduleSample(pace32.hit(delta,playerPosition,performance.now()-measured))"],[78566786,78566792,"0.9.33"],[78567482,78567524,"if(atlasMode&&survey90.active){\n  if(busy)"],[78568364,78568413," if(busy)return;\n if(now<nextRead&&(!atlasMode||fixPanel.open||config.open||blocked()||!pace32.wakes(source,now)))return;\n if(fixPanel.open)"],[78568781,78568847," if(atlasMode)pace32.remember(pic,w,h,aim||guess&&{x:guess.x*w,y:guess.y*h,r:guess.r*w}||{x:168,y:124,r:106});\n busy=true;measured=now;if(available)rewards?.capture(source,now);"],[78569048,78569111,"worker.postMessage({pic,w,h,aim,pad,fresh:awaitFresh,duty32:speed70.value==='fast'?.45:speed70.value==='eco'?2:(navigator.hardwareConcurrency||4)<=4?1.6:1.1,project30:"],[78570574,78570597,"// Setting an ideal rate alone can leave a display track delivering every\n// source frame. Cap only this page's video track. The game is unaffected.\nlet idleVideo33=false;\nfunction idleRate33(value){\n if(value===idleVideo33)return;\n idleVideo33=value;\n if(speed70.value!=='fast')capVideo33()\n}\nfunction capVideo33(track=stream?.getVideoTracks()[0]){\n if(!track||!track.applyConstraints||track.readyState!=='live')return;\n const n=navigator.hardwareConcurrency||4;\n const cap=speed70.value==='fast'?30:idleVideo33?7:speed70.value==='eco'?10:n<=4?12:n>=12?18:15;\n try{\n  const constraints=track.getConstraints?.()||{};\n  track.applyConstraints({...constraints,frameRate:{ideal:Math.min(cap,24),max:cap}}).catch(()=>{})\n }catch{}\n}\nspeed70.addEventListener('change',()=>capVideo33());\nfunction startFrames(){"],[78572389,78572423,"    if(t.resort32){\n     const a=document.createElement('canvas');a.width=T.naturalWidth;a.height=T.naturalHeight;\n     try{\n      const g=a.getContext('2d',{willReadFrequently:true});g.drawImage(T,0,0);\n      const r=g.getImageData(0,0,a.width,a.height).data;\n      worker.postMessage({pixels32:r},[r.buffer])\n     }catch{worker.postMessage({pixels32:null})}finally{a.width=1}\n     return\n    }\n    if(t.hint){if((!playerPosition"],[78573459,78573758,"   const resort=null;conf.resort32=allow(2,0);conf.pace32=speed70.value;\n   signal('周辺の地形を準備中…');\n"],[78580278,78580284,"0.9.33"],[78582080,78582086,"0.9.33"]];
+   const parts32=[];let start32=0;
+   for(const [a,b,body]of changes32){
+    parts32.push(original32.slice(start32,a),body);start32=b
+   }
+   parts32.push(original32.slice(start32));
+   updated926=new Blob(parts32,{type:'text/javascript'})
+  }
+  script(URL.createObjectURL(updated926),true,lite101?'sha384-JB953q2+r12MhzyclHtDUthIStSgNCKGPDL0ihR1497xgYpADd9j4tKoYT8yMuJO':'sha384-dVBTU27itkhEZsAJlfyOHhIF2nIUvMVYn93uKXGBR/jHY2+wuvJN+4yOhU+a/7z3')
+ }catch{script(src)}
 })();
 </script>
 </body></html>
