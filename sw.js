@@ -1,5 +1,5 @@
 // A staged, uncommitted set is never consulted by fetch.
-const version='4ccfa008cd557ca4',scope=self.registration.scope;
+const version='26df09ac4bf4c967',scope=self.registration.scope;
 const absolute=s=>new URL(s,scope).href,root='teyvat-packs-'+version+'-',marker=absolute('offline-t1.ok');
 let active;
 async function saved(){
@@ -8,7 +8,7 @@ async function saved(){
  return active=null
 }
 async function commit(){
- const res=await fetch(absolute('assets-'+version+'.json'),{integrity:'sha384-Y3uwbwMa6jg8fY+RjbZg3inL7YodCcJYMMYePN0vs+L29l5pUjno6AICFAYF7Jtb',cache:'no-store'});
+ const res=await fetch(absolute('assets-'+version+'.json'),{integrity:'sha384-c9uKD6DZHnE4+kSJdwRR/hPn/3Wp15+66EOtaho1aD8ouHJMYJ5EZegJUu4syPof',cache:'no-store'});
  if(!res.ok)throw Error('no manifest');
  const spec=await res.json();if(spec.releaseId!==version)throw Error('release');
  const stage=root+Date.now(),store=await caches.open(stage);
@@ -31,7 +31,7 @@ self.addEventListener('message',e=>{
    active=null;
    for(const k of await caches.keys())if(k.startsWith(root))await caches.delete(k)
   }
-  port.postMessage({stored:!!await saved(),bytes:59575161})
+  port.postMessage({stored:!!await saved(),bytes:59615916})
  }).catch(()=>port.postMessage({error:true}));e.waitUntil(serial)
 });
 self.addEventListener('fetch',e=>{

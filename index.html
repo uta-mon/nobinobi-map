@@ -21,7 +21,7 @@ window.addEventListener('hashchange',cleanLegacyLink83);
  };
  app.listen();
  app.desktop=location.hostname==='127.0.0.1'&&location.port==='48564';
- app.ready=!app.desktop&&'serviceWorker' in navigator?navigator.serviceWorker.register('./sw.js?v=4ccfa008cd557ca4',{scope:'./',updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).catch(()=>null):Promise.resolve(null);
+ app.ready=!app.desktop&&'serviceWorker' in navigator?navigator.serviceWorker.register('./sw.js?v=26df09ac4bf4c967',{scope:'./',updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).catch(()=>null):Promise.resolve(null);
 })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2197,7 +2197,7 @@ function progress98(value){
  document.getElementById('win117').hidden=true;
  document.querySelector('#navCue option[value="chibi"]').disabled=true
  }
- const desktop='./desktop-4ccfa008cd557ca4.js',liteFile='./mobile-4ccfa008cd557ca4.js';
+ const desktop='./desktop-26df09ac4bf4c967.js',liteFile='./mobile-26df09ac4bf4c967.js';
  const options101=new URLSearchParams(location.search);
  const mobile101=document.documentElement.classList.contains('mobileUI');
  const full101=options101.get('load')==='full';
@@ -2222,7 +2222,7 @@ function progress98(value){
    document.getElementById('pwa81').querySelector('#note81').before(Object.assign(document.createElement('small'),{textContent:'オフライン保存には両方の表示と地図を含みます。'}))
   }
  }
- const src=lite101?liteFile:desktop,integrity=lite101?'sha384-J5L90AmxsgZi1FJHUbu6fxncEbOLab6lDuDvYeW4XEy8tIewDj50VjSEhtaWiuzT':'sha384-n6blTXwTzPt+LcPvWESRdzhqd4doGYZYqSaJReHhQX3uG0TyEkypcQZQicXcvZFL',bytes=lite101?2247397:2168390;
+ const src=lite101?liteFile:desktop,integrity=lite101?'sha384-92b/AZEVdgBI+qQT7ACzV8LOIhEChQTCIQLlfHwHh/a5ZdJp9CK4HKg4pEynXC90':'sha384-PAVME68QaoCibM4Y5R9KJCb/WbLuJhddQA07JAcmosfCym8kotneXyCc/aIOSN3b',bytes=lite101?2247397:2168778;
  function script(url,local=false,expected=integrity){
   const app=document.createElement('script');
   app.integrity=expected;app.src=url;
