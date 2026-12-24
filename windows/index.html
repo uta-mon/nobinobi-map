@@ -75,7 +75,7 @@ footer{color:var(--dim);padding:19px 4px 30px;font-size:13px}
 <svg class="lines" width="390" height="216" viewBox="0 0 390 216" fill="none" stroke="#69c2ae" aria-hidden="true">
 <defs><path id="ring" d="M9 -91C72 -106 96 -53 92 7S45 110 -5 94 -96 50 -93 10 -54 -76 9 -91Z"/></defs>
 <g transform="translate(257 124) rotate(22)"><use href="#ring" transform="scale(.86)"/><use href="#ring" transform="scale(1.08)"/><use href="#ring" transform="scale(1.3)"/><use href="#ring" transform="scale(1.52)"/><use href="#ring" transform="scale(1.74)"/><use href="#ring" transform="scale(1.96)"/></g></svg>
-<div><div class="tag"><span>Windows x64</span>v0.9.37-preview.1</div>
+<div><div class="tag"><span>Windows x64</span>v0.9.41-preview.1</div>
 <h1>Windows 試作版</h1>
 <p>原神の上にミニナビを表示。敵の HP バーを検出すると縮小し、消えると元に戻ります。</p></div>
 <img src="../airu98-192.png" alt="アイル" width="192" height="192">
@@ -83,21 +83,21 @@ footer{color:var(--dim);padding:19px 4px 30px;font-size:13px}
 <div class="grid">
 <section aria-labelledby="download">
 <h2 id="download">ダウンロードの前に</h2>
-<p class="need">Windows 11 x64 推奨。<a href="https://developer.microsoft.com/microsoft-edge/webview2/" target="_blank" rel="noopener noreferrer">WebView2 Runtime</a> と .NET Framework 4.8 以降が必要です。地図は Web 版 0.9.36 β を同梱しています。</p>
+<p class="need">Windows 11 x64 推奨。<a href="https://developer.microsoft.com/microsoft-edge/webview2/" target="_blank" rel="noopener noreferrer">WebView2 Runtime</a> と .NET Framework 4.8 以降が必要です。地図・追従・周回機能を Web 版 0.9.41 β に更新しました。小窓用の実行ファイルは 0.9.37 と共通です。以前の版とは別のフォルダーに展開してください。</p>
 <div class="notice">
 <strong>未署名の試作版です。ご利用は自己責任でお願いします。</strong>
 <p>Microsoft Store の審査、Windows 実機での動作確認、Defender による検査は未実施です。</p>
 <p>「Windows によって PC が保護されました」などの警告や脅威の検出があれば、実行を中止してください。保護機能は無効にしないでください。</p>
 </div>
-<a class="down" id="downloadZip" href="https://raw.githubusercontent.com/uta-mon/nobinobi-map/windows-v0.9.37-preview.1/Teyvat-Windows-x64-0937-preview1.zip" download="Teyvat-Windows-x64-0937-preview1.zip" aria-describedby="filename">
+<a class="down" id="downloadZip" href="https://raw.githubusercontent.com/uta-mon/nobinobi-map/windows-v0.9.41-preview.1/Teyvat-Windows-x64-0941-preview1.zip" download="Teyvat-Windows-x64-0941-preview1.zip" aria-describedby="filename">
 <svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>GitHub から ZIP をダウンロード</a>
-<p class="file" id="filename">Teyvat-Windows-x64-0937-preview1.zip<br>約 61.2 MB ・ インストール不要</p>
-<div class="links"><a href="https://github.com/uta-mon/nobinobi-map/releases/tag/windows-v0.9.37-preview.1" target="_blank" rel="noopener noreferrer">GitHub のリリース情報 ↗</a><a href="https://raw.githubusercontent.com/uta-mon/nobinobi-map/windows-v0.9.37-preview.1/SHA256SUMS.txt" target="_blank" rel="noopener noreferrer">照合ファイル ↗</a></div>
+<p class="file" id="filename">Teyvat-Windows-x64-0941-preview1.zip<br>約 61.2 MB ・ インストール不要</p>
+<div class="links"><a href="https://github.com/uta-mon/nobinobi-map/releases/tag/windows-v0.9.41-preview.1" target="_blank" rel="noopener noreferrer">GitHub のリリース情報 ↗</a><a href="https://raw.githubusercontent.com/uta-mon/nobinobi-map/windows-v0.9.41-preview.1/SHA256SUMS.txt" target="_blank" rel="noopener noreferrer">照合ファイル ↗</a></div>
 <details><summary>ダウンロードした ZIP の照合方法</summary>
 <p>ZIP を保存したフォルダーで PowerShell を開き、次のコマンドを実行します。</p>
-<pre><code>Get-FileHash -Algorithm SHA256 .\Teyvat-Windows-x64-0937-preview1.zip</code></pre>
+<pre><code>Get-FileHash -Algorithm SHA256 .\Teyvat-Windows-x64-0941-preview1.zip</code></pre>
 <p>表示された SHA-256 が次の値と一致するか確認します。英字の大文字と小文字は区別しません。</p>
-<div class="hashline"><code id="checksum">ddab49f958ca5b29a72dadce0666bf4179cdd0820d4d75752857e61bf3897171</code><button type="button" id="copy" hidden aria-live="polite">SHA-256 をコピー</button></div>
+<div class="hashline"><code id="checksum">35d12db2af4c8cd48eedfc2f50f025a9095d392daa7ece7d3446ac1ea26b6480</code><button type="button" id="copy" hidden aria-live="polite">SHA-256 をコピー</button></div>
 <p>一致しない場合は実行しないでください。一致しても安全性は保証されません。</p>
 </details>
 </section>
