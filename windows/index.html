@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6faf6">
+<meta name="referrer" content="no-referrer">
+<title>Windows 試作版の使い方・ダウンロード｜テイワットナビゲーション</title>
+<meta name="description" content="原神のウィンドウにミニナビを重ねて表示。Windows x64 向け試作版の注意事項、ダウンロード、画面共有と戦闘中の自動縮小の使い方。">
+<link rel="icon" href="../airu98-192.png">
+<link rel="canonical" href="https://uta-mon.github.io/nobinobi-map/windows/">
+<style>
+:root{color-scheme:light;--ink:#14373d;--dim:#435e61;--teal:#09675d;--edge:#d4e2db}
+*{box-sizing:border-box}
+body{margin:0;background:#f6faf6;color:var(--ink);font:15px/1.75 system-ui,"Yu Gothic UI","Hiragino Sans","Meiryo",sans-serif;-webkit-text-size-adjust:100%;overflow-wrap:anywhere}
+a{color:var(--teal);text-underline-offset:4px;font-weight:650}
+a:focus-visible,summary:focus-visible,button:focus-visible{outline:3px solid #197fa1;outline-offset:4px}
+.wrap{width:min(1040px,92%);margin:auto}
+nav,.brand,.back,.down,.links,.tag,.hashline{display:flex;align-items:center;gap:9px}
+nav{justify-content:space-between;min-height:68px}
+nav a{text-decoration:none;color:var(--ink)}
+.brand{font-weight:800;font-size:16px}.brand svg{color:#b97915}
+.back{font-size:14px;min-height:44px}
+.back:hover,.brand:hover{text-decoration:underline}
+svg{flex:none}
+.hero{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:30px 58px 32px 36px;border-radius:22px;background:linear-gradient(105deg,#d9f3e8 15%,#caf1e9 75%,#def6dd);overflow:hidden}
+.hero .lines{position:absolute;right:0;bottom:0;z-index:-1;opacity:.36;max-height:100%}
+.hero img{width:142px;height:auto;flex-shrink:0;filter:drop-shadow(0 6px 4px #2e646c20)}
+.tag{color:#126258;font-size:13px;font-weight:750;letter-spacing:.035em;flex-wrap:wrap;gap:6px 12px}
+.tag span{background:#116558;color:white;padding:2px 10px;border-radius:7px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.32;letter-spacing:.015em;margin:8px 0}
+.hero p{color:#204b4b;font-size:16px;font-weight:550;max-width:36em}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:20px;margin-top:20px;align-items:start}
+section{background:white;border-radius:19px;border:1px solid var(--edge);padding:26px 28px;min-width:0}
+h2{font-size:21px;letter-spacing:.01em;line-height:1.45}
+.need{color:var(--dim);font-size:14px;margin-top:9px}
+.notice{margin:18px 0 16px;background:#fff5df;border-radius:12px;padding:15px 16px;color:#633f04;font-size:14px;line-height:1.7}
+.notice strong{display:block;font-size:15px;margin-bottom:6px;color:#674403}
+.notice p+p{margin-top:6px}
+.down{justify-content:center;min-height:59px;text-decoration:none;background:#09675d;color:#fff;border-radius:12px;font-size:16px;font-weight:750;line-height:1.55;padding:11px;text-align:center}
+.down:hover{background:#075249}
+.file{font-size:13px;text-align:center;color:var(--dim);margin:8px 0 12px;line-height:1.6}
+.links{justify-content:center;flex-wrap:wrap;gap:8px 18px;font-size:14px}
+details{border-top:1px solid var(--edge);font-size:14px;margin-top:18px;padding-top:12px;color:var(--dim)}
+summary{color:var(--teal);cursor:pointer;min-height:32px;line-height:1.6;padding:5px 0;font-weight:700}
+details p{margin:8px 0}
+code{font:13px/1.6 ui-monospace,Consolas,monospace;user-select:all;color:#113640;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}
+pre,.hashline{background:#edf5f1;border-radius:9px;padding:12px}
+.hashline{display:block}
+.hashline code{display:block}.hashline button{background:white;border:1px solid #9dbeb6;border-radius:8px;min-height:40px;font:inherit;padding:4px 12px;margin-top:9px;color:var(--teal);cursor:pointer}
+ol{list-style:none;padding:0;margin:20px 0 0;counter-reset:step}
+li{position:relative;counter-increment:step;padding:0 0 21px 45px}
+li:before{display:grid;place-items:center;content:counter(step);width:31px;height:31px;border-radius:100%;position:absolute;top:0;left:0;background:#d9f4eb;color:#0a6256;font-size:15px;font-weight:800}
+li:not(:last-child):after{content:"";position:absolute;left:15px;top:37px;bottom:6px;border-left:2px dotted #cae2db}
+li:last-child{padding-bottom:0}
+li h3{font-size:16px;line-height:1.6;margin:0 0 5px}
+li p{font-size:14px;color:var(--dim)}
+li b{color:var(--ink)}
+.guide details{margin-top:21px}
+footer{color:var(--dim);padding:19px 4px 30px;font-size:13px}
+@media(max-width:830px){.grid{grid-template-columns:1fr;gap:14px;margin-top:14px}.wrap{width:min(620px,92%)}.hero{padding:24px;gap:8px}.hero img{width:108px}.hero .lines{width:54%}.hero p{font-size:15px}section{padding:22px}}
+@media(max-width:530px){.brand{font-size:13px;gap:5px}.brand svg{width:23px}.back{font-size:13px;gap:4px}nav{min-height:58px;flex-wrap:wrap;gap:2px}.hero{display:block;padding:19px 17px 20px}.hero img{position:absolute;top:12px;right:12px;width:68px}.tag{font-size:11px;gap:6px;max-width:calc(100% - 60px)}.hero h1{font-size:clamp(21px,6.5vw,28px);margin:10px 0 13px;max-width:calc(100% - 59px)}.hero p{font-size:14px}.hero .lines{width:60%;bottom:auto;top:0}section{padding:19px 16px}h2{font-size:19px}.notice{padding:14px}.down{font-size:15px;min-height:54px}.down svg{width:19px}li{padding-left:39px}.links{font-size:13px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav aria-label="テイワットナビゲーション">
+<a class="brand" href="../"><svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M16 1l3.3 11.7L31 16l-11.7 3.3L16 31l-3.3-11.7L1 16l11.7-3.3zM6 6l4 4m12 12 4 4M6 26l4-4M22 10l4-4"/></svg>テイワットナビゲーション</a>
+<a class="back" href="../">← 地図に戻る</a>
+</nav>
+<main>
+<header class="hero">
+<svg class="lines" width="390" height="216" viewBox="0 0 390 216" fill="none" stroke="#69c2ae" aria-hidden="true">
+<defs><path id="ring" d="M9 -91C72 -106 96 -53 92 7S45 110 -5 94 -96 50 -93 10 -54 -76 9 -91Z"/></defs>
+<g transform="translate(257 124) rotate(22)"><use href="#ring" transform="scale(.86)"/><use href="#ring" transform="scale(1.08)"/><use href="#ring" transform="scale(1.3)"/><use href="#ring" transform="scale(1.52)"/><use href="#ring" transform="scale(1.74)"/><use href="#ring" transform="scale(1.96)"/></g></svg>
+<div><div class="tag"><span>Windows x64</span>v0.9.37-preview.1</div>
+<h1>Windows 試作版</h1>
+<p>原神の上にミニナビを表示。敵の HP バーを検出すると縮小し、消えると元に戻ります。</p></div>
+<img src="../airu98-192.png" alt="アイル" width="192" height="192">
+</header>
+<div class="grid">
+<section aria-labelledby="download">
+<h2 id="download">ダウンロードの前に</h2>
+<p class="need">Windows 11 x64 推奨。<a href="https://developer.microsoft.com/microsoft-edge/webview2/" target="_blank" rel="noopener noreferrer">WebView2 Runtime</a> と .NET Framework 4.8 以降が必要です。地図は Web 版 0.9.36 β を同梱しています。</p>
+<div class="notice">
+<strong>未署名の試作版です。ご利用は自己責任でお願いします。</strong>
+<p>Microsoft Store の審査、Windows 実機での動作確認、Defender による検査は未実施です。</p>
+<p>「Windows によって PC が保護されました」などの警告や脅威の検出があれば、実行を中止してください。保護機能は無効にしないでください。</p>
+</div>
+<a class="down" id="downloadZip" href="https://raw.githubusercontent.com/uta-mon/nobinobi-map/windows-v0.9.37-preview.1/Teyvat-Windows-x64-0937-preview1.zip" download="Teyvat-Windows-x64-0937-preview1.zip" aria-describedby="filename">
+<svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>GitHub から ZIP をダウンロード</a>
+<p class="file" id="filename">Teyvat-Windows-x64-0937-preview1.zip<br>約 61.2 MB ・ インストール不要</p>
+<div class="links"><a href="https://github.com/uta-mon/nobinobi-map/releases/tag/windows-v0.9.37-preview.1" target="_blank" rel="noopener noreferrer">GitHub のリリース情報 ↗</a><a href="https://raw.githubusercontent.com/uta-mon/nobinobi-map/windows-v0.9.37-preview.1/SHA256SUMS.txt" target="_blank" rel="noopener noreferrer">照合ファイル ↗</a></div>
+<details><summary>ダウンロードした ZIP の照合方法</summary>
+<p>ZIP を保存したフォルダーで PowerShell を開き、次のコマンドを実行します。</p>
+<pre><code>Get-FileHash -Algorithm SHA256 .\Teyvat-Windows-x64-0937-preview1.zip</code></pre>
+<p>表示された SHA-256 が次の値と一致するか確認します。英字の大文字と小文字は区別しません。</p>
+<div class="hashline"><code id="checksum">ddab49f958ca5b29a72dadce0666bf4179cdd0820d4d75752857e61bf3897171</code><button type="button" id="copy" hidden aria-live="polite">SHA-256 をコピー</button></div>
+<p>一致しない場合は実行しないでください。一致しても安全性は保証されません。</p>
+</details>
+</section>
+<section class="guide" aria-labelledby="how">
+<h2 id="how">ミニナビの使い方</h2>
+<ol>
+<li><h3>ZIP をすべて展開する</h3><p>ファイルを照合し、Windows セキュリティで検査します。ZIP を右クリックし「すべて展開」を選びます。</p></li>
+<li><h3>ナビを起動する</h3><p>展開先の README.txt を確認し、<b>TeyvatNavigator.exe</b> を通常の権限で開きます。Data フォルダーや DLL は移動しないでください。</p></li>
+<li><h3>原神のウィンドウを共有する</h3><p>原神をボーダーレスかウィンドウ表示にします。ナビの「画面共有」で原神のウィンドウだけを選びます。</p></li>
+<li><h3>ミニナビを配置する</h3><p>現在地を追従し始めたら「ミニナビ」を開き、ゲーム左上のミニマップに重ならない位置へ移動します。</p></li>
+<li><h3>戦闘中の自動縮小を調整する</h3><p>小窓の歯車から「戦闘中に自動縮小（試験）」を切り替えます。<b>初期設定はオン、復元まで5秒</b>です。3秒・8秒も選べます。すぐに戻すには「地図に戻す」を押します。</p></li>
+</ol>
+<details><summary>小窓が見えない・意図せず縮小する場合</summary><p>排他フルスクリーンでは小窓が隠れることがあります。ボーダーレスかウィンドウ表示に切り替えてください。</p><p>共有映像の敵の HP バーから戦闘を推定します。遠くの敵や演出でも反応し、敵が画面外に出ると戦闘中でも元に戻ることがあります。必要に応じて歯車から自動縮小をオフにできます。</p></details>
+<details><summary>共有の終了・保存データ・更新について</summary><p>「共有を停止」を押してナビを閉じます。戦闘判定は端末内で行い、判定用の映像は保存・送信しません。ゲーム操作はすべて手動です。</p><p>Web 版の記録は自動移行されません。マイルートは共有用 JSON で移せます。試作版に自動更新機能はありません。</p></details>
+</section>
+</div>
+</main>
+<footer>この試作版は Windows PC 専用です。ブラウザからは <a href="../">Web 版の地図</a> をそのまま使えます。</footer>
+</div>
+<script>
+const button=document.getElementById('copy');
+if(navigator.clipboard?.writeText){
+ button.hidden=false;
+ button.onclick=async()=>{
+  try{await navigator.clipboard.writeText(document.getElementById('checksum').textContent);button.textContent='コピーしました'}
+  catch{button.textContent='上の値を選択してコピーしてください'}
+ };
+}
+</script>
+</body>
+</html>

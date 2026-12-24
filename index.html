@@ -1267,8 +1267,9 @@ html body #atlas #dock{background:linear-gradient(96deg,#e4f4ee,#fffdf6);box-sha
 #atlas #axButtons button,#atlas #mapRail>button,#atlas #mxSeg{box-shadow:0 2px 9px #12374130}
 #toolbox #voice117{color:#075d53;background:#e0f5ed;border-radius:10px;padding:9px 12px}
 #toolbox #sample117:not(:empty){display:block;margin:.5rem 0;color:#184343}
-#toolbox #win117{display:flex;align-items:center;justify-content:center;color:#0e615d;background:#e3f4ed;white-space:normal}
-html.mobileUI #toolbox #win117{display:none}
+#toolbox #win117{display:flex;align-items:center;justify-content:flex-start;color:#0e615d;background:#e3f4ed;white-space:normal}
+#toolbox #win117 strong{font-size:14px;line-height:1.5}#toolbox #win117 small{margin:2px 0 0;font-size:12px;color:#405e5e;font-weight:500}
+#toolbox #win117:hover{background:#d0eee5}
 #toolbox #win117[hidden],#toolbox #voice117[hidden]{display:none!important}
 </style><style>
  #debug35[hidden],.mobileUI #debug35,#gps [hidden]#meter35,#gps [hidden]#saveState35,#clear35[hidden],#shareWarn35[hidden]{display:none!important}
@@ -1849,6 +1850,7 @@ a.androidGuide:focus-visible{outline:3px solid #147caf;outline-offset:2px}
 <div class="badge81"><img src="./airu-192.png" alt="アイル"><div><b>テイワットナビゲーション</b><small id="device81">v0.9.36 β</small></div></div>
 <section>
 <p id="how81"></p>
+<a class="androidGuide" href="./windows/" target="_blank" rel="noopener noreferrer">Windows 試作版の使い方・ダウンロード（未署名） ↗</a>
 <a class="androidGuide" href="https://uta-mon.github.io/nobinobi-map/android/" target="_blank" rel="noopener noreferrer">Androidで原神のプレイ中に案内を受ける ↗</a>
 <button id="install81" hidden>アプリをインストール</button>
 <small>PCではいつもと同じブラウザ・同じプロファイルで追加すると、回収記録を引き継げます。端末間での自動同期はありません。</small>
@@ -1867,7 +1869,8 @@ a.androidGuide:focus-visible{outline:3px solid #147caf;outline-offset:2px}
 </dialog>
 <dialog class="nvPanel" id="toolbox"><header><h2>設定</h2><button data-exit aria-label="閉じる">×</button></header>
 <h3>アカウントと保存</h3><button class="menuItem" id="loadMode101" hidden></button><button class="menuItem" id="add81">Web版のインストール・オフライン　›</button>
-<a class="menuItem androidGuide" id="win117" href="https://uta-mon.github.io/nobinobi-map/windows/Teyvat-Windows-0924.zip" rel="noreferrer">Windows版 β をダウンロード（ZIP・未署名）</a><a class="menuItem androidGuide" id="androidHelp" href="https://uta-mon.github.io/nobinobi-map/android/" target="_blank" rel="noopener noreferrer" aria-label="Android版の使い方（新しいタブで開く）"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="1.5" width="14" height="21" rx="3"/><path d="M10.5 19.3h3"/></svg>Android版の使い方<span aria-hidden="true">↗</span></a>
+<a class="menuItem androidGuide" id="win117" href="./windows/" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 17v4m-4 0h8M14 8h5v4h-5z"/></svg><div><strong>Windows 試作版の使い方・ダウンロード</strong><small>戦闘中にミニナビを自動縮小。未署名のため、ご利用は自己責任でお願いします。</small></div><span aria-hidden="true">↗</span></a>
+<a class="menuItem androidGuide" id="androidHelp" href="https://uta-mon.github.io/nobinobi-map/android/" target="_blank" rel="noopener noreferrer" aria-label="Android版の使い方（新しいタブで開く）"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="1.5" width="14" height="21" rx="3"/><path d="M10.5 19.3h3"/></svg>Android版の使い方<span aria-hidden="true">↗</span></a>
 <button class="menuItem" id="ledger">アカウント・バックアップ <svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="m8 6 6 6-6 6"/></svg></button>
 <button class="menuItem" id="rSettings">聖遺物の回収設定 <svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="m8 6 6 6-6 6"/></svg></button>
 <h3>現在地と記録</h3><button class="menuItem" id="learnMenu">地形学習と共有　›</button><small>追従時の地形をこの端末に保存します。設定から停止・消去できます。</small>
