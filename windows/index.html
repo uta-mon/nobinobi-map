@@ -75,7 +75,7 @@ footer{color:var(--dim);padding:19px 4px 30px;font-size:13px}
 <svg class="lines" width="390" height="216" viewBox="0 0 390 216" fill="none" stroke="#69c2ae" aria-hidden="true">
 <defs><path id="ring" d="M9 -91C72 -106 96 -53 92 7S45 110 -5 94 -96 50 -93 10 -54 -76 9 -91Z"/></defs>
 <g transform="translate(257 124) rotate(22)"><use href="#ring" transform="scale(.86)"/><use href="#ring" transform="scale(1.08)"/><use href="#ring" transform="scale(1.3)"/><use href="#ring" transform="scale(1.52)"/><use href="#ring" transform="scale(1.74)"/><use href="#ring" transform="scale(1.96)"/></g></svg>
-<div><div class="tag"><span>Windows x64</span>v0.9.50 β ・ Electron</div>
+<div><div class="tag"><span>Windows x64</span>v0.9.51 β ・ Electron</div>
 <h1>Windows 試作版</h1>
 <p>原神の上にミニナビを表示。敵の HP バーを検出すると縮小し、消えると元に戻ります。</p></div>
 <img src="../airu98-192.png" alt="アイル" width="192" height="192">
@@ -91,18 +91,20 @@ footer{color:var(--dim);padding:19px 4px 30px;font-size:13px}
 <p>Microsoft Store の審査、Windows 実機での動作確認、Defender による検査は未実施です。</p>
 <p>「Windows によって PC が保護されました」などの警告や脅威の検出があれば、実行を中止してください。保護機能は無効にしないでください。</p>
 </div>
-<a class="down" id="downloadZip" href="./Teyvat-Windows-0950-Setup.zip" download="Teyvat-Windows-0950-Setup.zip" aria-describedby="filename">
+<a class="down" id="downloadZip" href="./Teyvat-Windows-0951-Setup.zip" download="Teyvat-Windows-0951-Setup.zip" aria-describedby="filename">
 <svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Windows 試作版をダウンロード</a>
-<p class="file" id="filename">Teyvat-Windows-0950-Setup.zip<br>約 3.9 MB ・ セットアップ用 ZIP</p>
-<p>v0.9.50 では、静止中の照合を減らし、見覚えのある地形を再確認します。現在地の青い矢印は推定したキャラクターの向きです。</p>
-<div class="links"><a href="https://github.com/uta-mon/nobinobi-map/releases/tag/windows-electron-v0.9.50" target="_blank" rel="noopener noreferrer">GitHub のリリース情報 ↗</a></div>
+<p class="file" id="filename">Teyvat-Windows-0951-Setup.zip<br>約 3.9 MB ・ セットアップ用 ZIP</p>
+<p>初回は画面左のゲーム内ミニマップの下に小窓を配置します。縦長では現在地を上、移動先を下に表示し、横長では左右に並べます。中央固定中は別マップの目的地へ表示が飛びません。</p>
+<div class="links"><a href="https://github.com/uta-mon/nobinobi-map/releases/tag/windows-electron-v0.9.51" target="_blank" rel="noopener noreferrer">GitHub のリリース情報 ↗</a></div>
+<details><summary>以前の v0.9.50 に戻すには</summary><p>新版を完全に終了してから、デスクトップの「テイワットナビ 0.9.50」を開きます。探索記録と設定は共通です。旧版を削除している場合は <a href="./Teyvat-Windows-0950-Setup.zip" download>v0.9.50 の ZIP</a> を利用できます。</p>
+<p>旧版 ZIP の SHA-256</p><pre>4701a58b5501367498ad9c65a40ee688d1216e0734cfc94de0da76239adfe30f</pre></details>
 <details><summary>以前の v0.9.45 に戻すには</summary><p>新版を完全に終了してから、デスクトップの「テイワットナビ 0.9.45」を開きます。探索記録と設定は共通です。旧版を削除している場合は <a href="./Teyvat-Windows-0945-Setup.zip" download>v0.9.45 の ZIP</a> を利用できます。</p>
 <p>旧版 ZIP の SHA-256</p><pre>ed2261244eaa7f9393a246975bb6b05297e6c253a9ed244e1e977280fc2b95d0</pre></details>
 <details><summary>ダウンロードした ZIP の照合方法</summary>
 <p>ZIP を保存したフォルダーで PowerShell を開き、次のコマンドを実行します。</p>
-<pre><code>Get-FileHash -Algorithm SHA256 .\Teyvat-Windows-0950-Setup.zip</code></pre>
+<pre><code>Get-FileHash -Algorithm SHA256 .\Teyvat-Windows-0951-Setup.zip</code></pre>
 <p>表示された SHA-256 が次の値と一致するか確認します。英字の大文字と小文字は区別しません。</p>
-<div class="hashline"><code id="checksum">4701a58b5501367498ad9c65a40ee688d1216e0734cfc94de0da76239adfe30f</code><button type="button" id="copy" hidden aria-live="polite">SHA-256 をコピー</button></div>
+<div class="hashline"><code id="checksum">00e2eaa85aabf1c9073abf68383734116690f73548b271a110a951c3300929cd</code><button type="button" id="copy" hidden aria-live="polite">SHA-256 をコピー</button></div>
 <p>一致しない場合は実行しないでください。一致しても安全性は保証されません。</p>
 </details>
 </section>
@@ -110,9 +112,9 @@ footer{color:var(--dim);padding:19px 4px 30px;font-size:13px}
 <h2 id="how">起動とミニナビの使い方</h2>
 <ol>
 <li><h3>ZIP をすべて展開する</h3><p>ZIP のハッシュを照合し、Windows セキュリティで検査します。「すべて展開」を選び、使い方.txt を確認してください。</p></li>
-<li><h3>ナビをセットアップする</h3><p><b>TeyvatSetup-0950.exe</b> と同名の .config を一緒に置き、通常権限で EXE を開きます。「インストール」→「起動する」と進みます。次回からはデスクトップのショートカットを使います。</p></li>
+<li><h3>ナビをセットアップする</h3><p><b>TeyvatSetup-0951.exe</b> と同名の .config を一緒に置き、通常権限で EXE を開きます。「インストール」→「起動する」と進みます。次回からはデスクトップのショートカットを使います。</p></li>
 <li><h3>原神のウィンドウを共有する</h3><p>原神をボーダーレスかウィンドウ表示にし、「画面共有」で原神のウィンドウを選びます。設定の「案内の方角」から上下左右か東西南北を選べます。</p></li>
-<li><h3>ミニナビを配置する</h3><p>Ctrl + Alt + M で開閉します。左上のミニマップと重ならない場所に置いてください。Ctrl + Alt + T でクリック透過を切り替えます。</p></li>
+<li><h3>ミニナビを配置する</h3><p>Ctrl + Alt + M で開閉します。上端をドラッグして移動し、歯車から縦長・横長を選べます。小窓の位置・サイズ・表示モードは次回も使えます。背面に回ったら Ctrl + Alt + B で前面に戻します。Ctrl + Alt + T でクリック透過を切り替えます。位置をリセットするには「Windows 版」から「ミニナビを左の初期位置に戻す」を選びます。</p></li>
 <li><h3>戦闘中の自動縮小を調整する</h3><p>小窓の歯車から自動縮小と復元までの秒数を選べます。Ctrl + Alt + R ですぐに地図へ戻せます。</p></li>
 </ol>
 <details><summary>共有映像を隠して追従を続ける</summary><p>ゲーム映像の右上にある「隠す」でプレビューと操作パネルをまとめて隠せます。画面共有は続きます。「映像を表示」で元の位置に戻せます。共有自体を終了するときは「共有を停止」を押してください。</p></details>
