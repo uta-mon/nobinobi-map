@@ -1661,6 +1661,63 @@ html.mobileUI #toolbox .menuItem{min-height:44px}
   html:not(.mobileUI) body #switcher:has(#teyvat-account:not([hidden])){gap:0;padding-inline:4px}
 }
 </style>
+<style id="teyvat-tabs-style">
+/* Keep the app names, order and selected state identical on both sites. */
+.teyvat-tabs:not([hidden]) {
+  box-sizing:border-box; display:flex; align-items:stretch; gap:3px; padding:3px;
+  flex:none; width:310px; border-radius:14px; color:#214970; background:#e9f1fc;
+  font:600 15px/1.3 system-ui,"Hiragino Sans","Yu Gothic",sans-serif;
+}
+.teyvat-tabs > :is(a,span) {
+  box-sizing:border-box; display:flex; flex:1; align-items:center; justify-content:center;
+  gap:6px; margin:0; padding:0 4px; min-height:40px; color:inherit; border-radius:11px;
+  font:inherit; white-space:nowrap; letter-spacing:normal; text-decoration:none;
+  touch-action:manipulation; -webkit-tap-highlight-color:transparent;
+}
+.teyvat-tabs > [aria-current=page] {
+  color:white; background:#0866d5; box-shadow:0 1px 3px #16376030;
+}
+.teyvat-tabs svg {width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.teyvat-tabs a:focus-visible {outline:3px solid #095bb1;outline-offset:1px}
+.teyvat-tabs a:active {background:#ccdef7}
+@media(hover:hover){.teyvat-tabs a:hover{background:#d5e6ff;text-decoration:none}}
+@media(max-width:370px){.teyvat-tabs:not([hidden]){font-size:14px}}
+@media(max-width:325px){.teyvat-tabs svg{display:none}}
+:root[data-theme=dark] .teyvat-tabs{background:#23334b;color:#e2efff}
+:root[data-theme=dark] .teyvat-tabs a:hover{background:#334e72}
+#switcher #teyvat-tabs[hidden]{display:none!important}
+#switcher:has(#teyvat-tabs:not([hidden])) .brand{display:none}
+#switcher #teyvat-tabs:not([hidden]){margin-right:auto}
+@media(max-width:1070px){
+  html:not(.land93) body:has(#teyvat-tabs:not([hidden])){
+    --bar:calc(106px + env(safe-area-inset-top));
+  }
+  html:not(.land93) body #switcher:has(#teyvat-tabs:not([hidden])){
+    position:relative; padding-top:calc(57px + env(safe-area-inset-top));
+  }
+  html:not(.land93) body #switcher #teyvat-tabs:not([hidden]){
+    position:absolute; top:calc(6px + env(safe-area-inset-top)); margin:auto;
+    left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));
+    width:auto; max-width:480px;
+  }
+  html:not(.land93) #switcher .teyvat-tabs > *{min-height:44px}
+}
+html.mobileUI.land93:not(.mapWide93) body #switcher:not(.open100) #teyvat-tabs:not([hidden]){
+  display:flex!important;position:absolute;top:0;left:calc(100% + 7px);
+  width:clamp(236px,39vw,290px);font-size:13px;box-shadow:0 1px 5px #0b244733;
+}
+html.mobileUI.land93 #switcher #teyvat-tabs > *{min-height:calc(var(--h100) - 6px)}
+/* Host toolbar hides generic spans and SVGs on small screens. */
+#switcher #teyvat-tabs > :is(span,a){display:flex;font:inherit;opacity:1}
+@media(min-width:350px){
+  html:not(.land93) body #switcher #teyvat-tabs svg{display:block!important;width:18px;height:18px}
+}
+@media(max-width:670px){html.mobileUI.land93 #switcher #teyvat-tabs svg{display:none}}
+@media(min-width:1071px){
+  #switcher:has(#teyvat-tabs:not([hidden])) #mxMoney{margin-right:0}
+  #switcher:has(#teyvat-tabs:not([hidden])) #castToggle{margin-left:8px}
+}
+</style>
 </head>
 <body><style>
 </style><style>
@@ -1708,12 +1765,16 @@ img.emote72[data-expression]:not([data-expression="rest"]){animation:none!import
 <div id="percent98" style="font:700 22px/1.2 system-ui;color:#7bf5ff;font-variant-numeric:tabular-nums;margin:-5px auto 8px">0%</div><div id="status" role="status">地図データを読み込み中…</div><p id="help">アイルと一緒に、探索に出かけよう！</p></div></div></div>
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg"><symbol id="compass" viewBox="0 0 40 40"><circle cx="20" cy="20" r="15"/><path d="M20 1v6m0 26v6M1 20h6m26 0h6M9 31l7-15 15-7-7 15zM16 16l8 8"/><path d="M31 9l-7 15-8-8z" fill="currentColor"/></symbol><symbol id="menu" viewBox="0 0 24 24"><path d="M3 6h5m4 0h9M3 12h11m4 0h3M3 18h3m4 0h11"/><circle cx="10" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></symbol></svg>
 <nav id="switcher" aria-label="メインメニュー"><button id="menu100" aria-expanded="false" type="button"><svg class="uiIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg><span>メニュー</span></button>
+<div id="teyvat-tabs" class="teyvat-tabs" role="navigation" aria-label="アプリ切り替え" hidden>
+  <span aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 3 3 10l8 3 3 8z"/></svg>ナビゲーション</span>
+  <a href="./artifact-lab/" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m10 3 2.6 7 7 2.6-7 2.6L10 22l-2.6-6.8L1 12.6 7.4 10zM19 2v5m-2.5-2.5h5"/></svg>聖遺物ラボ</a>
+</div>
 <div class="brand"><svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 1 14.5 9.5 23 12 14.5 14.5 12 23 9.5 14.5 1 12 9.5 9.5Z M5 5 7 7M19 5 17 7M5 19 7 17M19 19 17 17"/></svg><b>テイワットナビゲーション</b></div>
 
 <button id="mxMoney"><svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6 17 15H7Z M12 10v8"/></svg>モラ一覧</button>
 <button id="hubButton"><svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 19V9m6 10V4m6 15v-7m5 7H2"/></svg>探索記録</button>
 <button id="castToggle" aria-label="画面共有" hidden aria-pressed="false" title="ゲーム画面を共有して現在地を追従"><svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 4h20v13H2z M12 17v4m-5 0h10"/></svg><span>画面共有</span></button>
-<button id="pause71" aria-pressed="true">案内停止</button><button id="driveBtn" hidden aria-pressed="false" title="全体ルート・詳細地図・8方向案内">ナビゲーション</button><button id="miniNav" hidden title="ミニナビを最前面の小窓で表示。原神はボーダーレスかウィンドウ表示がおすすめです" aria-label="ミニナビ" aria-pressed="false"><svg class="uiIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><rect x="11" y="11" width="8" height="6" rx="1" fill="currentColor"/></svg><span>ミニナビ</span></button><button id="full71" title="アプリ全体を全画面表示" aria-label="アプリ全体を全画面表示"><svg class="uiIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m6 0h6v-6"/></svg></button><div id="teyvat-account" hidden></div><button id="navTools" title="設定" aria-label="設定"><svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4 10 2h4l1 2 2 1 3-.1 2 4-2 2v2l2 2-2 4-3-.1-2 1L14 22h-4l-1-2-2-1-3 .1-2-4 2-2v-2L2 9l2-4 3 .1Z M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg></button>
+<button id="pause71" aria-pressed="true">案内停止</button><button id="driveBtn" hidden aria-pressed="false" title="全体ルート・詳細地図・8方向案内">ルート案内</button><button id="miniNav" hidden title="ミニナビを最前面の小窓で表示。原神はボーダーレスかウィンドウ表示がおすすめです" aria-label="ミニナビ" aria-pressed="false"><svg class="uiIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><rect x="11" y="11" width="8" height="6" rx="1" fill="currentColor"/></svg><span>ミニナビ</span></button><button id="full71" title="アプリ全体を全画面表示" aria-label="アプリ全体を全画面表示"><svg class="uiIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m6 0h6v-6"/></svg></button><div id="teyvat-account" hidden></div><button id="navTools" title="設定" aria-label="設定"><svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4 10 2h4l1 2 2 1 3-.1 2 4-2 2v2l2 2-2 4-3-.1-2 1L14 22h-4l-1-2-2-1-3 .1-2-4 2-2v-2L2 9l2-4 3 .1Z M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg></button>
 </nav><div hidden><button id="atlasTab"></button><span id="navCount"></span><span id="navMora"></span><span id="who"></span></div><div id="moraHost" hidden></div>
 <section id="drive17" hidden aria-label="ナビゲーション">
  <header><strong>テイワットナビゲーション</strong><span id="dnRegion"></span><b id="dnCount"></b>
@@ -6541,6 +6602,28 @@ let updated926=assembled90;
   if (!host || !link || host.dataset.mounted) return;
   host.dataset.mounted = "true";
   link.hidden = false;
+  const tabs = document.getElementById("teyvat-tabs");
+  const labTab = tabs?.querySelector("a");
+  const sharing = () => document.getElementById("castToggle")?.getAttribute("aria-pressed") === "true"
+    || document.getElementById("castVideo")?.srcObject?.active === true;
+  if (tabs && labTab) {
+    tabs.hidden = false;
+    const updateTarget = () => {
+      if (sharing()) {
+        labTab.target = "_blank";
+        labTab.title = "画面共有を続けたまま聖遺物ラボを新しいタブで開く";
+        labTab.setAttribute("aria-label", "聖遺物ラボ（新しいタブで開く）");
+      } else {
+        labTab.removeAttribute("target");
+        labTab.removeAttribute("title");
+        labTab.removeAttribute("aria-label");
+      }
+    };
+    updateTarget();
+    const cast = document.getElementById("castToggle");
+    if (cast) new MutationObserver(updateTarget).observe(cast, {attributes:true, attributeFilter:["aria-pressed"]});
+    labTab.addEventListener("click", updateTarget);
+  }
   // Respect the map's own beforeunload and pagehide. Never simulate a share toggle.
   document.addEventListener("click", (event) => {
     if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
@@ -6550,9 +6633,7 @@ let updated926=assembled90;
     const anchor = path.find((el) => el?.tagName === "A");
     if (!(anchor === link || (inDialog && anchor?.classList.contains("switch-app")))) return;
     if (anchor.target === "_blank" || anchor.href !== link.href) return;
-    const active = document.getElementById("castToggle")?.getAttribute("aria-pressed") === "true"
-      || document.getElementById("castVideo")?.srcObject?.active === true;
-    if (active && !window.confirm("このタブで聖遺物ラボを開くと、画面共有と現在地の追従が終了します。移動しますか？")) {
+    if (sharing() && !window.confirm("このタブで聖遺物ラボを開くと、画面共有と現在地の追従が終了します。移動しますか？")) {
       event.preventDefault();
       event.stopPropagation();
     }
@@ -6561,7 +6642,7 @@ let updated926=assembled90;
     host.addEventListener(type, (event) => event.stopPropagation());
   }
   // A blocked account module must not block the map or hide the direct Lab link.
-  import("./teyvat-account/account.js").then(() => {
+  import("./teyvat-account/account.js?v=ios-tabs1").then(() => {
     if (host.shadowRoot?.querySelector(".account-open")) host.hidden = false;
   }).catch(() => {
     host.hidden = true;
