@@ -6642,7 +6642,7 @@ let updated926=assembled90;
     host.addEventListener(type, (event) => event.stopPropagation());
   }
   // A blocked account module must not block the map or hide the direct Lab link.
-  import("./teyvat-account/account.js?v=ios-tabs1").then(() => {
+  import("./teyvat-account/account.js?v=ios-lab2").then(() => {
     if (host.shadowRoot?.querySelector(".account-open")) host.hidden = false;
   }).catch(() => {
     host.hidden = true;
