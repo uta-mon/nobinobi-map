@@ -3,22 +3,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self' wss://teyvat-map-link.uta1digimon.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'"><title>地図と案内｜テイワットナビゲーション</title>
-<link href="view.css" rel="stylesheet">
-<script type="module" src="view.js"></script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self' wss://teyvat-map-link.uta1digimon.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'"><title>地図と案内｜テイワットナビゲーション v0.9.111</title>
+<link href="view.css?v=111" rel="stylesheet">
+<script type="module" src="view.js?v=111"></script>
 </head>
 <body>
-<header><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 15 26 6 17 26 14 18Z" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>テイワットナビゲーション<span id="badge">接続中</span></header>
+<header><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 15 26 6 17 26 14 18Z" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>テイワットナビゲーション<span id="badge">接続中</span><button id="stop">切断</button></header>
 <main>
-  <canvas hidden></canvas>
+  <canvas hidden aria-label="共有地図。ドラッグで移動、ピンチまたはダブルタップで拡大"></canvas>
   <div id="prompt" role="status"><small>地図と案内の共有</small><h1 id="title">接続を確認しています</h1><b id="pin"></b><p id="note">スマホからPCの操作はできません。</p></div>
   <div id="zone" hidden><span id="place"></span><span id="kind"></span></div>
   <p id="loading" hidden></p>
+  <nav id="tools" hidden aria-label="地図の操作">
+    <button id="full" aria-label="全画面表示" title="全画面表示" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><path d="M4 9h5V4m6 0v5h5m0 6h-5v5m-6 0v-5H4"/></svg></button>
+    <div id="zoom"><button id="plus" aria-label="拡大"><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg></button><button id="minus" aria-label="縮小"><svg viewBox="0 0 24 24"><path d="M4 12h16"/></svg></button></div>
+    <button id="center" aria-label="現在地に戻る" title="現在地に戻る"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/></svg></button>
+  </nav>
   <div id="guide" hidden>
-    <div id="arrow" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M20 32V8m-11 11 11-11 11 11" fill="none" stroke="white" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/></svg></div>
-    <div><strong id="next"></strong><small id="detail"></small></div>
-    <b id="dist"></b>
+    <div id="summary" hidden><canvas id="icon" aria-hidden="true" width="48" height="48"></canvas><strong id="type"></strong><b id="order"></b><span id="near"></span></div>
+    <div id="instruction"><div id="arrow" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M20 32V8m-11 11 11-11 11 11" fill="none" stroke="white" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/></svg></div>
+    <div><strong id="next"></strong><small id="detail"></small></div><b id="dist"></b></div>
   </div>
 </main>
-<footer><div><strong>地図と案内のみ</strong><small>閲覧専用 ・ 位置データを暗号化</small></div><button id="stop">切断</button></footer>
 </body></html>
