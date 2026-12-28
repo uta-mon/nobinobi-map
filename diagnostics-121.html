@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>追従の診断｜テイワットナビゲーション</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#152e45;background:#f3f7fb;font:15px/1.65 system-ui,'Yu Gothic UI',sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:960px;margin:auto;padding:36px 24px}header{display:flex;align-items:center;gap:10px;font-weight:750;color:#11588a;font-size:14px}
+svg{padding:7px;background:#076aca;border-radius:10px}h1{font-size:clamp(25px,4vw,32px);margin:22px 0 5px}p{margin:2px 0;color:#455f76}
+h2{margin:24px 0 10px;font-size:18px}.inputs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0 12px}
+article,.table{background:white;border:1px solid #d7e2ef;border-radius:14px;padding:18px}
+article{border-top:4px solid var(--color)}.a{--color:#0864cb}.b{--color:#008477}article strong{color:var(--color)}
+label{display:block;cursor:pointer;position:relative;background:#edf5ff;padding:10px;text-align:center;color:#065eae;font-weight:bold;border-radius:9px}
+label:focus-within{outline:3px solid #1566c0}input{position:absolute;opacity:0;inset:0;width:100%;cursor:pointer}article p{min-height:50px;font-size:14px;margin:8px 0}
+.table{padding:3px 17px}table{border-collapse:collapse;width:100%;table-layout:fixed;text-align:right}th,td{padding:11px 6px;line-height:1.45;border-bottom:1px solid #e1e9ef;vertical-align:top;overflow-wrap:anywhere}
+th:first-child{text-align:left;width:42%;font-weight:550}th{font-size:14px;color:#385571}td{font-weight:650}tr:last-child>*{border:0}i{display:block;margin:5px 0 0 auto;background:var(--color);height:6px;border-radius:3px}
+button{font:inherit;color:#12599c;border:0;cursor:pointer;padding:9px 0;background:none}footer{font-size:14px;margin:16px 0;line-height:1.8}
+@media(max-width:580px){main{padding:20px 12px}.inputs{gap:8px}article{padding:11px 10px}article p{min-height:72px}label,th,td{font-size:13px}.table{padding:0 7px}td,th{padding:10px 3px}th:first-child{width:38%}}
+</style></head>
+<body><main>
+<header><svg width="36" height="36" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 21 3l-7 18-3-8Z" stroke="white" stroke-width="2" fill="none" stroke-linejoin="round"/></svg>テイワットナビゲーション</header>
+<h1>追従の診断を比較</h1>
+<p>設定の「追従の診断・負荷表示」で保存した JSON を選びます。1件だけでも確認できます。</p>
+<div class="inputs">
+<article class="a"><strong>記録 A</strong><p role="status">比較の基準になる記録</p><label>A を選ぶ<input type="file" accept=".json,application/json"></label></article>
+<article class="b"><strong>記録 B</strong><p role="status">同じ条件で試した記録</p><label>B を選ぶ<input type="file" accept=".json,application/json"></label></article>
+</div>
+<p>このページは端末内で動作します。選んだファイルの保存や送信は行いません。</p>
+<div id="metrics"></div>
+<footer><p>棒の長さは各行で大きいほうを基準にしています。「—」は未計測または対象外です。位置の確定回数から正解率は判断できません。地図後の大移動にはワープ以外も含まれます。</p>
+<p>メモリの計測範囲はアプリとブラウザで異なります。異なる環境の数値は直接比較できません。</p>
+<button id="clear" type="button">選択を解除</button></footer>
+</main>
+<script>
+'use strict';
+const files=[null,null],nodes=[...document.querySelectorAll('article')],epoch=[0,0],defaults=nodes.map(el=>el.querySelector('p').textContent);
+const el=(tag,text)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;return e};
+function read(d,path){
+ const n=path.split('.').reduce((v,k)=>v?.[k],d);
+ return Number.isFinite(n)&&n>=0&&n<1e12?n:null
+}
+function draw(){
+ const box=document.querySelector('#metrics');box.replaceChildren();
+ if(!files.some(Boolean))return;
+ function table(name,rows){
+  const div=el('div'),t=el('table'),header=el('tr');div.className='table';
+  for(const h of ['項目','記録 A','記録 B'])header.append(el('th',h));
+  t.append(header);
+  for(const [label,key,unit] of rows){
+   const r=el('tr'),h=el('th',label);h.scope='row';r.append(h);
+   const x=files.map(d=>read(d,key)),max=Math.max(0,...x);
+   for(let i=0;i<x.length;i++){
+    const n=x[i],td=el('td',n==null?'—':n.toLocaleString('ja-JP')+' '+unit);
+    if(n&&max){const bar=el('i');bar.className=i?'b':'a';bar.style.width=(100*n/max)+'%';td.append(bar)}
+    r.append(td)
+   }
+   t.append(r)
+  }
+  div.append(t);box.append(el('h2',name),div)
+ }
+ table('追従と照合',[
+ ['地図準備の待ち','setup.readyMs','ms'],['初回の確定','setup.firstFixMs','ms'],
+ ['照合','tracking.total','回'],['位置の確定','tracking.confirmed','回'],
+ ['直近の照合の中央値','tracking.recent120.medianMs','ms'],['直近の照合の95%点','tracking.recent120.p95Ms','ms'],
+ ['1.15秒を超えた照合','tracking.over1150ms','回'],['最長の中断','tracking.maxGapMs','ms'],
+ ['階層判定の保留','recovery.heldFloor','回'],['期限切れ','recovery.expired','件'],['計測中断','recovery.interrupted','件']]);
+ for(const [k,title] of [['manual','手動再探索'],['auto','自動再探索'],['map','地図後の大移動（推定）']]){
+  const prefix='recovery.'+k+'.';
+  table(title,[['集計数',prefix+'count','件'],['平均',prefix+'meanMs','ms'],['中央値',prefix+'medianMs','ms'],['95%点',prefix+'p95Ms','ms'],['最長',prefix+'maxMs','ms']])
+ }
+ table('計測した負荷',[['アプリCPUの平均','resources.cpuSumPercent.mean','%'],['アプリCPUの最大','resources.cpuSumPercent.max','%'],['アプリの最大メモリ','resources.workingSetSumMiB.max','MiB'],['Webの最大JSヒープ','resources.jsHeapMiB.max','MiB']])
+}
+nodes.forEach((article,i)=>{
+ const input=article.querySelector('input'),desc=article.querySelector('p');
+ input.onchange=async()=>{
+  const f=input.files[0];if(!f)return;
+  const token=++epoch[i];files[i]=null;draw();desc.textContent='確認中…';
+  try{
+   if(f.size>65536)throw Error();
+   const a=JSON.parse((await f.text()).replace(/^\uFEFF/,''));
+   if(epoch[i]!==token)return;
+   if(a.format!==1||!/^0\.9\.\d{1,4}$/.test(String(a.version))||typeof a.version!=='string'||!['web','electron'].includes(a.platform)||read(a,'sessionMs')==null||read(a,'tracking.total')==null||!a.recovery||!a.resources)throw Error();
+   files[i]=a;desc.textContent=(a.platform==='web'?'Web':'Electron')+'  v'+a.version+' ・ '+Math.round(a.sessionMs/1000)+'秒'+(a.running?'（追従中）':'（終了）')
+  }catch{if(epoch[i]===token)desc.textContent='診断用のJSONを選び直してください。'}
+  input.value='';draw()
+ }
+});
+document.querySelector('#clear').onclick=()=>{nodes.forEach((a,i)=>{epoch[i]++;files[i]=null;a.querySelector('p').textContent=defaults[i];a.querySelector('input').value=''});draw()}
+</script></body></html>
