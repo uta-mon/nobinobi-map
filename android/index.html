@@ -2,186 +2,414 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#102d38">
-<title>Android版の使い方｜テイワットナビゲーション</title>
-<meta name="description" content="Android端末1台で原神のプレイ中に通知で案内を受ける手順。試作APKのインストール、マイルートの作成、ミニマップの調整、画面共有の開始と停止を説明します。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f6fa">
+<meta name="referrer" content="no-referrer">
+<title>Android版の使い方・APKダウンロード｜テイワットナビゲーション</title>
+<meta name="description" content="Androidで原神を遊びながら通知で案内を受ける方法、PCの地図をスマホで見る方法、ブラウザで探索を記録する方法。試作版APKの対応機種と導入手順も確認できます。">
+<link rel="canonical" href="https://uta-mon.github.io/nobinobi-map/android/">
 <link rel="icon" href="../airu98-192.png">
 <style>
+:root{color-scheme:light;--ink:#192435;--dim:#4a5c72;--blue:#0065ca;--link:#005abb;--pale:#edf5ff;--line:#dce3ed;--bg:#f5f6fa}
 *{box-sizing:border-box}
-:root{color-scheme:light;--ink:#102f38;--teal:#066c62;--navy:#102d38;--gold:#ffda86;--line:#cfdfdb;--paper:#f6f8f4;--dim:#425e64}
-html{scroll-padding-top:1em;-webkit-text-size-adjust:100%}
-body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.8 system-ui,-apple-system,"Hiragino Sans","Yu Gothic UI","Noto Sans JP",sans-serif;overflow-wrap:anywhere}
-a{color:var(--teal);font-weight:700;text-underline-offset:4px}
-a:focus-visible,summary:focus-visible{outline:3px solid #228ddf;outline-offset:4px}
-h1,h2,h3,p{margin:0}h1,h2,h3{font-weight:800;line-height:1.45}
-.wrap{width:min(100% - 40px,950px);margin-inline:auto}
-header{background:var(--navy);color:white}
-header .wrap,.logo,.btn,.back,.notice div,.actions,.eyebrow,.links{display:flex;align-items:center;gap:10px}
-header .wrap{min-height:64px;justify-content:space-between}
-.logo{font-size:17px;font-weight:780;letter-spacing:.02em;color:white;text-decoration:none}
-.logo svg{color:var(--gold);width:29px;height:29px;flex:none;stroke:currentColor;fill:none;stroke-width:1.4;stroke-linejoin:round}
-.back{color:white;border:1px solid #62828a;padding:6px 14px;min-height:44px;border-radius:12px;text-decoration:none;font-size:14px;white-space:nowrap}
-.hero{background:radial-gradient(ellipse at 80% 40%,#165c5e,transparent 56%),linear-gradient(110deg,#103742,#104349);color:white;position:relative;isolation:isolate;overflow:hidden}
-.hero>.wrap{display:grid;grid-template-columns:1.2fr 1fr;align-items:center;padding-block:46px;gap:30px}
-.contours{position:absolute;right:-40px;top:0;z-index:-1;height:100%;opacity:.16;pointer-events:none}
-.eyebrow{font-size:13px;font-weight:700;color:#b9f4e2;letter-spacing:.03em;gap:12px;flex-wrap:wrap}
-.eyebrow b{background:#18404a;border:1px solid #5da69f;border-radius:7px;padding:2px 9px;color:#dcfff4}
-h1{font-size:clamp(28px,4.2vw,42px);letter-spacing:.015em;margin:10px 0}
-.lead{color:#f3faf6;max-width:26em;font-weight:500}
-.actions{margin-top:22px;gap:18px;flex-wrap:wrap}
-.btn{background:var(--gold);color:#1a363b;min-height:48px;padding:10px 20px;justify-content:center;border-radius:13px;text-decoration:none;font-weight:800}
-.btn:hover{background:#ffe5ad}.actions a:not(.btn){color:#e6fff7;font-size:14px;display:inline-flex;align-items:center;min-height:44px}
-.demo{display:flex;align-items:center;justify-content:center;position:relative;min-height:225px}
-.demo img{width:142px;height:auto;position:absolute;right:1%;bottom:0;filter:drop-shadow(0 9px 14px #09252955)}
-.notice{background:#f9fcf8;color:var(--ink);padding:16px 20px;border-radius:20px;position:relative;margin:0 77px 68px 0;box-shadow:0 12px 28px #06202b3b;min-width:240px}
-.notice small{font-size:12px;color:#50666b;font-weight:600}.notice strong{display:block;font-size:25px;line-height:1.2;letter-spacing:.02em}
-.notice div{gap:14px;margin-top:8px}.notice svg{width:48px;height:48px;flex:none}
-.notice:after{content:"";position:absolute;bottom:-12px;right:35px;background:inherit;width:24px;height:24px;clip-path:polygon(0 0,100% 0,100% 100%)}
-main>.wrap{max-width:820px}
-.status{margin:24px auto 16px;background:#fff4d9;border:1px solid #ebd59f;padding:16px 20px;border-radius:16px;color:#61451b;font-size:15px}
-.status strong{display:block;font-size:16px;margin-bottom:3px}
-.get-apk{margin-top:14px;background:#06655d;color:white;min-height:52px;display:inline-flex;align-items:center;justify-content:center;gap:11px;flex-wrap:wrap;max-width:100%;padding:10px 18px;border-radius:12px;line-height:1.45;text-decoration:none;font-size:16px}
-.get-apk:hover,.get-apk:focus-visible{background:#054f4a}
-.get-apk svg{flex:none;width:22px;height:22px;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:2}
-.get-apk small{font-weight:600;font-size:13px;color:#cefaeb}
-@media(max-width:650px){.get-apk{display:flex;width:100%;gap:8px;font-size:15px;padding:12px 8px}}
-@media(max-width:370px){.get-apk{font-size:14px;gap:6px}.get-apk small{font-size:12px}}
-.links{padding:4px 0 18px;gap:4px 22px;flex-wrap:wrap;font-size:14px;border-bottom:1px solid var(--line)}
-.links a{min-height:44px;display:flex;align-items:center;text-decoration:none;gap:6px}.links a:hover{text-decoration:underline}
-.links span{font-size:12px;color:#597272;font-variant-numeric:tabular-nums}
-.steps{counter-reset:step;list-style:none;margin:0;padding:0}
-.steps>li{position:relative;counter-increment:step;padding:30px 0 30px 62px}
-.steps>li+li{border-top:1px solid var(--line)}
-.steps>li:before{content:counter(step);position:absolute;left:0;top:27px;display:grid;place-items:center;border-radius:50%;width:42px;height:42px;background:var(--teal);color:white;font-size:20px;font-weight:740}
-h2{font-size:clamp(20px,3vw,24px);margin:0 0 14px}
-.steps p+p{margin-top:12px}
-ol ol{padding-left:1.45em;margin:0}#install ol{margin-top:14px}ol ol li+li{margin-top:9px}ol ol li::marker{font-weight:750;color:var(--teal)}
-.steps strong{color:#094e49}code{font:600 .94em/1.55 ui-monospace,monospace;color:#183e47}
-.hint{padding:12px 16px;font-size:15px;background:#e1f1eb;color:#204e4d;border-radius:12px;margin-top:16px}
-.map{display:inline-flex;align-items:center;margin-top:16px;font-size:15px;border:1px solid #aacbc3;min-height:46px;border-radius:10px;background:white;padding:7px 15px;text-decoration:none}
-.map:hover{background:#e2f5f0}.faq{padding-block:28px 42px;border-top:1px solid var(--line)}
-details{border-bottom:1px solid var(--line)}
-summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:52px;padding-block:11px;cursor:pointer;font-weight:700}
+[hidden]{display:none!important}
+html{scroll-padding-top:96px;-webkit-text-size-adjust:100%}
+body{margin:0;padding:0 max(18px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));background:var(--bg);color:var(--ink);font:16px/1.72 system-ui,-apple-system,"Hiragino Sans","Yu Gothic UI",Meiryo,sans-serif;overflow-wrap:anywhere}
+.wrap{max-width:1040px;margin:auto}
+a{color:var(--link);font-weight:650;text-underline-offset:4px}
+a,summary,button{touch-action:manipulation}
+a:focus-visible,summary:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #116cde;outline-offset:3px}
+a:hover{color:#004087}
+h1,h2,h3,p,figure,ol,ul{margin:0}
+h1,h2,h3{line-height:1.42;letter-spacing:.005em;text-wrap:balance}
+h2{font-size:21px}
+h3{font-size:16px}
+p,li{line-break:strict}
+svg{display:block;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+img{display:block;max-width:100%;height:auto}
+.top,.top a,.modes a,.tag,.button,.jump,footer,.sample,.row,.subnav{display:flex;align-items:center;gap:10px}
+.top,footer{justify-content:space-between;flex-wrap:wrap}
+.top{min-height:68px;padding-top:env(safe-area-inset-top)}
+.top a{min-height:44px;color:var(--ink);text-decoration:none;font-weight:750}
+.top svg{color:var(--blue)}
+.top .back{gap:6px;font-size:14px}
+.top a:hover,footer a:hover{text-decoration:underline}
+.hero{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;padding:28px 36px;gap:22px;overflow:hidden;border:1px solid #cee2fc;border-radius:20px;background:linear-gradient(107deg,#edf6ff 0%,#e3f0ff 63%,#d9eaff 100%)}
+.tag{font-size:13px;letter-spacing:.02em;font-weight:700;color:var(--link)}
+.tag a{display:inline-flex;align-items:center;min-height:44px;margin-block:-9px;gap:5px}
+.tag span{color:white;background:var(--blue);border-radius:7px;padding:2px 10px;letter-spacing:0}
+h1{font-size:clamp(32px,4vw,42px);line-height:1.25;margin:9px 0 10px;letter-spacing:-.02em}
+.hero p{font-size:16px;font-weight:550;max-width:36em}
+.contours{position:absolute;z-index:-1;right:-34px;top:50%;transform:translateY(-50%);color:#97c1fe;opacity:.64;stroke-width:1}
+.trail{position:absolute;right:143px;bottom:9px;color:#548fdd;z-index:-1}
+.hero img{width:148px;margin-right:2%;filter:drop-shadow(0 6px 4px #194a8320)}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:#e6ebf3;padding:5px;border-radius:15px;margin:18px 0}
+.modes a{justify-content:center;min-height:49px;border-radius:11px;text-decoration:none;font-size:16px;color:#354d6a;line-height:1.4;font-weight:700}
+.modes a:hover{background:#f7faff}
+.modes a[aria-current]{color:white;background:var(--blue);box-shadow:0 2px 4px #0060c329}
+.modes svg{width:22px;height:22px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:18px;align-items:start;margin-bottom:18px}
+.card{padding:24px 27px;background:#fff;border:1px solid var(--line);border-radius:18px}
+.card p,.steps li,.faq{font-size:15px;color:var(--dim)}
+.card p{margin-top:8px}
+.card p b,.steps b,.faq summary{color:var(--ink)}
+.row{justify-content:space-between;flex-wrap:wrap;gap:5px 10px}
+.badge{display:inline-block;background:#e8f2ff;color:var(--link);font-size:13px;font-weight:700;padding:3px 10px;border-radius:7px;white-space:nowrap}
+.sample{margin-top:16px;border:1px solid #d6e8fc;border-radius:13px;background:#f1f7ff;padding:13px 15px;gap:13px;line-height:1.4}
+.sample svg{width:43px;height:43px;padding:8px;border-radius:12px;color:white;background:var(--blue);stroke-width:2.4}
+.sample strong{font-size:21px;margin-right:10px}
+.sample span{font-weight:650;font-size:15px;color:#265281}
+.sample small{display:block;color:var(--dim);font-size:12px}
+.card .requirements{color:var(--ink);font-size:15px;margin-top:16px;font-weight:700}
+.card .warning{padding:12px 15px;border-radius:11px;background:#fff5e0;color:#643e00;font-size:14px;margin:10px 0 15px}
+.button{justify-content:center;padding:12px;min-height:53px;text-decoration:none;line-height:1.5;border-radius:12px;font-weight:700;background:var(--blue);color:white}
+.button:hover{background:#0055b1;color:white}
+.button small{font-weight:550;color:#eaf4ff;font-size:13px}
+.button svg,.jump svg{width:21px;height:21px}
+.card .file{font-size:13px;text-align:center;margin:6px 0 14px}
+.jump{justify-content:center;min-height:46px;padding:8px 12px;font-size:15px;font-weight:700;color:var(--link);text-decoration:none;background:#eaf3ff;border-radius:10px;margin-top:12px}
+.jump:hover{background:#dceaff}
+.subnav{font-size:14px;margin-top:12px;gap:4px 18px;flex-wrap:wrap}
+.subnav a,footer a{display:inline-flex;align-items:center;min-height:44px}
+.steps{list-style:none;counter-reset:step;margin-top:19px;padding:0}
+.steps li{position:relative;counter-increment:step;padding:0 0 22px 44px}
+.steps li:last-child{padding-bottom:0}
+.steps li:before{content:counter(step);position:absolute;left:0;top:-3px;display:grid;place-items:center;width:31px;height:31px;color:var(--link);background:#e5f1ff;font:700 16px/1 system-ui;border-radius:50%}
+.steps li:not(:last-child):after{content:"";position:absolute;left:15px;top:34px;bottom:9px;border-left:2px dotted #d2deef}
+.steps h3{color:var(--ink)}
+.steps p{margin-top:5px}
+.steps .note{font-size:14px;border-left:3px solid #93c0f7;padding-left:11px;margin-top:10px}
+details{border-top:1px solid var(--line)}
+details:last-child{margin-bottom:-5px}
+summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:49px;font-size:15px;color:var(--link);font-weight:700;list-style:none;padding:9px 0;line-height:1.5}
 summary::-webkit-details-marker{display:none}
-summary:after{content:"＋";color:var(--teal);font-size:18px}details[open] summary:after{content:"−"}
-details p{padding:0 2px 17px;color:var(--dim);font-size:15px}
-footer{background:var(--navy);color:#e1ebe9;padding:26px 0 max(26px,env(safe-area-inset-bottom));font-size:13px}
-footer .wrap{display:flex;gap:15px;justify-content:space-between;align-items:center;flex-wrap:wrap}footer a{color:var(--gold);display:inline-flex;align-items:center;min-height:44px}
-@media(max-width:780px){
- .hero>.wrap{grid-template-columns:1fr 258px;gap:12px;padding-block:30px}
- .notice{margin:0 36px 94px 0;min-width:212px;padding:12px 14px}.demo img{width:114px}
- .actions{gap:12px}.links{gap:2px 15px}
+summary:after{content:"";height:8px;width:8px;flex:none;margin:0 5px 4px 0;border:solid var(--blue);border-width:0 2px 2px 0;transform:rotate(45deg)}
+details[open]>summary:after{transform:rotate(225deg);margin-top:7px}
+details p,.card details p{margin:0 0 14px;font-size:14px}
+.steps details{border:0;margin-top:4px}
+.steps details summary{min-height:44px;background:#f3f6fb;padding:9px 12px;border-radius:9px;font-size:14px}
+.steps details[open] summary{margin-bottom:10px}
+.example{margin:12px auto;max-width:364px;border:1px solid var(--line);border-radius:12px;padding:8px 11px 12px;background:#f5f5f7}
+.example img{margin:auto}
+.steps figcaption{font-size:13px;color:var(--dim);margin-top:5px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.94em;color:#152d45;user-select:all}
+#digest{display:block;white-space:normal;word-break:break-all;background:#f3f6fa;border-radius:9px;font-size:13px;padding:10px 12px;line-height:1.6;margin:5px 0 12px}
+#verify{font-size:14px;color:var(--dim);margin:10px 0}
+#verify label{font-weight:650;color:var(--ink)}
+input[type=file]{display:block;width:100%;min-height:46px;font:inherit;margin:7px 0}
+input::file-selector-button{font:inherit;font-weight:700;padding:9px 13px;color:var(--link);background:var(--pale);border:0;border-radius:9px;cursor:pointer;min-height:44px}
+output{display:block;font-weight:650;color:#07654c}
+output.problem{color:#a42825}
+#pc figure{margin:18px auto 0;text-align:center}
+#pc img{width:256px;margin:auto;border:1px solid var(--line);border-radius:15px;box-shadow:0 5px 18px #032e5614}
+#pc figcaption{font-size:13px;color:var(--dim);margin-top:10px}
+#pc .jump,#web .button{margin-top:19px}
+#web .jump{margin-bottom:18px}
+.faq h2{margin-bottom:14px;color:var(--ink)}
+.faq details p{max-width:56em;font-size:15px}
+footer{font-size:13px;color:var(--dim);padding:13px 2px;gap:0 15px}
+@media(min-width:771px){
+ #solo{grid-template-rows:auto 1fr}
+ #solo>.card:nth-child(2){grid-column:2;grid-row:1/3}
+ #solo>.faq{grid-row:2;grid-column:1}
 }
-@media(max-width:650px){
- .logo{font-size:14px;gap:6px}.logo svg{width:23px}.back{font-size:13px;padding:4px 10px}header .wrap{min-height:58px}
- .hero>.wrap{display:flex;flex-direction:column;align-items:stretch;gap:18px;padding-block:24px 21px}
- .eyebrow{font-size:12px;gap:8px}h1{font-size:clamp(25px,7.6vw,32px);margin:8px 0}
- .actions{margin-top:16px;gap:16px}.btn{padding:8px 15px;font-size:15px}
- .demo{min-height:0;gap:8px;justify-content:space-between;max-width:360px;width:100%;align-self:center}
- .notice{margin:0;min-width:0;padding:10px 15px;border-radius:16px;flex:auto}
- .notice div{margin-top:4px;gap:9px}.notice strong{font-size:21px}.notice svg{width:38px;height:38px}
- .notice:after{right:-10px;bottom:30%;width:16px;height:20px;clip-path:polygon(0 0,100% 70%,0 100%)}
- .demo img{position:static;width:31%;max-width:110px}
- .contours{right:-230px}
- .status{margin:18px auto 12px;font-size:14px;padding:13px 15px}.status strong{font-size:15px}
- .links{display:grid;grid-template-columns:1fr 1fr;gap:0 8px;padding-bottom:12px}
- .steps>li{padding:24px 0}.steps>li:before{width:34px;height:34px;top:24px;font-size:17px}
- .steps h2{padding-left:45px;min-height:34px;display:flex;align-items:center}
- .hint{font-size:14px}.faq{padding-block:24px 32px}
+@media(max-width:960px){
+ .card{padding:21px}
+ .hero{padding:24px 26px}
+ .hero p{max-width:28em}
+ .trail{display:none}
+ .hero img{width:132px}
+ .grid{gap:14px;grid-template-columns:1fr 1.1fr}
 }
-@media(max-width:370px){.wrap{width:calc(100% - 28px)}.logo{font-size:12px}.logo svg{width:19px}.back{font-size:12px;padding:4px 8px}.actions{gap:8px}.notice{padding:9px 10px}.actions a:not(.btn){font-size:13px}.btn{font-size:14px}.notice small{font-size:11px}.links{font-size:13px}}
+@media(max-width:770px){
+ .wrap{max-width:640px}
+ .grid{grid-template-columns:minmax(0,1fr);gap:14px}
+ .hero{padding:20px;gap:10px}
+ .hero img{width:104px;margin:0}
+ .hero p{font-size:15px}
+ .contours{right:-102px;opacity:.43}
+ .modes{margin:14px 0;gap:3px;padding:4px}
+ .modes a{font-size:14px;gap:6px}
+ .modes svg{width:19px;height:19px}
+ .top{min-height:59px}
+ .top a{font-size:15px;gap:6px}
+ .top .back{font-size:13px;gap:4px}
+ .top .brand svg{width:25px;height:25px}
+ #pc figure{margin-top:14px}
+ #pc .card:first-child{display:grid;grid-template-columns:1fr auto;gap:6px 15px;align-items:center}
+ #pc .card:first-child figure{grid-area:1/2/3/3;max-width:165px;margin:0}
+ #pc .card:first-child a{align-self:start}
+}
+@media(max-width:530px){
+ body{padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right))}
+ .hero{padding:17px 18px;display:block;border-radius:16px}
+ .tag{font-size:12px;gap:7px}
+ .hero img{position:absolute;top:6px;right:14px;width:89px}
+ .hero p{font-size:14px;line-height:1.65;margin-top:12px;max-width:none}
+ .hero h1{font-size:31px;margin-bottom:0}
+ .modes{margin:12px 0;border-radius:13px}
+ .modes a{flex-direction:column;gap:3px;font-size:13px;min-height:57px;padding:4px 0;border-radius:10px}
+ .modes svg{width:21px;height:21px}
+ .top .brand{font-size:14px;letter-spacing:-.02em}
+ h2{font-size:19px}
+ .card{border-radius:15px;padding:18px}
+ .sample{margin-top:13px;padding:11px 13px}
+ .steps li{padding-left:36px}
+ .steps li:before{width:27px;height:27px;font-size:15px;top:-1px}
+ .steps li:not(:last-child):after{left:13px}
+ .steps{margin-top:17px}
+ #pc .card:first-child{display:block}
+ #pc .card:first-child figure{margin:16px auto 0;max-width:225px}
+ #pc .card:first-child{order:2}
+ footer{justify-content:center;text-align:center;padding-top:18px}
+}
+@media(max-width:370px){
+ .top .brand{font-size:13px;gap:3px}
+ .top .brand svg{width:21px}
+ .top .back{font-size:12px}
+ .top{gap:2px}
+ .hero{padding:15px}
+ .hero h1{font-size:28px}
+ .hero img{width:74px;right:9px}
+ .tag{font-size:11px}
+ .card{padding:16px}
+ .steps li{padding-left:32px}
+ .steps li:before{width:24px;height:24px}
+ .steps li:not(:last-child):after{left:11px;top:29px}
+ .button{font-size:15px;gap:6px}
+ .button small{font-size:12px}
+}
+@media print{
+ .grid[hidden]{display:grid!important}
+ .modes,#verify,.top .back{display:none!important}
+ .grid{grid-template-columns:1fr}
+ .card{break-inside:avoid}
+}
 </style>
 </head>
 <body>
-<header><div class="wrap">
-<a class="logo" href="../"><svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 1 14.5 9.5 23 12 14.5 14.5 12 23 9.5 14.5 1 12 9.5 9.5Z M5 5 7 7M19 5 17 7M5 19 7 17M19 19 17 17"/></svg>テイワットナビゲーション</a>
-<a class="back" href="../">地図を開く</a>
-</div></header>
-<main>
-<div class="hero">
-<svg aria-hidden="true" class="contours" viewBox="0 0 670 320" fill="none" stroke="#b5e9cf" stroke-width="1.1">
-<defs><path id="ring" d="M206 57C147 65 153 157 80 182S0 291 134 300C231 307 234 261 334 279S420 209 535 188C623 171 583 78 522 56S410 91 344 74 277 48 206 57Z"/></defs>
-<g transform="rotate(-28 325 160)"><use href="#ring"/><use href="#ring" transform="translate(33 16) scale(.90)"/><use href="#ring" transform="translate(67 32) scale(.8)"/><use href="#ring" transform="translate(102 48) scale(.7)"/><use href="#ring" transform="translate(134 64) scale(.6)"/><use href="#ring" transform="translate(-35 -17) scale(1.1)"/><use href="#ring" transform="translate(-70 -34) scale(1.2)"/><use href="#ring" transform="translate(-105 -51) scale(1.3)"/><use href="#ring" transform="translate(-140 -68) scale(1.4)"/></g>
-</svg>
 <div class="wrap">
-<div>
-<p class="eyebrow"><b>試作版 0.9.23 α</b>Android 10 以降・ARM64</p>
-<h1>Android版の使い方</h1>
-<p class="lead">原神を遊びながら、次の目的地までの方角と距離を通知で確認できます。準備から案内までスマホ1台で完結します。</p>
-<div class="actions"><a href="#download" class="btn">ダウンロードへ ↓</a><a href="#faq">困ったときは</a></div>
-</div>
-<div class="demo">
-<div class="notice"><small>通知の例　・　地図の上が北</small><div>
-<svg viewBox="0 0 48 48" role="img" aria-label="北東"><circle cx="24" cy="24" r="24" fill="#d7f3e8"/><path d="M15 33 33 15M16 15H33V32" fill="none" stroke="#006959" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-<p><strong>約 82 m</strong><small>1 / 2　ワープポイント</small></p>
-</div></div>
-<img src="../airu98-192.png" alt="アイル" width="192" height="192">
-</div>
-</div></div>
-<div class="wrap">
-<aside id="download" class="status">
-<strong>Android 試作版 0.9.23 α</strong>
-<p>Android 10 以降の64ビット ARM 端末が対象です。開発用署名の試作版で、Google Play の審査は受けていません。実機での動作は未確認です。インストールとご利用は<b>自己責任</b>でお願いします。</p>
-<a id="apk" class="get-apk" href="./Teyvat-Android-alpha.apk?v=923" download="Teyvat-Android-alpha.apk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>APKをダウンロード <small>約144 KB</small></a>
-</aside>
-<nav class="links" aria-label="使い方の目次">
-<a href="#install"><span>01</span>インストール</a>
-<a href="#route"><span>02</span>ルート作成</a>
-<a href="#calibrate"><span>03</span>読み込み・調整</a>
-<a href="#start"><span>04</span>案内の開始・停止</a>
+<nav class="top" aria-label="テイワットナビゲーション">
+<a class="brand" href="../"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1l3.3 11.7L31 16l-11.7 3.3L16 31l-3.3-11.7L1 16l11.7-3.3zM6 6l4 4m12 12 4 4M6 26l4-4M22 10l4-4"/></svg>テイワットナビゲーション</a>
+<a class="back" href="../"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>地図に戻る</a>
 </nav>
+<main>
+<header class="hero">
+<svg class="contours" width="410" height="285" viewBox="0 0 410 285" aria-hidden="true">
+<defs><path id="ring" d="M9-91C72-106 96-53 92 7S45 110-5 94-96 50-93 10-54-76 9-91Z"/></defs>
+<g transform="translate(264 150) rotate(22)"><use href="#ring" transform="scale(.89)"/><use href="#ring" transform="scale(1.08)"/><use href="#ring" transform="scale(1.28)"/><use href="#ring" transform="scale(1.48)"/><use href="#ring" transform="scale(1.68)"/><use href="#ring" transform="scale(1.88)"/></g>
+</svg>
+<svg class="trail" width="225" height="145" viewBox="0 0 225 145" aria-hidden="true">
+<path d="M26 34C26 85 125 33 112 82S144 126 211 102" stroke-dasharray="4 6" stroke-width="2.4"/>
+<path d="M26 34S14 22 14 15a12 12 0 1 1 24 0C38 22 26 34 26 34Z" fill="#f5faff"/><circle cx="26" cy="15" r="4"/>
+<circle cx="112" cy="82" r="4" fill="white"/>
+</svg>
+<div>
+<div class="tag"><span>無料</span><a href="#download">APKの入手方法 <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a></div>
+<h1>Android 版</h1>
+<p>原神をスマホで遊ぶなら、目的地までの方角と距離を通知で確認できます。PCで遊ぶなら、スマホをナビ画面に。</p>
+</div>
+<img src="../airu98-192.png" width="192" height="192" alt="アイル">
+</header>
+
+<nav class="modes" aria-label="使い方を選ぶ">
+<a href="#solo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10.5 18.5h3"/></svg>スマホ単体</a>
+<a href="#pc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16H3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v2M9 16v4m-4 0h7"/><rect x="15" y="9" width="7" height="13" rx="1.5"/><path d="M18 19h1"/></svg>PCと連携</a>
+<a href="#web"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.5" ry="9.5"/><path d="M2.5 12h19"/></svg>Web版</a>
+</nav>
+
+<section class="grid" id="solo" aria-labelledby="solo-title">
+<div class="card" id="download">
+<div class="row"><h2 id="solo-title">通知で案内を受ける</h2><span class="badge">試作版 v0.9.23 α</span></div>
+<p>Web版で作ったルートを読み込み、目的地の近くでミニマップの地形を照合します。PCは不要です。</p>
+<div class="sample">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M6 4h14v14"/></svg>
+<div><strong>約 82 m</strong><span>北東へ</span><small>通知の例　地図の上が北</small></div>
+</div>
+<p class="requirements">Android 10 以降・64ビットARM端末</p>
+<p class="warning">開発用署名の試作版です。Google Play未審査・実機未検証です。警告が出たら、Play プロテクトなどの保護を有効にしたまま中止してください。</p>
+<a id="apk" class="button" href="./Teyvat-Android-alpha.apk?v=923" download="Teyvat-Android-alpha.apk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>APKをダウンロード <small>約144 KB</small></a>
+<p class="file">Teyvat-Android-alpha.apk</p>
+<details id="integrity">
+<summary>ダウンロードしたAPKを照合する</summary>
+<p>ファイルサイズ　144,092 バイト<br>SHA-256</p>
+<code id="digest">fd90bfc992bf90737bb48295a500d2019ee88e5e02cea61cecdd0f084fa4e710</code>
+<div id="verify" hidden>
+<label for="local-apk">保存したAPKを選んで照合</label><br>
+ファイルはこの端末内だけで読み取ります。
+<input type="file" id="local-apk" aria-describedby="check-result">
+<output id="check-result" for="local-apk" aria-live="polite"></output>
+</div>
+<p>値が異なる場合はインストールしないでください。一致しても動作や安全性を保証するものではありません。</p>
+</details>
+<details><summary>画面共有と保存データについて</summary>
+<p>専用アプリは端末内で映像を処理し、画面を録画・外部送信しません。ルートは端末に残ります。不要になったら「端末内のルートを消去」を使えます。Web版の回収記録は自動で更新されません。</p>
+<p>ゲームの操作はご自身で行います。利用前にゲームの規約をご確認ください。</p></details>
+<div class="subnav"><a href="#route">ルートの作り方</a><a href="#faq">困ったときは</a></div>
+</div>
+<div class="card">
+<h2>準備から案内まで</h2>
 <ol class="steps">
 <li id="install">
-<h2>専用アプリを入れる</h2>
-<p>Web版でルートを作り、Androidの専用アプリで原神の画面を読み取ります。Google Playを経由せず、APKファイルから直接インストールします。</p>
-
-<ol>
-<li><a href="#download">試作版APKをダウンロード</a>し、Androidの「ダウンロード」から <code>Teyvat-Android-alpha.apk</code> を開きます。</li>
-<li>許可を求められたら、ファイルを開いたアプリの「この提供元のアプリを許可」をオンにします。表示名は機種によって異なります。</li>
-<li>「インストール」を押します。完了後、変更したインストール許可をオフに戻してください。</li>
-</ol>
-<p class="hint">入手元を確認できるファイルだけを使いましょう。Play プロテクトなどがインストールをブロックした場合は、保護を有効にしたまま中止してください。</p>
-<details><summary>試作APKの照合情報</summary><p>ファイルサイズ　144,092 バイト<br>SHA-256<br><code>fd90bfc992bf90737bb48295a500d2019ee88e5e02cea61cecdd0f084fa4e710</code></p></details>
+<h3>専用アプリをインストール</h3>
+<p><a href="#download">試作版APK</a>を保存し、端末の「ダウンロード」から開きます。提供元を確認し、必要な場合だけ「この提供元のアプリを許可」をオンにします。インストール後は許可をオフに戻してください。</p>
 </li>
 <li id="route">
-<h2>Web版でルートを作る</h2>
-<ol>
-<li>地図の<strong>「ルート」→「マイルート　作成・読込」</strong>を開きます。保存済みのルートも選べます。</li>
-<li>「地図から地点を選ぶ」を開き、ピンをタップして<strong>「＋ 追加」</strong>を押します。行きたい順に地点を追加したら、「戻る」でマイルートに戻ります。初めてなら、同じ階層にある近くの2地点がおすすめです。</li>
-<li><strong>「スマホ単体ナビ用（試作版）」</strong>を開き、<strong>「端末用ファイルを作成」</strong>を押します。<code>Teyvat-Phone.json</code> をスマホに保存してください。</li>
-</ol>
-<p class="hint">1〜96地点に対応します。ワープを使う場合は中継地点も順番に追加してください。端末用ファイルには周囲の地形データが含まれます。個人用としてお使いください。</p>
-<a class="map" href="../" target="_blank" rel="noopener noreferrer">Web版の地図を開く ↗</a>
+<h3>Web版で端末用ファイルを作成</h3>
+<p>地図の「ルート」から<b>「マイルート　作成・読込」</b>を開きます。保存済みのルートを選ぶか、「新規」→「地図から地点を選ぶ」でピンを選び、「＋ 追加」を押します。地点を選び終えたら「戻る」を押します。</p>
+<p>下にスクロールして「スマホ単体ナビ用（試作版）」を開き、<b>「端末用ファイルを作成」</b>で <code>Teyvat-Phone.json</code> をスマホに保存します。</p>
+<figure class="example"><img loading="lazy" src="./phone-export.png" width="340" height="200" alt="マイルート画面の例。青い見出しを開いた一番下に「端末用ファイルを作成」があります。"></figure>
+<p class="note">1〜96地点を訪問順に追加します。ワープ地点も含めてください。通常の「JSON出力」には照合用の地形データが入りません。端末用ファイルは個人用です。</p>
+<a class="jump" href="../" target="_blank" rel="noopener noreferrer">Web版でルートを作る <span aria-hidden="true">↗</span></a>
 </li>
 <li id="calibrate">
-<h2>アプリで読み込んで調整する</h2>
-<p>「テイワット 案内α」を開き、<strong>「ファイルを選ぶ」</strong>で <code>Teyvat-Phone.json</code> を指定します。画面に地点数が出たら読み込み完了です。</p>
-<p>「未検出時にミニマップの範囲を自動調整」は初期状態でオンです。指定した範囲で見つからないときに、別の表示倍率を順に試します。安定しないときはオフにし、画像で手動調整してください。</p>
-<p>「アイルの声で開始・次の地点・完了を通知」は初期状態でオフです。必要な方は案内を始める前にオンにしてください。音量は端末のメディア音量で調整できます。</p>
-<p>音声提供　VOICEVOX Nemo 女声2</p>
-<p>ミニマップの位置が合わないときは、原神を横画面で開き、スクリーンショットを撮ります。アプリで<strong>「スクリーンショットで調整」</strong>を押し、画像内のミニマップの中心をタップ。半径を調整して<strong>「円を更新」</strong>を押し、円を外周に合わせます。</p>
+<h3>専用アプリでルートを読み込む</h3>
+<p>「テイワット　案内 α」の<b>「ファイルを選ぶ」</b>から <code>Teyvat-Phone.json</code> を開きます。地点数を確認し、途中から進む場合は「案内を始める地点」に番号を入力します。</p>
+<details><summary>ミニマップの位置が合わない場合</summary>
+<p>未検出時の自動調整は初期設定でオンです。安定しない場合はオフにして、原神を横画面で撮影したスクリーンショットを「スクリーンショットで調整」から選びます。</p>
+<p>画像のミニマップ中央をタップし、半径を変えて「円を更新」で外周に合わせます。向きや画面の余白を変えたら再調整してください。</p></details>
+<details><summary>アイルの音声案内を使う</summary>
+<p>開始前に「アイルの声で開始・次の地点・完了を通知」をオンにします。初期設定はオフです。音量は端末のメディア音量で調整します。</p>
+<p>音声提供　VOICEVOX Nemo 女声2</p></details>
 </li>
 <li id="start">
-<h2>通知で案内を受ける</h2>
-<ol>
-<li>アプリで<strong>「画面共有と案内を開始」</strong>を押して、通知と画面共有を許可します。選べる場合は共有対象を原神だけにし、横画面でゲームに戻ります。</li>
-<li>最初の目的地付近に移動します。ミニマップの地形が一致すると通知に矢印とおよその水平距離が出ます。<strong>地図の上が北</strong>です。キャラがどちらを向いていても、↗ は北東です。</li>
-<li>到着を検出すると次の地点に進みます。手動で切り替えるときは通知を広げて「戻る」「次へ」を押します。</li>
-</ol>
-<p class="hint"><strong>終了するとき</strong>　通知の「停止」かアプリの「案内を停止」を押します。Androidの画面共有表示が消えたことを確認してください。</p>
+<h3>通知を許可して原神に戻る</h3>
+<p><b>「画面共有と案内を開始」</b>を押し、通知と画面共有を許可します。選べる場合は原神だけを共有してください。画面全体を共有するときは個人情報の表示にご注意ください。</p>
+<p>原神を横画面で開き、最初の目的地付近へ移動します。通知の矢印は北が上です。到着すると次へ進みます。通知を広げると「戻る」「次へ」で手動変更できます。</p>
+<p class="note"><b>終了時</b>は通知の「停止」またはアプリの「案内を停止」を押し、Androidの画面共有表示が消えたことを確認してください。</p>
 </li>
 </ol>
-<section class="faq" id="faq" aria-labelledby="questions">
-<h2 id="questions">困ったときは</h2>
-<details><summary>Web版をホーム画面に追加したのに案内が出ない</summary><p>ホーム画面に追加したWeb版では、別のアプリを開いている間の画面認識はできません。<a href="#install">Android用の専用アプリ</a>から画面共有を開始します。</p></details>
-<details><summary>ルートファイルを読み込めない</summary><p>通常の「JSON出力」や共有リンクには照合用の地形データがありません。<a href="#route">端末用ファイルを作成</a>し直して、ダウンロードした最新のファイルを選んでください。</p></details>
-<details><summary>「位置未確定」が続く</summary><p>試作版は各目的地の周辺を照合します。遠い場合は先に近くへワープして、マップと階層を確認してください。海上や霧の中では地形が見える場所に移動します。横画面の向きや余白が変わったら、<a href="#calibrate">ミニマップの円を調整</a>してください。</p></details>
-<details><summary>通知がゲーム画面に出ない</summary><p>画面の上端から下にスワイプして通知欄を確認します。Androidの設定でアプリの通知とバナー表示を許可し、ゲームモードやサイレントモードによる通知制限も確認してください。</p></details>
-<details><summary>画面や回収記録はどうなる？</summary><p>専用アプリは映像を端末内で処理し、録画や外部送信をしません。画面全体を共有する場合は個人情報の表示にご注意ください。ゲームの自動操作やWeb版の回収記録との同期は行いません。利用前にゲームの規約もご確認ください。</p></details>
-</section>
 </div>
+</section>
+
+<section class="grid" id="pc" aria-labelledby="pc-title">
+<div class="card">
+<div>
+<div class="row"><h2 id="pc-title">スマホの分割表示</h2><span class="badge">閲覧専用</span></div>
+<p>「分割」を押すと現在地と目的地を並べて表示できます。目的地は「広域」「詳細」で切り替えられます。「1画面」で元に戻ります。</p>
+</div>
+<figure><img src="./pc-split.png" width="390" height="710" loading="lazy" alt="受信画面の例。上に現在地、下に目的地と訪問順。右下の目的地まで14メートル。"><figcaption>スマホ共有の表示例</figcaption></figure>
+<a class="jump" href="../windows/">Windows版の使い方・入手方法 →</a>
+</div>
+<div class="card">
+<h2>PCの地図と案内をスマホで見る</h2>
+<p><b>Android用APKもログインも不要です。</b> PCは有線LAN、スマホは5Gや4Gでも使えます。スマホ側ではブラウザを開いたままにしてください。</p>
+<ol class="steps">
+<li><h3>PCで「スマホ共有」を開く</h3>
+<p>現在地を表示するには、先にPCで原神のウィンドウを共有し、追従を開始します。目的地やルートもPCで選びます。</p>
+<p><b>PCのWeb版</b>は「暗号化したWeb中継」を使います。</p>
+<p><b>Windows版</b>はスマホが別回線なら<b style="white-space:nowrap">「5G・4G」</b>、同じルーターなら<b style="white-space:nowrap">「家庭内LAN」</b>を選べます。家庭内LANの受信ページはHTTPで配信されるため、公共Wi-Fiでは使わないでください。</p></li>
+<li><h3>QRを読み取り、6桁の番号を確認</h3>
+<p>PCで<b>「接続用QRを表示」</b>を押し、2分以内にスマホのカメラで読み取ってChromeで開きます。両方の番号が一致したら、PCで<b>「番号が一致・共有開始」</b>を押します。</p>
+<p class="note">返信コードは不要です。QRと番号は人に見せず、一致しなければ共有を中止してください。</p></li>
+<li><h3>スマホで案内を確認する</h3>
+<p>「受信中」になったら地図を確認します。設定から、自分の向きを上にする表示やアイルの音声案内、地図の通信量を抑える機能を選べます。</p>
+<p>終わるときはスマホの<b>「切断」</b>かPCの「共有中・停止」を押します。共有は最長1時間です。</p></li>
+</ol>
+<details style="margin-top:20px"><summary>通信料とプライバシー</summary>
+<p>現在地、向き、目的地、経路などの案内データを暗号化して送ります。ゲーム映像やPCの音声は送られません。スマホからPCを操作することはできません。</p>
+<p>インターネット経由の中継にはCloudflareの無料枠を利用します。上限に達すると中継が止まる場合があります。携帯回線などの通信料は別途かかります。</p></details>
+</div>
+</section>
+
+<section class="grid" id="web" aria-labelledby="web-title">
+<div class="card">
+<div class="row"><h2 id="web-title">ブラウザで地図を使う</h2><span class="badge">APK不要</span></div>
+<p>スマホだけで地図を開いて、ピンの検索、マイルートの作成、探索記録の確認ができます。地図と聖遺物のスコア診断はゲストでも使えます。</p>
+<a class="button" href="../">Web版の地図を開く <span aria-hidden="true">→</span></a>
+<a class="jump" href="../artifact-lab/">聖遺物ラボでスコアを確認する <span aria-hidden="true">→</span></a>
+<p>原神を開いている間に別アプリの画面を認識するには、<a href="#solo">スマホ単体の専用アプリ</a>を使います。</p>
+</div>
+<div class="card">
+<h2>地図と記録の使い方</h2>
+<ol class="steps">
+<li><h3>行きたい場所を探す</h3><p>「全地点」でピンを選び、2本指で地図を拡大・縮小します。目的地が見つからないときはマップと階層を確認します。</p></li>
+<li><h3>周回ルートを保存する</h3><p>「ルート」→「マイルート　作成・読込」で地点を追加し、訪問順を決めて「保存」を押します。専用アプリへ移す場合は<a href="#route">端末用ファイルを作成</a>します。</p></li>
+<li><h3>記録を残す</h3><p>上部の「探索記録」から記録を確認できます。共通アカウントでUIDを共有しても、ルートや探索記録はブラウザに残ります。機種変更やサイトデータの消去前に書き出してください。</p></li>
+</ol>
+</div>
+</section>
+
+<section class="card faq" id="faq" aria-labelledby="questions">
+<h2 id="questions">困ったときは</h2>
+<details><summary>どの方法なら、インストールせずに使えますか？</summary><p><a href="#web">地図を見る、ルートを作る</a>、または<a href="#pc">PCの案内をスマホに表示する</a>場合はブラウザだけで使えます。ホーム画面に追加したWeb版は、背後で原神の画面を認識できません。</p></details>
+<details><summary>端末用ファイルを読み込めない</summary><p>ルートの共有リンクや通常の「JSON出力」には地形データがありません。<a href="#route">「スマホ単体ナビ用（試作版）」</a>から作り直し、ダウンロードした最新の <code>Teyvat-Phone.json</code> を選びます。作成中はマイルートを閉じないでください。</p></details>
+<details><summary>専用アプリで「位置未確定」が続く</summary><p>試作版が照合するのはルートの各目的地周辺です。目的地の近くへ移動し、階層と案内中の地点を確認してください。海上や霧の中では、地形が映る場所へ移動します。横画面の向きや余白が変わったら<a href="#calibrate">ミニマップの円を調整</a>します。</p></details>
+<details><summary>原神の画面に通知が出ない</summary><p>画面の上から下にスワイプして通知欄を確認します。Androidの設定で専用アプリの通知とバナー表示を許可し、ゲームモードやサイレントモードによる制限を確認してください。</p></details>
+<details><summary>PCと連携しても地図が出ない</summary><p>「返信コード」が表示された場合は従来の映像共有を開いています。PCで「スマホ共有」を開き直し、<a href="#pc">地図と案内の共有</a>で新しいQRを読み取ってください。確認番号が一致したら、PC側でも共有を開始します。</p><p>受信中に現在地が出ないときは、PCの追従が続いているか確認します。Windows版で家庭内LANにつながらないときは<b style="white-space:nowrap">「5G・4G」</b>でも試せます。</p></details>
+</section>
 </main>
-<footer><div class="wrap"><span>テイワットナビゲーション　Android 試作版</span><a href="../">Web版の地図に戻る →</a></div></footer>
+<footer><span>テイワットナビゲーション　非公式の無料アプリ</span><a href="../">Web版の地図に戻る →</a></footer>
+</div>
+<script>
+'use strict';
+// Each section remains readable without JavaScript. Preserve old links from My Routes.
+const modes = document.querySelector('.modes');
+const faq = document.getElementById('faq');
+const panels = [...document.querySelectorAll('main > .grid')];
+function selectGuide(scroll) {
+  const target = document.getElementById(location.hash.slice(1));
+  const selected = target?.closest('.grid') || panels[0];
+  // On wide screens the FAQ fits directly below the APK, alongside the steps.
+  const home = selected === panels[0] ? selected : document.querySelector('main');
+  if (faq.parentNode !== home) home.append(faq);
+  for (const panel of panels) panel.hidden = panel !== selected;
+  for (const link of modes.querySelectorAll('a')) {
+    if (link.hash === '#' + selected.id) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  }
+  if (target?.matches('details')) target.open = true;
+  if (scroll && target) {
+    if (target === selected) modes.scrollIntoView({block:'start'});
+    else target.scrollIntoView({block:'start'});
+  }
+}
+selectGuide(Boolean(location.hash));
+window.addEventListener('hashchange', () => selectGuide(true));
+modes.addEventListener('click', event => {
+  const link = event.target.closest('a');
+  if (!link || event.defaultPrevented || event.button !== 0 || event.ctrlKey ||
+      event.shiftKey || event.metaKey || event.altKey) return;
+  event.preventDefault();
+  if (location.hash !== link.hash) {
+    try { history.pushState(null, '', link.hash); }
+    catch { location.hash = link.hash; return; }
+  }
+  selectGuide(false);
+});
+// A local file comparison, with no upload or persistent storage.
+const file = document.getElementById('local-apk');
+const statusText = document.getElementById('check-result');
+if (window.crypto?.subtle && typeof Blob.prototype.arrayBuffer === 'function') {
+  document.getElementById('verify').hidden = false;
+  let run = 0;
+  file.addEventListener('change', async () => {
+    const current = ++run;
+    const apk = file.files[0];
+    statusText.className = '';
+    statusText.textContent = '';
+    if (!apk) return;
+    const mismatch = '配布ファイルと一致しません。インストールを中止してください。';
+    if (apk.size !== 144092) {
+      statusText.className = 'problem';
+      statusText.textContent = mismatch;
+      return;
+    }
+    statusText.textContent = '照合中…';
+    try {
+      const bytes = await crypto.subtle.digest('SHA-256', await apk.arrayBuffer());
+      if (run !== current) return;
+      const sum = Array.from(new Uint8Array(bytes), n => n.toString(16).padStart(2,'0')).join('');
+      const ok = sum === document.getElementById('digest').textContent.trim();
+      statusText.className = ok ? '' : 'problem';
+      statusText.textContent = ok ? '公開中の v0.9.23 α とSHA-256が一致しました。' : mismatch;
+    } catch {
+      if (run !== current) return;
+      statusText.className = 'problem';
+      statusText.textContent = '読み取れませんでした。ファイルを選び直してください。';
+    }
+  });
+}
+</script>
 </body>
 </html>
