@@ -3,22 +3,51 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self' wss://teyvat-map-link.uta1digimon.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'"><title>地図と案内｜テイワットナビゲーション v0.9.111</title>
-<link href="view.css?v=111" rel="stylesheet">
-<script type="module" src="view.js?v=111"></script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self' wss://teyvat-map-link.uta1digimon.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'"><title>地図と案内｜テイワットナビゲーション v0.9.116</title>
+<link href="view.css?v=116" rel="stylesheet">
+<script type="module" src="view.js?v=116"></script>
 </head>
 <body>
-<header><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 15 26 6 17 26 14 18Z" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>テイワットナビゲーション<span id="badge">接続中</span><button id="stop">切断</button></header>
+<header><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 15 26 6 17 26 14 18Z" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg><span class="brand">テイワット<span>ナビゲーション</span></span><span id="badge">接続中</span><button id="split" aria-pressed="false" hidden><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 12h18"/></svg><span>分割</span></button><button id="stop">切断</button></header>
 <main>
   <canvas hidden aria-label="共有地図。ドラッグで移動、ピンチまたはダブルタップで拡大"></canvas>
+  <section id="preview" hidden aria-label="行き先の地図">
+    <canvas aria-label="目的地の表示・北が上"></canvas>
+    <div id="target"><b id="dst"></b><small id="dstLayer"></small></div>
+    <div id="range"><button id="area" aria-pressed="true">広域</button><button id="street" aria-pressed="false">詳細</button></div>
+    <span id="loading2" role="status"></span>
+    <button id="later" hidden></button>
+  </section>
   <div id="prompt" role="status"><small>地図と案内の共有</small><h1 id="title">接続を確認しています</h1><b id="pin"></b><p id="note">スマホからPCの操作はできません。</p></div>
-  <div id="zone" hidden><span id="place"></span><span id="kind"></span></div>
+  <div id="zone" hidden><span id="north" hidden>↑</span><span id="compassLabel" hidden>北</span><span id="place"></span><span id="kind"></span></div>
   <p id="loading" hidden></p>
   <nav id="tools" hidden aria-label="地図の操作">
     <button id="full" aria-label="全画面表示" title="全画面表示" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><path d="M4 9h5V4m6 0v5h5m0 6h-5v5m-6 0v-5H4"/></svg></button>
     <div id="zoom"><button id="plus" aria-label="拡大"><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg></button><button id="minus" aria-label="縮小"><svg viewBox="0 0 24 24"><path d="M4 12h16"/></svg></button></div>
     <button id="center" aria-label="現在地に戻る" title="現在地に戻る"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/></svg></button>
+    <button id="prefs" aria-label="表示と音声の設定"><svg viewBox="0 0 24 24"><path d="M4 7h7m5 0h4M4 17h3m5 0h8"/><circle cx="13.5" cy="7" r="2.5"/><circle cx="9.5" cy="17" r="2.5"/></svg></button>
   </nav>
+  <dialog id="settings" aria-labelledby="optionsTitle">
+    <form method="dialog"><h2 id="optionsTitle">スマホのナビ設定</h2><button aria-label="閉じる">×</button></form>
+    <div class="prefs">
+    <label>地図を分割する<input type="checkbox" id="two"></label>
+    <label>自分の向きを上にする<input type="checkbox" id="orient"></label>
+    <small>現在地側だけが回転します。向きが不明のときは北が上です。</small>
+    <label>移動速度に合わせて縮尺を調整<input id="pace" type="checkbox" checked></label>
+    <label>地図の通信量を抑える<input id="saving" type="checkbox"></label>
+    <small>地上は広域画像を使います。詳細な地形は粗くなります。</small>
+    <label>夜間表示<input id="night" type="checkbox"></label>
+    <label>画面を点灯したままにする<input id="awake" type="checkbox"></label>
+    <small id="wakeNote" role="status"></small>
+    <label>アイルの音声案内<input id="voice" type="checkbox"></label>
+    <label>目的地付近で通知音<input id="alert" type="checkbox"></label>
+    <label>音量<input type="range" id="volume" min="0" max="100" value="45"></label>
+    <small id="soundNote" role="status">音声案内中は通知音の代わりに声でお知らせします。</small>
+    <small id="clock"></small>
+    <small>この接続中のみ有効です。PCの設定は変わりません。</small>
+    </div>
+    <button id="leave">共有を切断</button>
+  </dialog>
   <div id="guide" hidden>
     <div id="summary" hidden><canvas id="icon" aria-hidden="true" width="48" height="48"></canvas><strong id="type"></strong><b id="order"></b><span id="near"></span></div>
     <div id="instruction"><div id="arrow" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M20 32V8m-11 11 11-11 11 11" fill="none" stroke="white" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/></svg></div>
