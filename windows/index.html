@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6faf6">
 <meta name="referrer" content="no-referrer">
-<title>Windows 版 v0.9.107 β の使い方・ダウンロード｜テイワットナビゲーション</title>
+<title>Windows 版 v0.9.109 β の使い方・ダウンロード｜テイワットナビゲーション</title>
 <meta name="description" content="原神のウィンドウにミニナビを重ねて表示。Windows x64 向け試作版の注意事項、ダウンロード、画面共有と戦闘中の自動縮小の使い方。">
 <link rel="icon" href="../airu98-192.png">
 <link rel="canonical" href="https://uta-mon.github.io/nobinobi-map/windows/">
@@ -85,8 +85,8 @@ button.down{width:100%}button.down:disabled{cursor:progress;background:#53769c}
 #downloadPatch{background:#e9f3ff;color:#005bb9;border:1px solid #b1d5ff;min-height:50px}
 #downloadPatch:hover{background:#dbedff}
 .ins{font-size:14px;line-height:1.7;color:var(--dim);margin:8px 0 16px}
-#first107{font-size:15px;margin:14px 0 8px}
-#upgrade107{font-size:15px;margin:0 0 8px}
+#first109{font-size:15px;margin:14px 0 8px}
+#upgrade109{font-size:15px;margin:0 0 8px}
 </style></head>
 <body>
 <div class="wrap">
@@ -99,9 +99,9 @@ button.down{width:100%}button.down:disabled{cursor:progress;background:#53769c}
 <svg class="lines" width="390" height="216" viewBox="0 0 390 216" fill="none" stroke="#69c2ae" aria-hidden="true">
 <defs><path id="ring" d="M9 -91C72 -106 96 -53 92 7S45 110 -5 94 -96 50 -93 10 -54 -76 9 -91Z"/></defs>
 <g transform="translate(257 124) rotate(22)"><use href="#ring" transform="scale(.86)"/><use href="#ring" transform="scale(1.08)"/><use href="#ring" transform="scale(1.3)"/><use href="#ring" transform="scale(1.52)"/><use href="#ring" transform="scale(1.74)"/><use href="#ring" transform="scale(1.96)"/></g></svg>
-<div><div class="tag"><span>Windows x64</span>v0.9.107 β ・ ポータブル版</div>
+<div><div class="tag"><span>Windows x64</span>v0.9.109 β ・ ポータブル版</div>
 <h1>Windows 版</h1>
-<p>アカウントのアイコンを選べるようになりました。聖遺物倉庫の一覧が広がり、ラボの画面は外側をクリックして閉じられます。</p></div>
+<p>回転するミニマップで現在地を見つけやすくしました。家庭内 Wi-Fi では、QR コードを読み取って番号を確認するだけで、スマホに地図と案内を表示できます。</p></div>
 <img src="../airu98-192.png" alt="アイル" width="192" height="192">
 </header>
 <div class="grid">
@@ -111,38 +111,39 @@ button.down{width:100%}button.down:disabled{cursor:progress;background:#53769c}
 <div class="notice"><strong>旧版も保存データも残してください</strong>
 <p>記録を書き出し、通知領域からナビを終了して、保存先をバックアップします。新しいフォルダに展開してください。v0.9.74 からの実データ移行は未検証です。</p>
 <p>発行者の署名はありません。Windows 実機、McAfee、Defender では未検証です。警告や検出が出た場合は実行を中止し、保護機能は有効にしてください。</p></div>
-<h3 id="upgrade107">v0.9.106 β ポータブル版をお使いの方</h3>
-<a class="down" id="downloadPatch" href="https://raw.githubusercontent.com/uta-mon/nobinobi-map/5ecf84ca9bb25fca77a6d5cac65d4d3c9ff6e8c0/Windows-106-to-107.zip" download="Windows-106-to-107.zip">更新用 ZIP をダウンロード（約 4.8 MB）</a>
+<h3 id="upgrade109">v0.9.107 β ポータブル版をお使いの方</h3>
+<a class="down" id="downloadPatch" href="https://raw.githubusercontent.com/uta-mon/nobinobi-map/794611bb323f86cc6ecc7d7d863182be858515f7/Windows-107-to-109.zip" download="Windows-107-to-109.zip">更新用 ZIP をダウンロード（約 4.9 MB）</a>
 <p class="ins">旧版を完全に終了してフォルダを複製します。コピー先の <b>TeyvatNavigator.exe</b> と同じ階層で ZIP を展開し、3 ファイルを置き換えてください。</p>
-<h3 id="first107">初めての方・それ以外のバージョンの方</h3>
+<h3 id="first109">初めての方・それ以外のバージョンの方</h3>
 <button type="button" class="down" id="downloadZip" aria-describedby="filename">一式版 ZIP をダウンロード</button>
 <noscript>下の「分割ダウンロード」から 10 本を保存できます。</noscript>
 <progress id="progress" hidden value="0" max="10" aria-label="照合済みのファイル数"></progress>
 <p id="status" role="status"></p><button type="button" id="cancel" hidden>一時停止</button>
 <a class="down" id="save" hidden>照合済み ZIP を保存</a>
-<p class="file" id="filename">Teyvat-0.9.107-Windows-x64.zip<br>10 本を自動で取得し、PC 内で照合して 1 本にまとめます。</p>
-<div class="links"><a href="https://github.com/uta-mon/nobinobi-map/releases/tag/portable-v0.9.107-beta" target="_blank" rel="noopener noreferrer">リリース情報 ↗</a><a href="https://raw.githubusercontent.com/uta-mon/nobinobi-map/5ecf84ca9bb25fca77a6d5cac65d4d3c9ff6e8c0/Portable-107-SHA256SUMS.txt">SHA-256 一覧</a></div>
+<p class="file" id="filename">Teyvat-0.9.109-Windows-x64.zip<br>10 本を自動で取得し、PC 内で照合して 1 本にまとめます。</p>
+<div class="links"><a href="https://github.com/uta-mon/nobinobi-map/tree/794611bb323f86cc6ecc7d7d863182be858515f7" target="_blank" rel="noopener noreferrer">配布ファイル一覧 ↗</a><a href="https://raw.githubusercontent.com/uta-mon/nobinobi-map/794611bb323f86cc6ecc7d7d863182be858515f7/Portable-109-SHA256SUMS.txt">SHA-256 一覧</a></div>
 <details id="split"><summary>分割ダウンロード（各 29 MB 以下）</summary>
 <p>自動で取得できない場合は、001 から 010 まで全て保存します。ファイルごとの展開は不要です。</p>
-<div id="parts"><a href="https://raw.githubusercontent.com/uta-mon/nobinobi-map/5ecf84ca9bb25fca77a6d5cac65d4d3c9ff6e8c0/Teyvat-0.9.107-Windows-x64.zip.001" download="Teyvat-0.9.107-Windows-x64.zip.001">001</a><a href="https://raw.githubusercontent.com/uta-mon/nobinobi-map/5ecf84ca9bb25fca77a6d5cac65d4d3c9ff6e8c0/Teyvat-0.9.107-Windows-x64.zip.002" download="Teyvat-0.9.107-Windows-x64.zip.002">002</a><a href="https://raw.githubusercontent.com/uta-mon/nobinobi-map/5ecf84ca9bb25fca77a6d5cac65d4d3c9ff6e8c0/Teyvat-0.9.107-Windows-x64.zip.003" download="Teyvat-0.9.107-Windows-x64.zip.003">003</a><a href="https://raw.githubusercontent.com/uta-mon/nobinobi-map/5ecf84ca9bb25fca77a6d5cac65d4d3c9ff6e8c0/Teyvat-0.9.107-Windows-x64.zip.004" download="Teyvat-0.9.107-Windows-x64.zip.004">004</a><a href="https://raw.githubusercontent.com/uta-mon/nobinobi-map/5ecf84ca9bb25fca77a6d5cac65d4d3c9ff6e8c0/Teyvat-0.9.107-Windows-x64.zip.005" download="Teyvat-0.9.107-Windows-x64.zip.005">005</a><a href="https://raw.githubusercontent.com/uta-mon/nobinobi-map/5ecf84ca9bb25fca77a6d5cac65d4d3c9ff6e8c0/Teyvat-0.9.107-Windows-x64.zip.006" download="Teyvat-0.9.107-Windows-x64.zip.006">006</a><a href="https://raw.githubusercontent.com/uta-mon/nobinobi-map/5ecf84ca9bb25fca77a6d5cac65d4d3c9ff6e8c0/Teyvat-0.9.107-Windows-x64.zip.007" download="Teyvat-0.9.107-Windows-x64.zip.007">007</a><a href="https://raw.githubusercontent.com/uta-mon/nobinobi-map/5ecf84ca9bb25fca77a6d5cac65d4d3c9ff6e8c0/Teyvat-0.9.107-Windows-x64.zip.008" download="Teyvat-0.9.107-Windows-x64.zip.008">008</a><a href="https://raw.githubusercontent.com/uta-mon/nobinobi-map/5ecf84ca9bb25fca77a6d5cac65d4d3c9ff6e8c0/Teyvat-0.9.107-Windows-x64.zip.009" download="Teyvat-0.9.107-Windows-x64.zip.009">009</a><a href="https://raw.githubusercontent.com/uta-mon/nobinobi-map/5ecf84ca9bb25fca77a6d5cac65d4d3c9ff6e8c0/Teyvat-0.9.107-Windows-x64.zip.010" download="Teyvat-0.9.107-Windows-x64.zip.010">010</a></div>
-<p><a href="./Join-Portable-107.html">結合ページを開く</a> から 10 本をまとめて選択します。順番は問いません。照合後に ZIP を保存してください。選んだファイルは送信されません。</p>
+<div id="parts"><a href="https://raw.githubusercontent.com/uta-mon/nobinobi-map/794611bb323f86cc6ecc7d7d863182be858515f7/Teyvat-0.9.109-Windows-x64.zip.001" download="Teyvat-0.9.109-Windows-x64.zip.001">001</a><a href="https://raw.githubusercontent.com/uta-mon/nobinobi-map/794611bb323f86cc6ecc7d7d863182be858515f7/Teyvat-0.9.109-Windows-x64.zip.002" download="Teyvat-0.9.109-Windows-x64.zip.002">002</a><a href="https://raw.githubusercontent.com/uta-mon/nobinobi-map/794611bb323f86cc6ecc7d7d863182be858515f7/Teyvat-0.9.109-Windows-x64.zip.003" download="Teyvat-0.9.109-Windows-x64.zip.003">003</a><a href="https://raw.githubusercontent.com/uta-mon/nobinobi-map/794611bb323f86cc6ecc7d7d863182be858515f7/Teyvat-0.9.109-Windows-x64.zip.004" download="Teyvat-0.9.109-Windows-x64.zip.004">004</a><a href="https://raw.githubusercontent.com/uta-mon/nobinobi-map/794611bb323f86cc6ecc7d7d863182be858515f7/Teyvat-0.9.109-Windows-x64.zip.005" download="Teyvat-0.9.109-Windows-x64.zip.005">005</a><a href="https://raw.githubusercontent.com/uta-mon/nobinobi-map/794611bb323f86cc6ecc7d7d863182be858515f7/Teyvat-0.9.109-Windows-x64.zip.006" download="Teyvat-0.9.109-Windows-x64.zip.006">006</a><a href="https://raw.githubusercontent.com/uta-mon/nobinobi-map/794611bb323f86cc6ecc7d7d863182be858515f7/Teyvat-0.9.109-Windows-x64.zip.007" download="Teyvat-0.9.109-Windows-x64.zip.007">007</a><a href="https://raw.githubusercontent.com/uta-mon/nobinobi-map/794611bb323f86cc6ecc7d7d863182be858515f7/Teyvat-0.9.109-Windows-x64.zip.008" download="Teyvat-0.9.109-Windows-x64.zip.008">008</a><a href="https://raw.githubusercontent.com/uta-mon/nobinobi-map/794611bb323f86cc6ecc7d7d863182be858515f7/Teyvat-0.9.109-Windows-x64.zip.009" download="Teyvat-0.9.109-Windows-x64.zip.009">009</a><a href="https://raw.githubusercontent.com/uta-mon/nobinobi-map/794611bb323f86cc6ecc7d7d863182be858515f7/Teyvat-0.9.109-Windows-x64.zip.010" download="Teyvat-0.9.109-Windows-x64.zip.010">010</a></div>
+<p><a href="./Join-Portable-109.html">結合ページを開く</a> から 10 本をまとめて選択します。順番は問いません。照合後に ZIP を保存してください。選んだファイルは送信されません。</p>
 </details>
 <details><summary>ダウンロードした ZIP の照合方法</summary>
-<p>v0.9.106 β 専用の更新用 ZIP の SHA-256</p>
-<pre><code>Get-FileHash -Algorithm SHA256 .\Windows-106-to-107.zip</code></pre>
-<div class="hashline"><code id="patch-checksum">bea6de82b52f3d7964c2986fb68d6f5569731104c8eb2316e7b6843fc04cc7b0</code></div>
+<p>v0.9.107 β 専用の更新用 ZIP の SHA-256</p>
+<pre><code>Get-FileHash -Algorithm SHA256 .\Windows-107-to-109.zip</code></pre>
+<div class="hashline"><code id="patch-checksum">173c73840955eb4ae40504f0d3abed9b36c9db80c282a5c71b564b9edc600675</code></div>
 <p>一式版 ZIP の SHA-256</p>
 <p>ZIP を保存したフォルダーで PowerShell を開き、次のコマンドを実行します。</p>
-<pre><code>Get-FileHash -Algorithm SHA256 .\Teyvat-0.9.107-Windows-x64.zip</code></pre>
+<pre><code>Get-FileHash -Algorithm SHA256 .\Teyvat-0.9.109-Windows-x64.zip</code></pre>
 <p>表示された SHA-256 が次の値と一致するか確認します。英字の大文字と小文字は区別しません。</p>
-<div class="hashline"><code id="checksum">fa79d5b544dbbd6d6f246c7722a02b6eaacb6ee12602864a467045f6601536b0</code><button type="button" id="copy" hidden aria-live="polite">SHA-256 をコピー</button></div>
+<div class="hashline"><code id="checksum">b53c10beaccb02d4ffc82f77074f144e92496034403387cb70d611355ff7d1eb</code><button type="button" id="copy" hidden aria-live="polite">SHA-256 をコピー</button></div>
 <p>一致しない場合は実行しないでください。一致しても安全性は保証されません。</p>
 </details>
 <details><summary>旧版に戻す・過去の配布ファイル</summary>
 <p>新版の記録を書き出して完全に終了し、残しておいた旧版を起動してください。旧版は新版の追加項目を表示できません。旧版と新版は同時に起動しないでください。</p>
+<p><a href="https://github.com/uta-mon/nobinobi-map/tree/5ecf84ca9bb25fca77a6d5cac65d4d3c9ff6e8c0">v0.9.107 β の配布ファイル ↗</a></p>
 <p><a href="https://github.com/uta-mon/nobinobi-map/releases/tag/portable-v0.9.106-beta">v0.9.106 β の配布ファイル ↗</a></p>
 <p><a href="https://github.com/uta-mon/nobinobi-map/releases/tag/windows-electron-v0.9.74">v0.9.74 β のセットアップと差分更新の案内 ↗</a></p>
-<p>v0.9.107 β は手動で展開するポータブル版です。旧版の署名付き差分更新で取得できるのは従来の版までです。</p>
+<p>v0.9.109 β は手動で展開するポータブル版です。旧版の署名付き差分更新で取得できるのは従来の版までです。</p>
 <details><summary>以前の v0.9.52 に戻すには</summary><p>新版を完全に終了してから、旧版のショートカットを開きます。旧版を削除した方は <a href="./Teyvat-Windows-0952-Setup.zip" download>v0.9.52 の ZIP</a> をご利用ください。</p><p>旧版 ZIP の SHA-256</p><pre>ad842b2631623780459a8669741cb6d3e2b95a499201db07a9ec5de03b6232e1</pre></details>
 <details><summary>以前の v0.9.51 に戻すには</summary><p>新版を完全に終了してから、デスクトップの「テイワットナビ 0.9.51」を開きます。探索記録と設定は共通です。旧版を削除している場合は <a href="./Teyvat-Windows-0951-Setup.zip" download>v0.9.51 の ZIP</a> を利用できます。</p>
 <p>旧版 ZIP の SHA-256</p><pre>00e2eaa85aabf1c9073abf68383734116690f73548b271a110a951c3300929cd</pre></details>
@@ -164,7 +165,11 @@ button.down{width:100%}button.down:disabled{cursor:progress;background:#53769c}
 <details><summary>アカウントのアイコンを変更する</summary><p>「ログイン」または「アカウント」で「アイコンを変更」を開き、アイルなどの絵柄や端末内の写真を選びます。「標準」で元に戻せます。Google の画像は変わりません。</p></details>
 <details><summary>UID に今の記録を紐付ける</summary><p>「マイページ」→「保存先」で元の保存先を選び、「今の記録にUIDを付ける」を使います。初めての UID で空の保存先が開いたら、元の保存先に切り替えてください。端末の移行には「同期」から JSON を書き出します。クラウド同期は無効です。</p></details>
 <details><summary>聖遺物のスコアを見る</summary><p>上部の「聖遺物ラボ」で原神の UID を入力し、「読み込む」を押して公開中のキャラクターを選びます。データは Enka.Network から取得します。手入力やサンプルも使えます。</p></details>
-<details><summary>地図と案内だけをスマホで見る</summary><p>信頼できる同じ Wi-Fi に接続し、「スマホ共有」で QR コードを読み取ります。5 分以内にスマホの返信コードを PC に貼り付けます。閲覧専用で、ゲーム画面や音声は送信しません。接続コードは公開しないでください。</p></details>
+<details><summary>地図と案内だけをスマホで見る</summary>
+<p>スマホと PC を信頼できる同じ家庭内ネットワークに接続します。PC は有線でも使えます。「スマホ共有」で接続先を選び、「接続用QRを表示」を押します。</p>
+<p>2 分以内に通常のカメラで読み取り、スマホのブラウザで開きます。両端の 6 桁の番号が一致したら、PC で「番号が一致・共有開始」を押します。返信コードの貼り付けやログインは不要です。</p>
+<p>位置と案内を暗号化して直接送ります。ゲーム映像、音声、遠隔操作は含みません。受信ページはローカル HTTP で配信するため公共 Wi-Fi では使用せず、QR は他の人に見せないでください。セキュリティ設定は変更しないでください。</p>
+<p>最長 1 時間で終了します。途中で終了するには PC で「共有中・停止」、またはスマホで「切断」を押します。</p></details>
 <details><summary>共有映像を隠して追従を続ける</summary><p>ゲーム映像の右上にある「隠す」でプレビューと操作パネルをまとめて隠せます。画面共有は続きます。「映像を表示」で元の位置に戻せます。共有自体を終了するときは「共有を停止」を押してください。</p></details>
 <details><summary>追従が止まったとき</summary><p>共有中に Ctrl + Alt + F または Windows 版メニューの「現在地を再探索」を試してください。メモリが足りないときは設定で「追従を先に準備」をオフにできます。</p></details>
 <details><summary>小窓が見えない・意図せず縮小する場合</summary><p>排他フルスクリーンでは小窓が隠れることがあります。ボーダーレスかウィンドウ表示に切り替えてください。</p><p>共有映像の敵の HP バーから戦闘を推定します。遠くの敵や演出でも反応し、敵が画面外に出ると戦闘中でも元に戻ることがあります。必要に応じて歯車から自動縮小をオフにできます。</p></details>
@@ -186,8 +191,8 @@ if(navigator.clipboard?.writeText){
 </script>
 <script>
 (()=>{
-  const files={"name": "Teyvat-0.9.107-Windows-x64.zip", "sha": "fa79d5b544dbbd6d6f246c7722a02b6eaacb6ee12602864a467045f6601536b0", "parts": [{"name": "Teyvat-0.9.107-Windows-x64.zip.001", "sha": "e2f746e14418d4d88b848582e260fff1a80d4ae37693def40adf1c056a8d31b5", "size": 28800000}, {"name": "Teyvat-0.9.107-Windows-x64.zip.002", "sha": "cc53bdf935188ab06dd357031fc8ad35e6984e43112816fba8d96c28ec4f9967", "size": 28800000}, {"name": "Teyvat-0.9.107-Windows-x64.zip.003", "sha": "24e7cd91decaf4f2aa382cd855d3300359da1100230e835d694263e87925e41e", "size": 28800000}, {"name": "Teyvat-0.9.107-Windows-x64.zip.004", "sha": "1bc9988f99c7132671d510e1acd70ac63e9784a02665a93366082d30d2cdf6de", "size": 28800112}, {"name": "Teyvat-0.9.107-Windows-x64.zip.005", "sha": "a7557611158d6615a63fad047da64052efe3224d236557114b5c259e7150ef79", "size": 28800000}, {"name": "Teyvat-0.9.107-Windows-x64.zip.006", "sha": "dcdaa59db0a6e47e27b90c9133171e836861216ccfcf9617b32fc64afbc0b83f", "size": 28800000}, {"name": "Teyvat-0.9.107-Windows-x64.zip.007", "sha": "0b659e4ce70f5b28634c20cd4aa1201df5bca36a5305593057bc02063da90fe3", "size": 28800000}, {"name": "Teyvat-0.9.107-Windows-x64.zip.008", "sha": "b7965525ab84c06edf66d2a797294c494574d1babe08e2ba754cc398c850c1c6", "size": 28800000}, {"name": "Teyvat-0.9.107-Windows-x64.zip.009", "sha": "d3324461e2e751b47ada9ed17ae8475e98782b63277b3f55bb71fa5d99c662bb", "size": 28800000}, {"name": "Teyvat-0.9.107-Windows-x64.zip.010", "sha": "7b21e94adfcf785ac196fcbd505e7d72a81b40c92d5c6d5f2c09462d8f47283f", "size": 28651231}]};
-  const base="https://raw.githubusercontent.com/uta-mon/nobinobi-map/5ecf84ca9bb25fca77a6d5cac65d4d3c9ff6e8c0/";
+  const files={"name": "Teyvat-0.9.109-Windows-x64.zip", "sha": "b53c10beaccb02d4ffc82f77074f144e92496034403387cb70d611355ff7d1eb", "parts": [{"name": "Teyvat-0.9.109-Windows-x64.zip.001", "sha": "4f42e34378d3e775f70cf9a10538af026eac7bd0db2980524594a2a2a97be771", "size": 28800000}, {"name": "Teyvat-0.9.109-Windows-x64.zip.002", "sha": "cc53bdf935188ab06dd357031fc8ad35e6984e43112816fba8d96c28ec4f9967", "size": 28800000}, {"name": "Teyvat-0.9.109-Windows-x64.zip.003", "sha": "24e7cd91decaf4f2aa382cd855d3300359da1100230e835d694263e87925e41e", "size": 28800000}, {"name": "Teyvat-0.9.109-Windows-x64.zip.004", "sha": "e4b6b0d2f7cb17dfeb7ccc7d7936f48e159b9d7ccd28261e67927279f1539da0", "size": 28798770}, {"name": "Teyvat-0.9.109-Windows-x64.zip.005", "sha": "562d710233f32ce5e145c9582243ba1ca2c3c70a3da8f41a5e4f1d1dba444ff0", "size": 28800000}, {"name": "Teyvat-0.9.109-Windows-x64.zip.006", "sha": "1cfb21b96210fbb73e5162db173f6f044c414b6b1e0e6de267bf91c7f500e62d", "size": 28800000}, {"name": "Teyvat-0.9.109-Windows-x64.zip.007", "sha": "0b659e4ce70f5b28634c20cd4aa1201df5bca36a5305593057bc02063da90fe3", "size": 28800000}, {"name": "Teyvat-0.9.109-Windows-x64.zip.008", "sha": "5b88c85c6066bff5b1c4f9f83e64bbb47fd33e48b75e893e1369d236dbc8eb72", "size": 28800000}, {"name": "Teyvat-0.9.109-Windows-x64.zip.009", "sha": "d3324461e2e751b47ada9ed17ae8475e98782b63277b3f55bb71fa5d99c662bb", "size": 28800000}, {"name": "Teyvat-0.9.109-Windows-x64.zip.010", "sha": "53909a420efcfe9fa8dd5cc6e3a298bccad8030da76afa4142deb967b16540d7", "size": 28777791}]};
+  const base="https://raw.githubusercontent.com/uta-mon/nobinobi-map/794611bb323f86cc6ecc7d7d863182be858515f7/";
   const btn=document.getElementById('downloadZip'), progress=document.getElementById('progress');
   const status=document.getElementById('status'), save=document.getElementById('save');
   const cancel=document.getElementById('cancel');

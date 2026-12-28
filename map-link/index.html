@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self' wss://teyvat-map-link.uta1digimon.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'"><title>地図と案内｜テイワットナビゲーション</title>
+<link href="view.css" rel="stylesheet">
+<script type="module" src="view.js"></script>
+</head>
+<body>
+<header><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 15 26 6 17 26 14 18Z" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>テイワットナビゲーション<span id="badge">接続中</span></header>
+<main>
+  <canvas hidden></canvas>
+  <div id="prompt" role="status"><small>地図と案内の共有</small><h1 id="title">接続を確認しています</h1><b id="pin"></b><p id="note">スマホからPCの操作はできません。</p></div>
+  <div id="zone" hidden><span id="place"></span><span id="kind"></span></div>
+  <p id="loading" hidden></p>
+  <div id="guide" hidden>
+    <div id="arrow" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M20 32V8m-11 11 11-11 11 11" fill="none" stroke="white" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/></svg></div>
+    <div><strong id="next"></strong><small id="detail"></small></div>
+    <b id="dist"></b>
+  </div>
+</main>
+<footer><div><strong>地図と案内のみ</strong><small>閲覧専用 ・ 位置データを暗号化</small></div><button id="stop">切断</button></footer>
+</body></html>
