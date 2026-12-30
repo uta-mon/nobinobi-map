@@ -1770,6 +1770,58 @@ html body dialog#journey101 .jbox button{white-space:normal!important}
 #debug35 #times66{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:6px 10px;align-items:baseline}
 #debug35 #times66 dd,#debug35 #times66 dt{max-width:none;white-space:normal;overflow-wrap:anywhere;line-height:1.45}
 #debug35 #times66 dd{text-align:right;font-variant-numeric:tabular-nums}
+</style><style>:root{--ice:#eef5fc;--deep:#0c3653;--ocean:#066ad8;--swift:cubic-bezier(.18,.74,.21,1)}
+html body #switcher{background:linear-gradient(180deg,#fff,#f5f9fe)!important;border-bottom:1px solid #c7d9e9;box-shadow:0 1px 10px #0c27440f}
+html body #switcher #teyvat-tabs:not([hidden]){background:#e7f0f9;box-shadow:inset 0 0 0 1px #cfdfee;border-radius:24px}
+html body #switcher #teyvat-tabs>:is(span,a){border-radius:22px!important;transition:background-color .16s,color .16s}
+html body #switcher #teyvat-tabs>[aria-current=page]{background:linear-gradient(120deg,#103c5b,#0a536d)!important;color:white!important;box-shadow:0 2px 4px #10345622}
+html body #switcher #teyvat-tabs #myJourney{box-shadow:none!important;background:transparent!important;color:#174e74!important}
+html body #switcher #teyvat-tabs a:hover{background:#fff!important}
+html body #switcher #castToggle[aria-pressed=false],html body #atlas #dock #choosePins,html body #planner #startPlan{background:linear-gradient(115deg,#086de0,#005cbf)!important;color:#fff;border-radius:22px!important;box-shadow:0 3px 9px #046acf25,inset 0 1px #ffffff42!important}
+html body #atlas #dock{background:linear-gradient(to top,#f4f9ff,#fff);border-top:1px solid #dce9f4}
+html body #atlas #axButtons :is(#axPlus,#axMinus,#nWide,#airSound,#axHome),html body #atlas #mapRail :is(#filterOpen,#axListBtn,#mxSeg){background:linear-gradient(150deg,#fff,#f1f8fff2)!important;color:var(--deep)!important;box-shadow:inset 0 0 0 1px #ffffffad,0 3px 12px #071e3230!important}
+html body #atlas #mapRail :is(#filterOpen,#axListBtn,#mxSeg){border-radius:24px!important}
+html body #atlas #mapRail #mxSeg button{border-radius:22px!important}
+html body #atlas #mapRail #mxSeg button[aria-pressed=true]{background:var(--deep)!important;color:white!important;box-shadow:0 1px 4px #12273c27}
+html body #atlas #dock .ring{background:conic-gradient(#07ac96 var(--fill,0%),#dbe6f2 0)!important;transition:--fill .35s var(--swift)}
+#dock :is(#mxProgress,#nvSummary),#catCaption{font-variant-numeric:tabular-nums}
+html body dialog:is(.nvPanel,#filters,#planner,#catalog){border:1px solid #dae7f5!important;border-radius:22px!important;background:#fbfdff!important;box-shadow:0 26px 72px #02162d42!important}
+html body dialog.nvPanel::backdrop{background:#071d32a6}
+html body dialog.nvPanel .navHead45 h2{letter-spacing:.02em;color:#102f49}
+html body #planner :is(#routeModes,#routeChoice72) button{border-radius:12px!important}
+html body #planner :is(#routeModes,#routeChoice72) button[aria-pressed=true]{color:white!important;background:var(--deep)!important;box-shadow:0 2px 6px #0a29451f}
+html body #planner :is(#routeModes,#routeChoice72) button[aria-pressed=true] small{color:#d5edf9!important}
+html body #planner :is(#mxRoute,#rSection),html body #catalog :is(#catKind,#catFind){background-color:white!important;border:1px solid #cbdceb!important;color:#0e344e!important;border-radius:12px!important}
+html body #catalog #catGrid>button{background:white!important;border-radius:16px!important;box-shadow:0 3px 8px #10355d0a;border:1px solid #dce8f4!important;color:#143451}
+html body #catalog #catGrid>button small{color:#075d91!important;font-weight:600}
+html body #catalog #catGrid>button img.tagPic{background:radial-gradient(ellipse,#d9eeff,#f2f8ff);border-radius:50%;padding:3px;box-sizing:border-box}
+html body #catalog #catGrid>button:is(:hover,:focus-visible,[aria-pressed=true]){background:#e9f5ff!important;border-color:#4592e4!important}
+#catalog #quickKinds{display:flex;gap:5px;margin:8px 0 2px;flex:none}
+#catalog #quickKinds button{flex:1;min-width:0;white-space:nowrap;padding:0 1px;min-height:36px;font-size:13px;line-height:1.3;background:#eaf2fb;color:#164d70;border:0;border-radius:18px}
+#catalog #quickKinds button[aria-pressed=true]{color:white;background:var(--deep)}
+@media(max-height:610px),(max-width:344px){#catalog #quickKinds{display:none}}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes raisePanel{from{opacity:.35;translate:0 7px}}
+ html body dialog.nvPanel[open]{animation:raisePanel .18s var(--swift)}
+ :where(#switcher,#axButtons,#mapRail,#dock,#catalog,#planner) :where(button,a){transition:scale .15s var(--swift),box-shadow .18s,background-color .18s}
+ :where(#switcher,#axButtons,#mapRail,#dock,#catalog,#planner) :where(button:not(:disabled),a):active{scale:.96}
+ @media(hover:hover){#catalog #catGrid>button:hover{scale:1.018}}
+}
+@media(prefers-reduced-motion:reduce){#atlas #dock .ring,#switcher #teyvat-tabs>*{transition:none!important}}
+@media(prefers-reduced-transparency:reduce){html body #atlas #mapRail :is(#filterOpen,#axListBtn,#mxSeg){background:white!important}}
+@property --teyvat-round{syntax:"<percentage>";initial-value:0%;inherits:false}
+html body #atlas #dock .ring{--teyvat-round:var(--fill,0%);background:conic-gradient(#048f83 var(--teyvat-round),#dbe6f2 0)!important;transition-property:--teyvat-round}
+@media(prefers-reduced-motion:reduce){html body #atlas #dock .ring{transition:none}}
+@media(min-height:611px) and (min-width:345px){
+ html body #catalog:has(#quickKinds[data-complete]) #searchRow{grid-template-columns:1fr}
+ html body #catalog:has(#quickKinds[data-complete]) #catKind{display:none!important}
+ html body #catalog:has(#quickKinds[data-complete]) #catFind{flex:1 1 auto;width:100%}
+ html body #catalog #quickKinds button[aria-pressed=true]{background:#0b485f!important;color:#fff!important}
+ html body #catalog #quickKinds button{padding:0 1px!important;border-radius:20px!important}
+}
+@media(min-height:611px) and (max-width:480px){
+ html body #catalog #quickKinds button{font-size:12px!important;min-height:42px!important}
+}
 </style></head>
 <body><style>
 </style><style>
@@ -2401,7 +2453,7 @@ a.androidGuide:focus-visible{outline:3px solid #147caf;outline-offset:2px}
 <dialog id="catalog" class="nvPanel" aria-labelledby="catalogTitle">
 <header><h2 id="catalogTitle">ピンを選ぶ</h2><button data-exit aria-label="閉じる">×</button></header>
 <button id="open99">宝箱・神の瞳・アランナラ・モラ箱・謎解き　›</button><div id="searchRow"><select id="catKind" aria-label="種類"></select><input type="search" id="catFind" placeholder="名前で検索" aria-label="名前で検索"></div>
-<p id="catCaption"></p><div id="catGrid"></div>
+<div id="quickKinds" role="group" aria-label="ピンの種類を選ぶ"></div><p id="catCaption"></p><div id="catGrid"></div>
 <footer><button id="catClear">すべて隠す</button><button id="catShow">全種類を表示</button></footer>
 </dialog>
 <style>
@@ -7196,5 +7248,33 @@ Minimum version required to store current data is: `+o+`.
 
 // Account and Lab UI changes are applied by prepare.py.
 
+})();
+</script><script>(()=>{
+ const cat=document.getElementById('catalog'),sel=document.getElementById('catKind'),row=document.getElementById('quickKinds');
+ if(!cat||!row||!sel)return;
+ const options=[['','すべて'],['a','聖遺物'],['o','鉱石'],['m','敵'],['w','ワープ'],['i','特産品']];
+ function sync(){
+  row.toggleAttribute("data-complete",sel.options.length===options.length&&Array.from(sel.options).every(o=>options.some(pair=>pair[0]===o.value)));
+  for(const b of row.children){
+   const opt=Array.from(sel.options).find(o=>o.value===b.value);
+   b.hidden=!opt;
+   b.setAttribute('aria-pressed',String(b.value===sel.value));
+   if(opt)b.title=opt.text;
+  }
+ }
+ for(const [value,name] of options){
+  const b=document.createElement('button');
+  b.type='button'; b.value=value;b.textContent=name;
+  b.onclick=()=>{
+   if(!Array.from(sel.options).some(o=>o.value===value))return;
+   sel.value=value;
+   sel.dispatchEvent(new Event('change',{bubbles:true}));
+   document.getElementById('catGrid').scrollTop=0;
+  };
+  row.append(b)
+ }
+ sel.addEventListener('change',sync);
+ new MutationObserver(()=>{if(cat.open)sync()}).observe(cat,{attributes:true,attributeFilter:['open']});
+ sync()
 })();
 </script></body></html>
