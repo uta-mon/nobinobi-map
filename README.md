@@ -1,13 +1,13 @@
-# テイワットナビゲーション　Windows x64 v1.0 RC9 探索修正版
+# テイワットナビゲーション　Windows x64 v1.0 RC9 淵下宮修正版
 
-[Windows 版の配布ページ](https://uta-mon.github.io/nobinobi-map/windows/?v=rc9-explore) で更新方法を選べます。内部版は 0.9.154 β です。「宝箱と探索アイテム」の「すべて選択」が修正済みの目印です。
+[Windows 版の配布ページ](https://uta-mon.github.io/nobinobi-map/windows/?v=rc9-enka) で更新方法を選べます。内部版は 0.9.154 β です。[照合ツール](https://uta-mon.github.io/nobinobi-map/windows/Check-Enka.html) で resources/app.asar を選ぶと更新状況を確認できます。
 
-宝箱・神の瞳・アランナラ・モラ箱・謎解きを同時に表示できます。地図の読み込みに失敗したときの再試行と、テイワット地上での現在地の再探索を改善しました。Windows 版の Google ログインと聖遺物ラボのアイコンの修正も含みます。
+淵下宮の小島とテイワット地上の島の取り違えを抑え、ミニマップの回転時にも周辺の岸を照合します。宝箱・神の瞳・アランナラ・モラ箱・謎解きを同時に表示できます。地図の読み込みに失敗したときの再試行と、テイワット地上での現在地の再探索を改善しました。Windows 版の Google ログインと聖遺物ラボのアイコンの修正も含みます。
 
 旧版がある場合は探索記録とマイルートを書き出して、通知領域も含めて完全に終了します。エクスプローラーで `%APPDATA%` を開き、`TeyvatElectron` フォルダーを個人用にバックアップします。ログイン情報を含む場合があるため、共有は避けてください。
 
-- **RC9 / v0.9.121 β からの手動更新**　アプリフォルダーを複製します。`Windows-RC9-Explore-Update.zip` を別の場所に展開し、同梱の `WINDOWS-JA.txt` で対象版を照合します。複製先の `resources/app.asar`、`WINDOWS-JA.txt`、`SHA256SUMS.txt` の3ファイルだけを置き換えます。`resources/Data` と `resources/Lab.asar` は残します。RC9 探索修正版を導入済みなら再適用は不要です。
-- **新規導入、v0.9.99、対象が不明な場合**　配布ページの「一式版 ZIP」を選ぶと11本を取得し、照合して結合します。手動で結合する場合は `Join-Portable-154-Explore.html` で同じ版の 001〜011 をまとめて選択します。完成したZIPを「すべて展開」で新しいフォルダーに展開します。
+- **RC9 / v0.9.121 β からの手動更新**　アプリフォルダーを複製します。`Windows-RC9-Enka-Update.zip` を別の場所に展開し、同梱の `WINDOWS-JA.txt` で対象版を照合します。複製先の `resources/app.asar`、`WINDOWS-JA.txt`、`SHA256SUMS.txt` の3ファイルだけを置き換えます。`resources/Data` と `resources/Lab.asar` は残します。RC9 淵下宮修正版を導入済みなら再適用は不要です。
+- **新規導入、v0.9.99、対象が不明な場合**　配布ページの「一式版 ZIP」を選ぶと11本を取得し、照合して結合します。手動で結合する場合は `Join-Portable-154-Enka.html` で同じ版の 001〜011 をまとめて選択します。完成したZIPを「すべて展開」で新しいフォルダーに展開します。
 
 新しいフォルダーの `TeyvatNavigator.exe` を通常の権限で開きます。記録が見えない場合は初期化せずにアプリを終了し、旧版を同じ Windows ユーザーで開いて確認します。
 
