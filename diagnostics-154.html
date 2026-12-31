@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>追従診断の比較｜テイワットナビゲーション</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f7fc;color:#172f47;margin:auto;padding:32px 16px 80px;max-width:860px;font:16px/1.65 system-ui,sans-serif}header{color:#0966bd;font-size:14px;font-weight:650}h1{font-size:clamp(23px,4vw,33px);margin:12px 0}p,small{color:#43617e}section,article{background:white;border:1px solid #d8e6f6;border-radius:16px;padding:18px}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}label{display:grid;font-weight:650;gap:8px}input{width:100%;max-width:100%;padding:10px;background:#eff6ff;border-radius:10px;font-size:14px}#msg{font-weight:600;color:#95530a}h2{font-size:18px;margin:0 0 8px}article{margin:12px 0}b{display:block;text-align:right}div{display:grid;grid-template-columns:5em 1fr minmax(70px,auto);align-items:center;gap:10px;font-variant-numeric:tabular-nums}i{height:13px;background:#c5d0dd;border-radius:3px}div+div i{background:#096bc9}output{font-size:14px;overflow-wrap:anywhere}button{display:block;border:1px solid #c5d6e9;background:white;font:inherit;color:#0865b8;border-radius:10px;padding:8px 14px;margin-top:20px}
+</style>
+<header>テイワットナビゲーション　／　実機診断</header>
+<h1>追従の変化を比べる</h1>
+<p>同じPC・同じ解像度で、ナビの診断結果をJSONで保存し、変更前と変更後を選んでください。1件でも確認できます。ファイルはこの画面でのみ読み、送信・保存しません。</p>
+<section><label>変更前<input type="file" accept=".json" id="before"><output></output></label><label>変更後<input type="file" accept=".json" id="after"><output></output></label></section>
+<p role="status" id="msg"></p><main></main>
+<small>「地図後の大移動」は推定です。位置が確定しても正解とは限りません。実映像の正解表と照らし合わせてください。CPUはアプリ内の合計値です。WebのJSヒープとWindowsのワーキングセットは別の指標です。</small>
+<button type="button" id="clear">選択を解除</button>
+<script>
+'use strict'
+const data=[null,null], labels=['変更前','変更後'], epochs=[0,0];
+const elem=(tag,t)=>{const e=document.createElement(tag);e.textContent=t;return e};
+const root=document.querySelector('main'),msg=document.querySelector('#msg');
+const number=n=>Number.isFinite(n)&&n>=0?n:null;
+function draw(){
+ root.replaceChildren();msg.textContent='';
+ if(data.every(Boolean)){
+  const [a,b]=data;
+  if(a.platform!==b.platform||['width','height','fps'].some(k=>a.input?.[k]!==b.input?.[k])||a.mode!==b.mode||a.setup.warm!==b.setup.warm)
+   msg.textContent='環境・映像・先読み・速度設定のいずれかが異なります。数値は参考としてご覧ください。';
+ }
+ function row(title,unit,value){
+  const a=data.map(d=>d?number(value(d)):null);
+  if(a.every(x=>x===null))return;
+  const max=Math.max(1,...a),el=elem('article','');el.append(elem('h2',title));
+  a.forEach((v,i)=>{
+   const line=elem('div',labels[i]),bar=elem('i','');
+   bar.style.width=(v==null?0:100*v/max)+'%';
+   line.append(bar,elem('b',v==null?'—':v.toLocaleString('ja-JP')+unit));el.append(line)
+  });
+  root.append(el)
+ }
+ row('地図の準備',' ms',d=>d.setup.readyMs);
+ row('初回の位置確定',' ms',d=>d.setup.firstFixMs);
+ row('追従の最長中断',' ms',d=>d.tracking.maxGapMs);
+ for(const [k,name] of [['map','地図後の大移動（推定）'],['manual','手動再探索'],['auto','自動再探索']]){
+  for(const [key,title,unit] of [['count','計測数','件'],['meanMs','平均',' ms'],['medianMs','中央値',' ms'],['p95Ms','95パーセンタイル',' ms'],['maxMs','最大',' ms'],['within1000','1秒以内','件'],['over5000','5秒超','件']])
+   row(name+' ・ '+title,unit,d=>d.recovery[k]?.count>0?d.recovery[k][key]:null)
+ }
+ for(const [key,name,unit] of [['cpuSumPercent','CPU','%'],['workingSetSumMiB','使用メモリ',' MiB'],['jsHeapMiB','JSヒープ',' MiB']]){
+  row(name+' ・ 平均',unit,d=>d.resources[key]?.mean);
+  row(name+' ・ 最大',unit,d=>d.resources[key]?.max)
+ }
+}
+document.querySelectorAll('input').forEach((input,i)=>input.onchange=async()=>{
+ const count=++epochs[i],f=input.files[0],out=input.nextElementSibling;
+ data[i]=null;out.textContent='';draw();if(!f)return;
+ try{
+  if(f.size>262144)throw Error();
+  const d=JSON.parse(await f.text());if(count!==epochs[i])return;
+  if(d?.format!==1||!/^0\.9\.\d{2,4}$/.test(d.version)||!['web','electron'].includes(d.platform)||
+     ![d.setup,d.tracking,d.recovery,d.resources].every(v=>v&&typeof v==='object'&&!Array.isArray(v))||number(d.sessionMs)===null)throw Error();
+  out.textContent='v'+d.version+'　'+(d.platform==='web'?'Web':'Electron')+'　'+Math.round(d.sessionMs/1000)+'秒'+(d.input?'　'+(number(d.input.width)??'?')+'×'+(number(d.input.height)??'?'):'');
+  data[i]=d;draw()
+ }catch{if(count===epochs[i]){data[i]=null;out.textContent='診断JSONを確認できません。';draw()}}
+});
+document.getElementById('clear').onclick=()=>{document.querySelectorAll('input').forEach((e,i)=>{epochs[i]++;e.value='';e.nextElementSibling.textContent='';data[i]=null});draw()};
+</script></html>
