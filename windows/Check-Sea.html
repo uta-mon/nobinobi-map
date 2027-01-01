@@ -1,0 +1,35 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>RC9 海上追従テスト版の確認｜テイワットナビゲーション</title>
+<style>
+*{box-sizing:border-box}body{max-width:700px;background:#f4f8fd;margin:5vh auto;padding:18px;color:#172f46;font:16px/1.75 system-ui,sans-serif}
+header{font-weight:bold;color:#0662b9}h1{font-size:clamp(23px,4vw,32px);margin:12px 0}
+section{padding:22px;border:1px solid #d2e0f3;background:#fff;border-radius:18px}input{width:100%;padding:18px 10px;background:#eff6fe;font-size:16px;border-radius:10px}article{border-top:1px solid #d2e0f3;margin-top:16px;padding-top:14px;overflow-wrap:anywhere}b{color:#a04214}.ok{color:#00705e}small{display:block;color:#4b6176}code{font-size:13px;display:block;line-height:1.4;overflow-wrap:anywhere}
+</style>
+<p><a href="./?v=rc9-sea">← Windows 版のダウンロードに戻る</a></p><header>テイワットナビゲーション　／　v1.0 RC9</header><h1>RC9 海上追従テスト版の確認</h1>
+<p>正常に起動できる対象ポータブル版の <strong>resources/app.asar</strong> を選びます。更新用 ZIP（約23 MB）も選べます。ファイルはこの画面で照合します。外部送信・書き換え・インストールは行いません。</p>
+<section><input type="file" multiple aria-label="照合するファイル"><div role="status">ファイルを選んでください。</div></section>
+<p>更新前にアプリを完全終了し、元のフォルダーと保存データをバックアップしてください。照合にはこのツール内のSHA-256一覧を使います。発行元を保証する機能はありません。警告が出た場合は作業を止めてください。</p>
+<script>
+const table={"6371baf02a5855e1f0ccf3c189245baa20753100b9820d61f304d17e246da68f": ["app.asar", "RC9 公開版（更新対象）"], "69134d9d05325a5162874ebbe9e3303084eee13673f09ac0c03be993a794ae23": ["app.asar", "RC9 ログイン修正版（更新対象）"], "ff36ad0a0d7ca48a8fc3777dcb14c38251c443180d86bf455fa1197ba68a394d": ["app.asar", "RC9 画像修正版（更新対象）"], "8974213a1dd662145e159f9de419ed23d27be3418eb219ef955e125ce0b151d0": ["app.asar", "RC9 探索修正版（更新対象）"], "d9ee242d10a421fc1041de26010daaa71ee1a30296327c0544c044c5d4b13943": ["app.asar", "v0.9.121 対応ポータブル版（更新対象）"], "cc5a22b38b1743cbb27d918d7a5ee03e7a3b6799830c85ad4ea333a29381ed67": ["app.asar", "v0.9.124 対応ポータブル版（更新対象）"], "c500b3638add54c4a6ceb819d2af88a1511f0157f85d3835cf17920516df9bd1": ["app.asar", "v0.9.127 対応ポータブル版（更新対象）"], "1d44e84903099fde95203def4998db2ae46da26a5ca5d9798b6559e2be0687e7": ["app.asar", "RC1 146 対応ポータブル版（更新対象）"], "7c1d7b67a1c8f7bbcf76415d95bb79b1e9cec91241caf0670395d67f2524d2bc": ["app.asar", "RC8 153 対応ポータブル版（更新対象）"], "def07fe361b9ccc73ea174d1b93aa12d5c9df6bd8d867aa157962c8867357c3e": ["app.asar", "新UI 127 対応ポータブル版（更新対象）"], "98d24fb0f7e59ea61ffb48839aa1e23a725c3f9264ba9806f6162a7f63e20e96": ["app.asar", "RC9 淵下宮修正版（更新対象）"], "94016264b786a0ab1f9d448d03b77a96a97be170ae24f20416b4f4674a83f44d": ["app.asar", "RC9 海上追従テスト版（適用済み）"], "1c2f16359104a37ba5a433be55445d96010f22a74cd654d68ee7251cd20653a3": ["Windows-RC9-Sea-Update.zip", "Windows 海上追従テスト版の更新用 ZIP"], "44d54501dc3084c0ff1a7317f3e4514e488c218b36dba3c376c7e97b9e06414c": ["Web-RC9-Sea.zip", "Web 海上追従テスト版の差分 ZIP"]}, statusBox=document.querySelector('[role=status]');
+const node=(tag,s)=>{const el=document.createElement(tag);el.textContent=s;return el};
+let current=0;
+document.querySelector('input').onchange=async function(){
+ const task=++current, files=Array.from(this.files);
+ if(!crypto.subtle){statusBox.textContent='この環境では照合できません。SHA256SUMS.txt と照合してください。';return}
+ if(!files.length||files.length>12){statusBox.textContent='1〜12件のファイルを選んでください。';return}
+ this.value='';statusBox.replaceChildren();
+ for(const f of files){
+  if(task!==current)return;
+  const box=node('article',''),msg=node('b','照合中…');box.append(node('small',f.name),msg);statusBox.append(box);
+  try{
+   if(!f.size||f.size>30000000){msg.textContent='空のファイルまたは30MBを超えるファイルは対象外です。';continue}
+   const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await f.arrayBuffer())),x=>x.toString(16).padStart(2,'0')).join('');
+   const ref=table[hash];
+   if(ref&&ref[0]===f.name){msg.className='ok';msg.textContent='一致　'+ref[1]}
+   else msg.textContent=ref?'中身は '+ref[0]+' と一致しますが名前が異なります。適用先を確認してください。':'未登録または不一致です。適用を中止してください。';
+   box.append(node('code',hash))
+  }catch{msg.textContent='読み取りに失敗しました。ファイルを確認してください。'}
+ }
+};
+</script></html>
