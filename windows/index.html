@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6faf6">
 <meta name="referrer" content="no-referrer">
-<title>Windows 版 v1.0 RC9 海上追従テスト版（v0.9.154 β） の使い方・ダウンロード｜テイワットナビゲーション</title>
+<title>Windows 版 v1.0 RC15（v0.9.154 β） の使い方・ダウンロード｜テイワットナビゲーション</title>
 <meta name="description" content="原神のウィンドウにミニナビを重ねて表示。Windows x64 向け試作版の注意事項、ダウンロード、画面共有と戦闘中の自動縮小の使い方。">
 <link rel="icon" href="../airu98-192.png">
 <link rel="canonical" href="https://uta-mon.github.io/nobinobi-map/windows/">
@@ -99,9 +99,9 @@ button.down{width:100%}button.down:disabled{cursor:progress;background:#53769c}
 <svg class="lines" width="390" height="216" viewBox="0 0 390 216" fill="none" stroke="#69c2ae" aria-hidden="true">
 <defs><path id="ring" d="M9 -91C72 -106 96 -53 92 7S45 110 -5 94 -96 50 -93 10 -54 -76 9 -91Z"/></defs>
 <g transform="translate(257 124) rotate(22)"><use href="#ring" transform="scale(.86)"/><use href="#ring" transform="scale(1.08)"/><use href="#ring" transform="scale(1.3)"/><use href="#ring" transform="scale(1.52)"/><use href="#ring" transform="scale(1.74)"/><use href="#ring" transform="scale(1.96)"/></g></svg>
-<div><div class="tag"><span>Windows x64</span>v1.0 RC9 海上追従テスト版</div>
+<div><div class="tag"><span>Windows x64</span>v1.0 RC15</div>
 <h1>Windows 版</h1>
-<p>海や小島で現在地が突然ほかの場所に飛ぶのを抑えます。黄色の点線は一時的な推定位置です。推定中は探索の自動判定を保留します。</p></div>
+<p>720p〜4Kでコントローラーのミニマップを認識しやすくしました。聖遺物拾い・瓶割りの到着確認や宝箱の記録を保留する理由が画面で分かります。</p></div>
 <img src="../airu98-192.png" alt="アイル" width="192" height="192">
 </header>
 <div class="grid">
@@ -111,37 +111,37 @@ button.down{width:100%}button.down:disabled{cursor:progress;background:#53769c}
 <div class="notice"><strong>旧版も保存データも残してください</strong>
 <p>探索記録とマイルートを書き出して、通知領域からもナビを終了します。エクスプローラーで <code>%APPDATA%</code> を開き、<b>TeyvatElectron</b> フォルダーを別の安全な場所にコピーします。</p>
 <p>発行者の署名はありません。Windows 実機、McAfee、Defender では未検証です。警告や検出が出た場合は実行を中止し、保護機能は有効にしてください。</p></div>
-<h3 id="upgrade121">RC9（淵下宮修正版まで）または v0.9.121 β の方</h3>
-<a class="down" id="downloadPatch" href="https://raw.githubusercontent.com/uta-mon/nobinobi-map/7fe54fed242d6310ade5e790023ef1284ec9ff93/Windows-RC9-Sea-Update.zip" download="Windows-RC9-Sea-Update.zip">更新用 ZIP をダウンロード（約 23 MB）</a>
-<p class="ins">対応するポータブル版専用です。<a href="./Check-Sea.html" id="checkVersion">お使いの版と更新用 ZIP を照合する</a></p>
+<h3 id="upgrade121">RC9（海上追従版・取得修正版を含む）または v0.9.121 β の方</h3>
+<a class="down" id="downloadPatch" href="https://raw.githubusercontent.com/uta-mon/nobinobi-map/f4e5105ad8559bd96e971c1a606b7f2faf98fdf7/Windows-RC15-Update.zip" download="Windows-RC15-Update.zip">更新用 ZIP をダウンロード（約 23 MB）</a>
+<p class="ins">対応するポータブル版専用です。<a href="./Check-RC15.html" id="checkVersion">お使いの版と更新用 ZIP を照合する</a></p>
 <p class="ins">アプリのフォルダーを複製します。ZIP を別の場所に展開し、同梱の手順書に従って、コピー先の <b>resources 内の app.asar</b>、<b>WINDOWS-JA.txt</b>、<b>SHA256SUMS.txt</b> だけを上書きしてください。Data と Lab.asar は残します。</p>
-<details><summary>更新できたか確認する</summary><p><a href="./Check-Sea.html">照合ツール</a>でコピー先の resources 内の app.asar を選びます。「RC9 海上追従テスト版（適用済み）」と表示されれば更新済みです。内部版は 0.9.154 β です。以前の探索・ログイン・画像の修正も含まれます。</p></details>
+<details><summary>更新できたか確認する</summary><p><a href="./Check-RC15.html">照合ツール</a>でコピー先の resources 内の app.asar を選びます。「RC15（適用済み）」と表示されれば更新済みです。内部版は 0.9.154 β です。以前の探索・ログイン・画像の修正も含まれます。</p></details>
 <h3 id="first121">v0.9.99 の方・初めての方・版が不明な方</h3>
 <button type="button" class="down" id="downloadZip" aria-describedby="filename">一式版 ZIP をダウンロード</button>
 <noscript>下の「分割ダウンロード」から 11 本を保存できます。</noscript>
 <progress id="progress" hidden value="0" max="11" aria-label="照合済みのファイル数"></progress>
 <p id="status" role="status"></p><button type="button" id="cancel" hidden>一時停止</button>
 <a class="down" id="save" hidden>照合済み ZIP を保存</a>
-<p class="file" id="filename">Teyvat-0.9.154-Windows-x64-Sea.zip<br>11 本を自動で取得し、PC 内で照合して 1 本にまとめます。海上追従の改善を含みます。</p>
-<div class="links"><a href="https://github.com/uta-mon/nobinobi-map/tree/7fe54fed242d6310ade5e790023ef1284ec9ff93" target="_blank" rel="noopener noreferrer">配布ファイル一覧 ↗</a><a href="https://raw.githubusercontent.com/uta-mon/nobinobi-map/7fe54fed242d6310ade5e790023ef1284ec9ff93/Portable-154-Sea-SHA256SUMS.txt">SHA-256 一覧</a></div>
+<p class="file" id="filename">Teyvat-0.9.154-Windows-x64-RC15.zip<br>11 本を自動で取得し、PC 内で照合して 1 本にまとめます。内部版は 0.9.154 β です。</p>
+<div class="links"><a href="https://github.com/uta-mon/nobinobi-map/tree/f4e5105ad8559bd96e971c1a606b7f2faf98fdf7" target="_blank" rel="noopener noreferrer">配布ファイル一覧 ↗</a><a href="https://raw.githubusercontent.com/uta-mon/nobinobi-map/f4e5105ad8559bd96e971c1a606b7f2faf98fdf7/Portable-154-RC15-SHA256SUMS.txt">SHA-256 一覧</a></div>
 <p class="ins">v0.9.99 から直接移行できます。ZIP を右クリックして「すべて展開」を選び、<b>旧版とは別のフォルダー</b>に展開します。同じ Windows ユーザーで <b>TeyvatNavigator.exe</b> を起動し、設定と記録を確認してください。</p>
 <details><summary>v0.9.99 からの移行と、記録が見えない場合</summary>
 <p>更新用 ZIP や中間バージョンの導入は不要です。旧版の resources や app.asar は移さず、一式版の中身をそのまま使います。以前のショートカットは旧版を起動します。</p>
-<p>新旧の保存先は共通です。記録が見えない場合は初期化や上書きをせず、RC9 を完全終了し、旧版を同じユーザーで開いて確認してください。Linux 上の Electron で模擬記録を使って切り替えを確認しました。Windows 実機での移行は未検証です。</p></details>
+<p>新旧の保存先は共通です。記録が見えない場合は初期化や上書きをせず、RC15 を完全終了し、旧版を同じユーザーで開いて確認してください。Linux 上の Electron で模擬記録を使って切り替えを確認しました。Windows 実機での移行は未検証です。</p></details>
 <details id="split"><summary>分割ダウンロード（各 30 MB 未満）</summary>
 <p>自動で取得できない場合は、001 から 011 まで全て保存します。ファイルごとの展開は不要です。</p>
-<div id="parts"><a href="https://raw.githubusercontent.com/uta-mon/nobinobi-map/7fe54fed242d6310ade5e790023ef1284ec9ff93/Teyvat-0.9.154-Windows-x64-Sea.zip.001" download="Teyvat-0.9.154-Windows-x64-Sea.zip.001">001</a><a href="https://raw.githubusercontent.com/uta-mon/nobinobi-map/7fe54fed242d6310ade5e790023ef1284ec9ff93/Teyvat-0.9.154-Windows-x64-Sea.zip.002" download="Teyvat-0.9.154-Windows-x64-Sea.zip.002">002</a><a href="https://raw.githubusercontent.com/uta-mon/nobinobi-map/7fe54fed242d6310ade5e790023ef1284ec9ff93/Teyvat-0.9.154-Windows-x64-Sea.zip.003" download="Teyvat-0.9.154-Windows-x64-Sea.zip.003">003</a><a href="https://raw.githubusercontent.com/uta-mon/nobinobi-map/7fe54fed242d6310ade5e790023ef1284ec9ff93/Teyvat-0.9.154-Windows-x64-Sea.zip.004" download="Teyvat-0.9.154-Windows-x64-Sea.zip.004">004</a><a href="https://raw.githubusercontent.com/uta-mon/nobinobi-map/7fe54fed242d6310ade5e790023ef1284ec9ff93/Teyvat-0.9.154-Windows-x64-Sea.zip.005" download="Teyvat-0.9.154-Windows-x64-Sea.zip.005">005</a><a href="https://raw.githubusercontent.com/uta-mon/nobinobi-map/7fe54fed242d6310ade5e790023ef1284ec9ff93/Teyvat-0.9.154-Windows-x64-Sea.zip.006" download="Teyvat-0.9.154-Windows-x64-Sea.zip.006">006</a><a href="https://raw.githubusercontent.com/uta-mon/nobinobi-map/7fe54fed242d6310ade5e790023ef1284ec9ff93/Teyvat-0.9.154-Windows-x64-Sea.zip.007" download="Teyvat-0.9.154-Windows-x64-Sea.zip.007">007</a><a href="https://raw.githubusercontent.com/uta-mon/nobinobi-map/7fe54fed242d6310ade5e790023ef1284ec9ff93/Teyvat-0.9.154-Windows-x64-Sea.zip.008" download="Teyvat-0.9.154-Windows-x64-Sea.zip.008">008</a><a href="https://raw.githubusercontent.com/uta-mon/nobinobi-map/7fe54fed242d6310ade5e790023ef1284ec9ff93/Teyvat-0.9.154-Windows-x64-Sea.zip.009" download="Teyvat-0.9.154-Windows-x64-Sea.zip.009">009</a><a href="https://raw.githubusercontent.com/uta-mon/nobinobi-map/7fe54fed242d6310ade5e790023ef1284ec9ff93/Teyvat-0.9.154-Windows-x64-Sea.zip.010" download="Teyvat-0.9.154-Windows-x64-Sea.zip.010">010</a><a href="https://raw.githubusercontent.com/uta-mon/nobinobi-map/7fe54fed242d6310ade5e790023ef1284ec9ff93/Teyvat-0.9.154-Windows-x64-Sea.zip.011" download="Teyvat-0.9.154-Windows-x64-Sea.zip.011">011</a></div>
-<p><a href="./Join-Portable-154-Sea.html">結合ページを開く</a> から 11 本をまとめて選択します。順番は問いません。照合後に ZIP を保存してください。選んだファイルは送信されません。</p>
+<div id="parts"><a href="https://raw.githubusercontent.com/uta-mon/nobinobi-map/f4e5105ad8559bd96e971c1a606b7f2faf98fdf7/Teyvat-0.9.154-Windows-x64-RC15.zip.001" download="Teyvat-0.9.154-Windows-x64-RC15.zip.001">001</a><a href="https://raw.githubusercontent.com/uta-mon/nobinobi-map/f4e5105ad8559bd96e971c1a606b7f2faf98fdf7/Teyvat-0.9.154-Windows-x64-RC15.zip.002" download="Teyvat-0.9.154-Windows-x64-RC15.zip.002">002</a><a href="https://raw.githubusercontent.com/uta-mon/nobinobi-map/f4e5105ad8559bd96e971c1a606b7f2faf98fdf7/Teyvat-0.9.154-Windows-x64-RC15.zip.003" download="Teyvat-0.9.154-Windows-x64-RC15.zip.003">003</a><a href="https://raw.githubusercontent.com/uta-mon/nobinobi-map/f4e5105ad8559bd96e971c1a606b7f2faf98fdf7/Teyvat-0.9.154-Windows-x64-RC15.zip.004" download="Teyvat-0.9.154-Windows-x64-RC15.zip.004">004</a><a href="https://raw.githubusercontent.com/uta-mon/nobinobi-map/f4e5105ad8559bd96e971c1a606b7f2faf98fdf7/Teyvat-0.9.154-Windows-x64-RC15.zip.005" download="Teyvat-0.9.154-Windows-x64-RC15.zip.005">005</a><a href="https://raw.githubusercontent.com/uta-mon/nobinobi-map/f4e5105ad8559bd96e971c1a606b7f2faf98fdf7/Teyvat-0.9.154-Windows-x64-RC15.zip.006" download="Teyvat-0.9.154-Windows-x64-RC15.zip.006">006</a><a href="https://raw.githubusercontent.com/uta-mon/nobinobi-map/f4e5105ad8559bd96e971c1a606b7f2faf98fdf7/Teyvat-0.9.154-Windows-x64-RC15.zip.007" download="Teyvat-0.9.154-Windows-x64-RC15.zip.007">007</a><a href="https://raw.githubusercontent.com/uta-mon/nobinobi-map/f4e5105ad8559bd96e971c1a606b7f2faf98fdf7/Teyvat-0.9.154-Windows-x64-RC15.zip.008" download="Teyvat-0.9.154-Windows-x64-RC15.zip.008">008</a><a href="https://raw.githubusercontent.com/uta-mon/nobinobi-map/f4e5105ad8559bd96e971c1a606b7f2faf98fdf7/Teyvat-0.9.154-Windows-x64-RC15.zip.009" download="Teyvat-0.9.154-Windows-x64-RC15.zip.009">009</a><a href="https://raw.githubusercontent.com/uta-mon/nobinobi-map/f4e5105ad8559bd96e971c1a606b7f2faf98fdf7/Teyvat-0.9.154-Windows-x64-RC15.zip.010" download="Teyvat-0.9.154-Windows-x64-RC15.zip.010">010</a><a href="https://raw.githubusercontent.com/uta-mon/nobinobi-map/f4e5105ad8559bd96e971c1a606b7f2faf98fdf7/Teyvat-0.9.154-Windows-x64-RC15.zip.011" download="Teyvat-0.9.154-Windows-x64-RC15.zip.011">011</a></div>
+<p><a href="./Join-Portable-154-RC15.html">結合ページを開く</a> から 11 本をまとめて選択します。順番は問いません。照合後に ZIP を保存してください。選んだファイルは送信されません。</p>
 </details>
 <details><summary>ダウンロードした ZIP の照合方法</summary>
 <p>更新用 ZIP の SHA-256</p>
-<pre><code>Get-FileHash -Algorithm SHA256 .\Windows-RC9-Sea-Update.zip</code></pre>
-<div class="hashline"><code id="patch-checksum">1c2f16359104a37ba5a433be55445d96010f22a74cd654d68ee7251cd20653a3</code></div>
+<pre><code>Get-FileHash -Algorithm SHA256 .\Windows-RC15-Update.zip</code></pre>
+<div class="hashline"><code id="patch-checksum">d9b7561a7ff2c31250840b0bde000cc3b9ddff91771471fce1ce1edb81ff90c1</code></div>
 <p>一式版 ZIP の SHA-256</p>
 <p>ZIP を保存したフォルダーで PowerShell を開き、次のコマンドを実行します。</p>
-<pre><code>Get-FileHash -Algorithm SHA256 .\Teyvat-0.9.154-Windows-x64-Sea.zip</code></pre>
+<pre><code>Get-FileHash -Algorithm SHA256 .\Teyvat-0.9.154-Windows-x64-RC15.zip</code></pre>
 <p>表示された SHA-256 が次の値と一致するか確認します。英字の大文字と小文字は区別しません。</p>
-<div class="hashline"><code id="checksum">a6d4335f5f5db3ee57e4e3caee513ab445973b0f969ee8e7dc98fd4d80933abf</code><button type="button" id="copy" hidden aria-live="polite">SHA-256 をコピー</button></div>
+<div class="hashline"><code id="checksum">15b8bb420149e0a0a034d0fc0feb58b6ebe6c3aec38fc1e6cc864211c4a2ff21</code><button type="button" id="copy" hidden aria-live="polite">SHA-256 をコピー</button></div>
 <p>一致しない場合は実行しないでください。一致しても安全性は保証されません。</p>
 </details>
 <details><summary>聖遺物ラボで以前のキャラを確認する</summary>
@@ -149,7 +149,8 @@ button.down{width:100%}button.down:disabled{cursor:progress;background:#53769c}
 <p>保存先はこの端末です。Web版とは別です。共有PCでは、同じアプリの利用者がUIDを入力すると記録を確認できます。入力画面の「保存したキャラを見る」からそのUIDのキャラ記録だけを削除できます。</p></details>
 <details><summary>旧版に戻す・過去の配布ファイル</summary>
 <p>新版の記録を書き出して完全に終了し、残しておいた旧版を起動してください。旧版は新版の追加項目を表示できません。旧版と新版は同時に起動しないでください。</p>
-<p><a href="https://github.com/uta-mon/nobinobi-map/tree/8304d47f47bbbff6e77fff765cb696f2015566db">前回の RC9 淵下宮修正版の配布ファイル ↗</a></p>
+<p><a href="https://github.com/uta-mon/nobinobi-map/tree/7fe54fed242d6310ade5e790023ef1284ec9ff93">前回の RC9 海上追従版の配布ファイル ↗</a></p>
+<p><a href="https://github.com/uta-mon/nobinobi-map/tree/8304d47f47bbbff6e77fff765cb696f2015566db">RC9 淵下宮修正版の配布ファイル ↗</a></p>
 <p><a href="https://github.com/uta-mon/nobinobi-map/tree/869481a05be7dd8cd93c1e21a5d99cdaaadc4685">RC9 探索修正版の配布ファイル ↗</a></p>
 <p><a href="https://github.com/uta-mon/nobinobi-map/tree/d6585a222ef8ce7957022c9c95b9eaec5944b131">探索修正前の RC9 配布ファイル ↗</a></p>
 <p><a href="https://github.com/uta-mon/nobinobi-map/tree/790e54642a2226b1acce726f40be88bb6ec998a0">v0.9.121 β の配布ファイル ↗</a></p>
@@ -159,7 +160,7 @@ button.down{width:100%}button.down:disabled{cursor:progress;background:#53769c}
 <p><a href="https://github.com/uta-mon/nobinobi-map/tree/5ecf84ca9bb25fca77a6d5cac65d4d3c9ff6e8c0">v0.9.107 β の配布ファイル ↗</a></p>
 <p><a href="https://github.com/uta-mon/nobinobi-map/releases/tag/portable-v0.9.106-beta">v0.9.106 β の配布ファイル ↗</a></p>
 <p><a href="https://github.com/uta-mon/nobinobi-map/releases/tag/windows-electron-v0.9.74">v0.9.74 β のセットアップと差分更新の案内 ↗</a></p>
-<p>v1.0 RC9 海上追従テスト版（v0.9.154 β） は手動で展開するポータブル版です。旧版の署名付き差分更新で取得できるのは従来の版までです。</p>
+<p>v1.0 RC15（v0.9.154 β） は手動で展開するポータブル版です。旧版の署名付き差分更新で取得できるのは従来の版までです。</p>
 <details><summary>以前の v0.9.52 に戻すには</summary><p>新版を完全に終了してから、旧版のショートカットを開きます。旧版を削除した方は <a href="https://raw.githubusercontent.com/uta-mon/nobinobi-map/a253b58237af55c01c5516395c00bd42326d1529/windows/Teyvat-Windows-0952-Setup.zip" download>v0.9.52 の ZIP</a> をご利用ください。</p><p>旧版 ZIP の SHA-256</p><pre>ad842b2631623780459a8669741cb6d3e2b95a499201db07a9ec5de03b6232e1</pre></details>
 <details><summary>以前の v0.9.51 に戻すには</summary><p>新版を完全に終了してから、デスクトップの「テイワットナビ 0.9.51」を開きます。探索記録と設定は共通です。旧版を削除している場合は <a href="https://raw.githubusercontent.com/uta-mon/nobinobi-map/a253b58237af55c01c5516395c00bd42326d1529/windows/Teyvat-Windows-0951-Setup.zip" download>v0.9.51 の ZIP</a> を利用できます。</p>
 <p>旧版 ZIP の SHA-256</p><pre>00e2eaa85aabf1c9073abf68383734116690f73548b271a110a951c3300929cd</pre></details>
@@ -217,8 +218,8 @@ if(navigator.clipboard?.writeText){
 </script>
 <script>
 (()=>{
-  const files={"sha": "a6d4335f5f5db3ee57e4e3caee513ab445973b0f969ee8e7dc98fd4d80933abf", "name": "Teyvat-0.9.154-Windows-x64-Sea.zip", "parts": [{"name": "Teyvat-0.9.154-Windows-x64-Sea.zip.001", "sha": "5f8110b21fbab6e7821d07c53b211b162a53769c7f1427a77a43521dd7875c1f", "size": 28800000}, {"name": "Teyvat-0.9.154-Windows-x64-Sea.zip.002", "sha": "cc53bdf935188ab06dd357031fc8ad35e6984e43112816fba8d96c28ec4f9967", "size": 28800000}, {"name": "Teyvat-0.9.154-Windows-x64-Sea.zip.003", "sha": "24e7cd91decaf4f2aa382cd855d3300359da1100230e835d694263e87925e41e", "size": 28800000}, {"name": "Teyvat-0.9.154-Windows-x64-Sea.zip.004", "sha": "2993133f2b48ae94402e1f5e05c7b9cc0f8f64ddd0d4feddda62beb5fcafea37", "size": 28802913}, {"name": "Teyvat-0.9.154-Windows-x64-Sea.zip.005", "sha": "6d4e7a341ac3e6893bc31b804af25099c48c10fc7a2135bf382f3ff1f32a0680", "size": 28800000}, {"name": "Teyvat-0.9.154-Windows-x64-Sea.zip.006", "sha": "37c37e67abca12bf5e6b1d1a4d6e9de4aab6f4f4d51896eed1c515d3d2f79dc2", "size": 28800000}, {"name": "Teyvat-0.9.154-Windows-x64-Sea.zip.007", "sha": "0b659e4ce70f5b28634c20cd4aa1201df5bca36a5305593057bc02063da90fe3", "size": 28800000}, {"name": "Teyvat-0.9.154-Windows-x64-Sea.zip.008", "sha": "06470c04bf4e68f91416f2a1adfea45d61a75dc4fca2be8df4ef997b518ab135", "size": 28800000}, {"name": "Teyvat-0.9.154-Windows-x64-Sea.zip.009", "sha": "d3324461e2e751b47ada9ed17ae8475e98782b63277b3f55bb71fa5d99c662bb", "size": 28800000}, {"name": "Teyvat-0.9.154-Windows-x64-Sea.zip.010", "sha": "a0959d3553d43d1f5680c106190b91f738cd52efb2893f5bd98564086a66c214", "size": 28800000}, {"name": "Teyvat-0.9.154-Windows-x64-Sea.zip.011", "sha": "73ab7c055ffcac2dd2b4fd5d1a98519eea8ca50d85e45547375d37a78aafd66c", "size": 17994468}]};
-  const base="https://raw.githubusercontent.com/uta-mon/nobinobi-map/7fe54fed242d6310ade5e790023ef1284ec9ff93/";
+  const files={"sha": "15b8bb420149e0a0a034d0fc0feb58b6ebe6c3aec38fc1e6cc864211c4a2ff21", "name": "Teyvat-0.9.154-Windows-x64-RC15.zip", "parts": [{"name": "Teyvat-0.9.154-Windows-x64-RC15.zip.001", "sha": "5f8110b21fbab6e7821d07c53b211b162a53769c7f1427a77a43521dd7875c1f", "size": 28800000}, {"name": "Teyvat-0.9.154-Windows-x64-RC15.zip.002", "sha": "cc53bdf935188ab06dd357031fc8ad35e6984e43112816fba8d96c28ec4f9967", "size": 28800000}, {"name": "Teyvat-0.9.154-Windows-x64-RC15.zip.003", "sha": "24e7cd91decaf4f2aa382cd855d3300359da1100230e835d694263e87925e41e", "size": 28800000}, {"name": "Teyvat-0.9.154-Windows-x64-RC15.zip.004", "sha": "8115889cf9e8331e9ca81a5c8c1c8ceba0ce0f8e80da6f8a0e5e17a5ad450f1c", "size": 28803165}, {"name": "Teyvat-0.9.154-Windows-x64-RC15.zip.005", "sha": "6d4e7a341ac3e6893bc31b804af25099c48c10fc7a2135bf382f3ff1f32a0680", "size": 28800000}, {"name": "Teyvat-0.9.154-Windows-x64-RC15.zip.006", "sha": "37c37e67abca12bf5e6b1d1a4d6e9de4aab6f4f4d51896eed1c515d3d2f79dc2", "size": 28800000}, {"name": "Teyvat-0.9.154-Windows-x64-RC15.zip.007", "sha": "0b659e4ce70f5b28634c20cd4aa1201df5bca36a5305593057bc02063da90fe3", "size": 28800000}, {"name": "Teyvat-0.9.154-Windows-x64-RC15.zip.008", "sha": "06470c04bf4e68f91416f2a1adfea45d61a75dc4fca2be8df4ef997b518ab135", "size": 28800000}, {"name": "Teyvat-0.9.154-Windows-x64-RC15.zip.009", "sha": "d3324461e2e751b47ada9ed17ae8475e98782b63277b3f55bb71fa5d99c662bb", "size": 28800000}, {"name": "Teyvat-0.9.154-Windows-x64-RC15.zip.010", "sha": "2df3c2f4d36eaa9f06694efd3a585f496471151927d9cabe19b9e7cbbaa2b804", "size": 28800000}, {"name": "Teyvat-0.9.154-Windows-x64-RC15.zip.011", "sha": "50efcfdbf4d31db9a2c8b26ddd606f77664e2f1f84f8edc2444abc1e79b3d898", "size": 18003251}]};
+  const base="https://raw.githubusercontent.com/uta-mon/nobinobi-map/f4e5105ad8559bd96e971c1a606b7f2faf98fdf7/";
   const btn=document.getElementById('downloadZip'), progress=document.getElementById('progress');
   const status=document.getElementById('status'), save=document.getElementById('save');
   const cancel=document.getElementById('cancel');
